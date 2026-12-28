@@ -1,4 +1,22 @@
 // Shared widgets, part 2: interactive graphs and performance strip.
+//
+// Sizes in design pixels. "min" still works and reads well, "good" is where labels and larger handles appear.
+//                                 min         good
+//   WavetableView Stack3D         120 x 70    240 x 140+      a wide shape suits it best, about 2:1
+//   WavetableView Single, Filled   80 x 40    160 x 90+
+//   WavetableView Ribbon           80 x 16    240 x 40+       taller than wide turns it upright
+//   FilterView                    120 x 70    240 x 140+      frequency labels from 200 x 90
+//   EnvView                       160 x 80    300 x 140+      time labels from 120 high
+//   LfoView                       150 x 80    300 x 140+      shapes with 32+ points want 300 wide
+//   ArpView                       260 x 80    420 x 110+      semitone numbers from 17 px per step; shows 16 to 32 steps by width,
+//                                                             two rows when steps get narrow and it is 140+ high
+//   EqView                        180 x 80    320 x 150+
+//   ScopeView                      90 x 36    200 x 80+
+//   MeterView vertical             12 x 60     22 x 90+       horizontal: 80 x 12, 140 x 18+
+//   KeyboardStrip                 260 x 40    900 x 70+       wheels take about 0.65 x height of the width; at most 52 white keys
+//
+// All graphs: drag = edit, shift = fine (LfoView: ignore the grid), double-click = default. They paint their own background with
+// Theme::paintDisplay, so give them their full bounds and no extra frame. Below 24 x 24 only that background is drawn.
 #pragma once
 #include "ui/Context.h"
 
@@ -91,7 +109,7 @@ private:
     Ctx& ctx; struct Impl; std::unique_ptr<Impl> impl;
 };
 
-class EqView : public juce::Component, private FrameClock::Listener {          // three draggable bands over a live spectrum
+class EqView : public juce::Component, private FrameClock::Listener {          // three draggable bands over a live spectrum; wheel over a band = Q
 public:
     explicit EqView(Ctx&);
     ~EqView() override;
@@ -99,6 +117,9 @@ public:
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
     void mouseUp(const juce::MouseEvent&) override;
+    void mouseMove(const juce::MouseEvent&) override;
+    void mouseExit(const juce::MouseEvent&) override;
+    void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 private:
     void frame() override;
     Ctx& ctx; struct Impl; std::unique_ptr<Impl> impl;
@@ -124,6 +145,7 @@ public:
 private:
     void frame() override;
     Ctx& ctx; bool vertical; float l = 0, r = 0, lim = 1;
+    float holdL = 0, holdR = 0; int waitL = 0, waitR = 0, idle = 0; uint32_t lastWrite = 0;
 };
 
 // Themed piano (mouse plays through proc.keyboard()), highlights sounding keys, plus pitch and mod wheels if withWheels.
