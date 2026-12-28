@@ -27,6 +27,8 @@ inline Colour mix(Colour a, Colour b, float t) { return a.interpolatedWith(b, jl
 inline float within(float lo, float hi, float v) { return hi < lo ? 0.5f * (lo + hi) : jlimit(lo, hi, v); }
 inline float line(const Theme& t, float w) { return w * jlimit(0.7f, 2.f, t.stroke); }
 inline juce::PathStrokeType pen(float w) { return { w, juce::PathStrokeType::curved, juce::PathStrokeType::rounded }; }
+// For translucent lines: macOS strokes long paths in pieces, and the colour doubles to a dot where two pieces meet. One filled outline has no seams.
+inline void strokeSheer(Graphics& g, const Path& p, float w) { Path outline; pen(w).createStrokedPath(outline, p, {}, 2.f); g.fillPath(outline); }
 inline void dot(Graphics& g, Pt c, float r) { g.fillEllipse(c.x - r, c.y - r, 2 * r, 2 * r); }
 inline void ring(Graphics& g, Pt c, float r, float w) { g.drawEllipse(c.x - r, c.y - r, 2 * r, 2 * r, w); }
 

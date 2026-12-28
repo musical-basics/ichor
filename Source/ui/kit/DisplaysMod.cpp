@@ -260,7 +260,7 @@ void EnvView::paint(Graphics& g) {
             else if (active == Impl::SSustain) { from = { o.decay, o.level }; to = { o.sustain, o.level }; }
             else { from = { o.sustain, o.level }; to = { o.release, floorY }; cv = m.now.rc; }
             s.startNewSubPath(from); addBend(s, from, to, cv);
-            g.setColour(c.withMultipliedAlpha(0.35f)); g.strokePath(s, pen(w + 6.f));
+            g.setColour(c.withMultipliedAlpha(0.35f)); strokeSheer(g, s, w + 6.f);
         }
         g.setColour(c); g.strokePath(curve, pen(w));
         const float r = large ? 4.5f : 3.5f;
@@ -569,7 +569,7 @@ void LfoView::paint(Graphics& g) {
         if ((active.kind == Impl::Segment || active.kind == Impl::Edge) && active.i + 1 < (int) pts.size()) {
             const auto &a = pts[(size_t) active.i], &b = pts[(size_t) active.i + 1];
             Path s; s.startNewSubPath(Impl::screen(a, r)); addBend(s, Impl::screen(a, r), Impl::screen(b, r), a.c);
-            g.setColour(c.withMultipliedAlpha(0.35f)); g.strokePath(s, pen(w + 6.f));
+            g.setColour(c.withMultipliedAlpha(0.35f)); strokeSheer(g, s, w + 6.f);
         }
         g.setColour(c); g.strokePath(curve, pen(w));
         const float spacing = r.getWidth() / (float) pts.size();

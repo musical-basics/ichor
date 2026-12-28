@@ -94,7 +94,7 @@ struct WavetableView::Impl {
             const float fade = std::pow(1.f - depth, 0.8f);
             const float solid = 0.06f + 0.16f * fade;
             g.setGradientFill(juce::ColourGradient::vertical(tint.withMultipliedAlpha(solid), r.yMid - r.amp, tint.withMultipliedAlpha(solid * 0.12f), r.yMid + r.amp)); g.fillPath(faces);
-            g.setColour(tint.withMultipliedAlpha(0.24f + 0.36f * fade)); g.strokePath(lines, pen(weight));
+            g.setColour(tint.withMultipliedAlpha(0.24f + 0.36f * fade)); strokeSheer(g, lines, weight);
             for (int c = first; c <= last; ++c) top[(size_t) c] = jmin(top[(size_t) c], ys[(size_t) c]);
             std::copy(top.begin(), top.end(), horizon.begin() + k * cols);
         }
@@ -126,7 +126,7 @@ struct WavetableView::Impl {
         }
         ghost.startNewSubPath(columnX(first), ys[(size_t) first]);
         for (int c = first + 1; c <= last; ++c) ghost.lineTo(columnX(c), ys[(size_t) c]);
-        g.setColour(hot.withMultipliedAlpha(0.55f)); g.strokePath(ghost, pen(line(t, 1.2f)));
+        g.setColour(hot.withMultipliedAlpha(0.55f)); strokeSheer(g, ghost, line(t, 1.2f));
         g.setColour(hot); g.strokePath(lines, pen(line(t, plot.getHeight() > 140.f ? 2.4f : 1.8f)));
     }
 
@@ -404,7 +404,7 @@ void FilterView::paint(Graphics& g) {
         if (m.modulated) {
             const Colour l = mix(c, t.text, 0.25f);
             g.setColour(l.withMultipliedAlpha(0.18f)); g.fillPath(m.liveBand);
-            g.setColour(l.withMultipliedAlpha(0.6f)); g.strokePath(m.liveLine, pen(line(t, 1.2f)));
+            g.setColour(l.withMultipliedAlpha(0.6f)); strokeSheer(g, m.liveLine, line(t, 1.2f));
         }
         g.setColour(c); g.strokePath(m.baseLine, pen(line(t, all.getHeight() > 140.f ? 2.2f : 1.7f)));
 

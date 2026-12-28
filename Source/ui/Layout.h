@@ -24,7 +24,9 @@ struct LayoutInfo {
 };
 
 constexpr int kNumLayouts = 5;
-const std::array<LayoutInfo, kNumLayouts>& layouts();
+const std::array<LayoutInfo, kNumLayouts>& layouts();                    // the user's choice is saved as an index into this: never reorder, only append
+constexpr std::array<int, kNumLayouts> kLayoutMenu { 3, 0, 1, 2, 4 };    // order in the menu; the first is what a new user sees
+constexpr int kDefaultLayout = kLayoutMenu[0];
 
 LayoutInfo classicLayout();    // layouts/Classic.cpp
 LayoutInfo flowLayout();       // layouts/Flow.cpp

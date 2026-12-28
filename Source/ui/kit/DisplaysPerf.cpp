@@ -97,7 +97,7 @@ void EqView::paint(Graphics& g) {
 
         Path f(m.baseLine); f.lineTo(r.getRight(), Impl::yOf(0, r)); f.lineTo(r.getX(), Impl::yOf(0, r)); f.closeSubPath();
         g.setColour(c.withMultipliedAlpha(0.18f)); g.fillPath(f);
-        if (m.modulated) { g.setColour(mix(c, t.text, 0.25f).withMultipliedAlpha(0.6f)); g.strokePath(m.liveLine, pen(line(t, 1.2f))); }
+        if (m.modulated) { g.setColour(mix(c, t.text, 0.25f).withMultipliedAlpha(0.6f)); strokeSheer(g, m.liveLine, line(t, 1.2f)); }
         g.setColour(c); g.strokePath(m.baseLine, pen(line(t, large ? 2.2f : 1.7f)));
         const float size = large ? 7.5f : 5.f;
         for (int b = 0; b < 3; ++b) {

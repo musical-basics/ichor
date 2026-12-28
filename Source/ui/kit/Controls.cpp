@@ -704,7 +704,7 @@ void LayoutSwitcher::mouseUp(const juce::MouseEvent& e) {
     juce::PopupMenu m;
     m.addSectionHeader("Interface layout");
     const int now = ctx.currentLayout();
-    for (int i = 0; i < kNumLayouts; ++i) {
+    for (const int i : kLayoutMenu) {
         const auto& l = layouts()[(size_t) i];
         juce::PopupMenu::Item it(String::fromUTF8(l.name));
         it.itemID = i + 1; it.isTicked = i == now;

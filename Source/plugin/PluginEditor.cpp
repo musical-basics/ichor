@@ -43,7 +43,7 @@ constexpr float kMinZoom = 0.6f, kMaxZoom = 2.0f;
 
 IchorEditor::IchorEditor(IchorProcessor& p) : AudioProcessorEditor(p), proc(p) {
     setResizable(true, true);
-    setLayout(settings->file().getIntValue("layout", 0));
+    setLayout(settings->file().getIntValue("layout", ui::kDefaultLayout));
     startTimerHz(30);
 }
 

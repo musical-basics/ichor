@@ -3,6 +3,9 @@
 A layout is one file, `Source/ui/layouts/<Name>.cpp`, exporting `ui::<name>Layout()`. It defines a `Theme` subclass (palette, fonts, draw hooks)
 and a `Layout` subclass that arranges widgets from `Source/ui/kit`. No synth logic, no raw parameter handling.
 
+The user's choice is saved as an index into `ui::layouts()`, so new layouts go at the end of that list. `ui::kLayoutMenu` sets the order in the menu; its
+first entry, Stage, is what a new user sees.
+
 All five layouts drive the same synth, so each must reach **everything**, in however many pages suits its concept:
 
 * Oscillators A, B, C: on, table, graph, position, octave/semi/fine, keytrack, level, pan, phase, random, unison voices/detune/blend/width,

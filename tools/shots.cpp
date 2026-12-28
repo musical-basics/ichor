@@ -54,6 +54,17 @@ static int selfTest() {
         for (int i = 0; i < 25; ++i) { ed.setLayout(i % ui::kNumLayouts); for (int p = 0; p < ed.layout()->pages().size(); ++p) ed.layout()->showPage(p); a.processBlock(buf, none); ed.tick(); pump(5); }
         for (int k = 0; k < 20 && factory > 0; ++k) { a.presets().step(1); ed.tick(); pump(5); }
     }
+    {   // a first start opens Stage, an earlier choice is kept
+        juce::SharedResourcePointer<Settings> settings;
+        const auto had = settings->file().getValue("layout");
+        const auto opens = [&] { IchorEditor ed(a); return juce::String(ui::layouts()[(size_t) ed.layoutIndex()].name); };
+        settings->file().removeValue("layout");
+        check(opens() == "Stage", "first start opens " + opens());
+        const char* saved[] { "Classic", "Flow", "Console", "Stage", "Grid" };      // what each stored number has meant since the first release
+        for (int i = 0; i < ui::kNumLayouts; ++i) { settings->file().setValue("layout", i); check(opens() == saved[i], juce::String("saved layout ") + saved[i] + " opens " + opens()); }
+        if (had.isEmpty()) settings->file().removeValue("layout"); else settings->file().setValue("layout", had);
+        check(std::set<int>(ui::kLayoutMenu.begin(), ui::kLayoutMenu.end()).size() == ui::kNumLayouts, "a layout is missing from the menu");
+    }
     std::printf("plugin self-test: %d failures\n", fails);
     return fails != 0;
 }

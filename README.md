@@ -10,9 +10,9 @@ A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, unive
   delay, reverb, EQ, utility
 * **Arpeggiator** with ten modes and a 32-step pattern editor
 * **130 factory presets**: basses, leads, synths, pads, arps, FX, each with four named macros
-* **Five interface layouts**, switchable from the layout menu in the plugin
+* **Five interface layouts**: it opens in **Stage**, and the layout menu switches to Classic, Flow, Console or Grid. The choice is remembered
 
-![The five layouts: Classic, Flow, Console, Stage and Grid](docs/layouts/overview.png)
+![The five layouts: Stage, Classic, Flow, Console and Grid](docs/layouts/overview.png)
 
 More pages of each are in [docs/layouts](docs/layouts).
 
