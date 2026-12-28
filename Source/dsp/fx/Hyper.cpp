@@ -18,7 +18,7 @@ public:
         sr = sampleRate;
         line.prepare((0.0142 + kMaxSwing) * sr + kCtl);
         side.prepare(0.03 * sr);
-        fast.set(0.005, sr); slow.set(0.015, sr);
+        fast.set(0.005, sr); slow.set(0.015, sr); track.set(0.08, sr);
         hp = (float) (1.0 - std::exp(-2.0 * (double) kPi * 100.0 / sr));
         reset();
     }
@@ -26,6 +26,7 @@ public:
         line.clear(); side.clear();
         for (int v = 0; v < kVoices; ++v) phase[v] = kPhase[v];
         low = 0;
+        midSide = midMid = 0; lean.v = 0;
         fresh = true;
     }
     void process(float* L, float* R, int n, const float* p, const Transport&) override {
@@ -87,24 +88,38 @@ public:
         out.apply(L, R, wet[0], wet[1], n);
 
         // Dimension. Fades out with the last eighth of MIX so that MIX 0 stays transparent.
+        // Whatever part of the side signal is in phase with the mid acts as a pan, so it is measured and taken out:
+        // otherwise a held note leans to one side by an amount that depends on its pitch.
         const double g0 = dim.v * std::min(1.0, 8 * m0), g1 = dim.next(dimTarget, fast[n]) * std::min(1.0, 8 * m1);
         const double z0 = room.value(), z1 = room.next(size, slow[n]);
         const Ramp amount(0.70710678 * g0, 0.70710678 * g1, n);
         const DelayArc tapA(z0, 0.5 * (z0 + z1), z1, n), tapB(1.62 * z0, 0.81 * (z0 + z1), 1.62 * z1, n);
-        for (int i = 0; i < n; ++i) { const float v = 0.5f * (L[i] + R[i]); side.put(i, &v); }
+        alignas(16) float mid[kCtl], wide[kCtl];
+        for (int i = 0; i < n; ++i) { mid[i] = 0.5f * (L[i] + R[i]); side.put(i, &mid[i]); }
         if (g0 != 0 || g1 != 0) {
+            float ms = 0, mm = 0;
             for (int i = 0; i < n; ++i) {
                 float fa, fb;
                 const int ka = tapA.at(i, fa), kb = tapB.at(i, fb);
                 const float d = hermite(side.around(i, ka), fa) - hermite(side.around(i, kb), fb);
                 low += hp * (d - low);
-                const float s = amount.at(i) * (d - low);
+                wide[i] = d - low;
+                ms += mid[i] * wide[i];
+                mm += mid[i] * mid[i];
+            }
+            midSide += ((double) ms / n - midSide) * track[n];
+            midMid += ((double) mm / n - midMid) * track[n];
+            const double from = lean.v;
+            const Ramp pan(from, lean.next(within(midSide / (midMid + 1e-12), -2.5, 2.5), slow[n]), n);
+            for (int i = 0; i < n; ++i) {
+                const float s = amount.at(i) * (wide[i] - pan.at(i) * mid[i]);
                 L[i] += s;
                 R[i] -= s;
             }
             flush(low);
         } else {
             low = 0;
+            midSide = midMid = 0; lean.v = 0;
         }
         side.advance(n);
         fresh = false;
@@ -116,9 +131,10 @@ private:
     DelayLine<1> side;
     double phase[kVoices] {}, last[kVoices] {};
     float low = 0, hp = 0;
-    Glide fast, slow;
+    double midSide = 0, midMid = 0;
+    Glide fast, slow, track;
     Smooth2 swing, room;
-    Smooth dim, gl[kVoices], gr[kVoices];
+    Smooth dim, lean, gl[kVoices], gr[kVoices];
     MixStage out;
     bool fresh = true;
 };

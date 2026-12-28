@@ -10,7 +10,7 @@ is the same. SYNC off, or host stopped: the LFO runs freely. STEREO moves the ri
 ## Hyper / Dimension (`fx.hyper`)
 * DETUNE: peak detune per voice, about 1 / 4 / 16 / 36 cents at 0.1 / 0.3 / 0.6 / 1 with RATE 0.8. Slow rates detune less
   (at RATE 0.2 the maximum is about 15 cents).
-* DIM MIX adds side signal only: the mono sum does not change. It needs MIX above 0.12 to be at full strength.
+* DIM MIX adds side signal only: the mono sum does not change, and left and right stay equally loud at any pitch. It needs MIX above 0.12 to be at full strength.
 * Supersaw glue: MIX 0.4, RATE 0.8, DETUNE 0.35, VOICES 6. Huge lead: MIX 0.6, RATE 1.5, DETUNE 0.6, VOICES 8, DIM MIX 0.5.
 * Widener with little movement: MIX 0.15, VOICES 1, DETUNE 0, DIM SIZE 0.3, DIM MIX 0.6.
 

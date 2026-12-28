@@ -398,6 +398,15 @@ static void testMonoCompat() {
     Vec mono(h.l.size()); double cross = 0, ll = 0, rr = 0; for (size_t i = 24000; i < mono.size(); ++i) { mono[i] = 0.5f * (h.l[i] + h.r[i]); cross += (double) h.l[i] * h.r[i]; ll += (double) h.l[i] * h.l[i]; rr += (double) h.r[i] * h.r[i]; }
     std::printf("Dimension: mono sum changes by %.0f dB, side added %.1f dB. Hyper 8 voices: L/R correlation %.2f, mono sum %.1f dB\n", db(e), db(w), cross / std::sqrt(ll * rr), db(rms(mono, 24000) / rms(h.l, 24000)));
     CHECK(db(e) < -115 && db(w) > -20, "dimension mono compatibility"); CHECK(db(rms(mono, 24000) / rms(h.l, 24000)) > -4, "hyper mono sum");
+    // Dimension must not lean to one side, whatever the pitch
+    double lean = 0, widest = 0;
+    for (const double rate : { 44100., 96000. }) for (const double hz : { 41.2, 65.4, 110.0, 261.6, 392.0, 523.3, 1046.5, 2093.0 }) {
+        const Vec x = sine(hz, rate, (size_t) rate * 2); Params d(P::FxHyper); d.set(P::HypVoices, 1).set(P::HypDetune, 0).set(P::HypDimMix, 1);
+        const auto y = process(P::FxHyper, { x, x }, d, rate); const size_t from = (size_t) (rate * 0.7); Vec s(x.size()); for (size_t i = 0; i < s.size(); ++i) s[i] = 0.5f * (y.l[i] - y.r[i]);
+        lean = std::max(lean, std::abs(db(rms(y.l, from) / rms(y.r, from)))); widest = std::max(widest, rms(s, from) / rms(x, from));
+    }
+    std::printf("Dimension on sines: worst L/R difference %.2f dB, side up to %.1f dB\n", lean, db(widest));
+    CHECK(lean < 0.3, "dimension leans %.2f dB", lean); CHECK(db(widest) > -10, "dimension lost its width");
 }
 
 static void testFuzz() {
