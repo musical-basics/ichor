@@ -9,6 +9,9 @@ namespace ichor {
 // Never null. Silent when the source is off. A bus may hold the previous sub-block's audio (self-FM, cycles).
 struct FmBuses { const float* osc[kNumOsc]; const float* sub; const float* noise; };
 
+// Last samples of an FM slot's modulator
+struct FmHistory { std::array<float, 6> x {}; bool valid = false; };
+
 class WavetableOsc {
 public:
     void prepare(double sampleRate);
@@ -22,8 +25,36 @@ public:
     float displayPhase() const;
 
 private:
+    template <class T> using PerVoice = std::array<T, kMaxUnison>;
+    static constexpr int kRows = Wavetable::kMips + 2;      // two silent rows above the last mip
+
+    void layoutUnison(const float* p);
+    void cacheFrames(const Wavetable& t, int frame);
+
     double sr = 44100;
-    // implementer adds state
+
+    // Voices are ordered from the centre of the detune spread outwards. Phase and increment are 0.32 fixed point.
+    alignas(16) PerVoice<uint32_t> phase {}, inc {};
+    alignas(16) PerVoice<float> gainL {}, gainR {}, gainM {};       // where the last call's ramps ended
+    PerVoice<float> ratio {}, panL {}, panR {}, unity {};           // layout for the current unison settings
+    std::array<float, 6> layoutKey {};
+    int voices = 0, sounding = 0;
+    bool fresh = true;                                              // next render snaps pitch instead of ramping
+
+    float semis = 0, semisRatio = 1;
+    float pos = 0;
+    std::array<int, 2> mode {};
+    std::array<float, 2> amount {};
+    std::array<FmHistory, 2> fmPast {};
+
+    const Wavetable* lastTable = nullptr;
+    const float* tableData = nullptr;
+    int tableFrames = 0, cachedFrame = -1;
+    std::array<std::array<const float*, 2>, kRows> frames {};
+    alignas(16) std::array<float, kRows> sizes {};
+
+    std::array<float, 3> last {}, residual {};                      // L, R, mono
+    int residualLeft = 0, residualLength = 1;
 };
 
 } // namespace ichor
