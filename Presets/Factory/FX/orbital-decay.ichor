@@ -48,13 +48,10 @@ env2.decay = 0.9
 env2.release = 0.9
 env2.dcurve = -0.4
 
-# lfo1 fall, lfo2 its semitone smoothing, lfo3 turbine, lfo4 level
+# lfo1 fall, lfo3 turbine, lfo4 level
 lfo1.shape = 0,1,-0.18; 1,0,0
 lfo1.mode = One-Shot
 lfo1.div = 4/1
-lfo2.shape = 0,0.5,0; 0.011125,0,0; 0.011125,1,0; 0.033925,0,0; 0.033925,1,0; 0.057525,0,0; 0.057525,1,0; 0.081925,0,0; 0.081925,1,0; 0.10723,0,0; 0.10723,1,0; 0.13348,0,0; 0.13348,1,0; 0.16078,0,0; 0.16078,1,0; 0.18918,0,0; 0.18918,1,0; 0.21877,0,0; 0.21877,1,0; 0.24973,0,0; 0.24973,1,0; 0.28213,0,0; 0.28213,1,0; 0.31607,0,0; 0.31607,1,0; 0.35178,0,0; 0.35178,1,0; 0.38943,0,0; 0.38943,1,0; 0.42923,0,0; 0.42923,1,0; 0.47142,0,0; 0.47142,1,0; 0.51642,0,0; 0.51642,1,0; 0.56448,0,0; 0.56448,1,0; 0.61613,0,0; 0.61613,1,0; 0.64403,0.48998,0; 0.67193,0,0; 0.67193,1,0; 0.70228,0.48893,0; 0.73263,0,0; 0.73263,1,0; 0.76585,0.48807,0; 0.79907,0,0; 0.79907,1,0; 0.83585,0.48703,0; 0.87262,0,0; 0.87262,1,0; 0.91378,0.48514,0; 0.95493,0,0; 0.95493,1,0; 1,0.5,0
-lfo2.mode = One-Shot
-lfo2.div = 4/1
 lfo3.shape = sawup
 lfo3.sync = Off
 lfo3.rate = 0.7
@@ -65,10 +62,8 @@ lfo5.shape = triangle
 lfo5.sync = Off
 lfo5.rate = 6.5
 
-mod = lfo1 -> osc1.semi : 1
-mod = lfo2 -> osc1.fine : 0.25 bi
-mod = lfo1 -> osc2.semi : 1
-mod = lfo2 -> osc2.fine : 0.25 bi
+mod = lfo1 -> osc1.pitch : 0.25
+mod = lfo1 -> osc2.pitch : 0.25
 mod = lfo4 -> osc1.level : 0.6
 mod = lfo4 -> osc3.level : 0.55 aux=macro3
 mod = lfo4 -> noise.level : 0.22
@@ -89,7 +84,6 @@ mod = macro2 -> fx.shift.mix : 0.7
 mod = macro2 -> osc1.warp1amt : 0.15
 mod = macro4 -> fx.reverb.mix : 0.6
 mod = macro5 -> lfo1.div : 0.1
-mod = macro5 -> lfo2.div : 0.1
 mod = macro5 -> lfo4.div : 0.1
 mod = lfo5 -> osc1.fine : 0.3 bi aux=modwheel
 mod = lfo5 -> filter.cutoff : 0.08 bi aux=modwheel

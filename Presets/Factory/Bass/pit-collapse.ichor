@@ -40,9 +40,9 @@ macro3.name = DIRT
 macro4 = 0.6
 macro4.name = SLIDE
 
-mod = env2 -> osc1.semi : 0.2
-mod = env2 -> osc1.semi : 0.55 aux=macro1
-mod = env2 -> osc1.semi : 0.12 aux=velocity
+mod = env2 -> osc1.pitch : 0.05
+mod = env2 -> osc1.pitch : 0.1375 aux=macro1
+mod = env2 -> osc1.pitch : 0.03 aux=velocity
 mod = env3 -> osc1.fine : 0.18
 mod = env3 -> osc1.warp1amt : 0.12 aux=velocity
 mod = macro2 -> env1.decay : 0.17 bi

@@ -52,7 +52,7 @@ mod = macro1 -> osc2.cutoff : 0.12
 mod = velocity -> osc2.cutoff : 0.14
 mod = velocity -> osc2.level : 0.08
 mod = lfo1 -> osc2.pos : 0.14 bi
-mod = env2 -> osc1.semi : 0.5 aux=macro2
+mod = env2 -> osc1.pitch : 0.125 aux=macro2
 mod = env2 -> osc2.level : 0.3 aux=macro2
 mod = macro3 -> env1.release : 0.22
 mod = macro4 -> global.glide : 0.4

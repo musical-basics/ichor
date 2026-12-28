@@ -50,7 +50,7 @@ macro3.name = TAIL
 macro4 = 0.55
 macro4.name = SLIDE
 
-mod = env2 -> osc1.semi : 0.45
+mod = env2 -> osc1.pitch : 0.1125
 mod = env3 -> osc1.warp1amt : 0.42 aux=macro2
 mod = env4 -> noise.level : 0.6 aux=macro2
 mod = velocity -> osc1.pos : 0.12
