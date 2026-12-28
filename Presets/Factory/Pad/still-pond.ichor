@@ -1,0 +1,99 @@
+ichor 1
+name = Still Pond
+category = Pad
+author = Ichor Factory
+desc = Almost nothing: three soft sines per note whose octave and twelfth surface and sink on their own clocks. RIPPLE sets how far they move, REED adds a little triangle, DEW brings out the upper partials, MIST adds tape echo and room. Wheel brings out the partials
+
+osc1.table = Init Shapes
+osc1.pos = 0.05
+osc1.level = 0.46
+
+osc2.on = On
+osc2.table = Init Shapes
+osc2.pos = 0
+osc2.octave = 1
+osc2.fine = 2
+osc2.level = 0.1
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.semi = 7
+osc3.level = 0.045
+
+env1.attack = 1
+env1.acurve = -0.1
+env1.sustain = 1
+env1.release = 3
+env1.rcurve = -0.4
+
+lfo1.shape = sine
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.13
+lfo2.shape = sine
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.091
+lfo3.shape = triangle
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.058
+lfo4.shape = 0,0,0.2; 0.35,1,-0.2; 0.7,0.15,0; 1,0,0
+lfo4.sync = Off
+lfo4.mode = Free
+lfo4.rate = 0.039
+
+macro1.name = RIPPLE
+macro1 = 0.5
+macro2.name = REED
+macro2 = 0.25
+macro3.name = DEW
+macro3 = 0.35
+macro4.name = MIST
+macro4 = 0.4
+
+mod = random -> lfo1.phase : 1
+mod = random -> lfo2.phase : 1
+mod = random -> lfo3.phase : 1
+mod = random -> lfo4.phase : 1
+mod = lfo1 -> osc2.level : 0.2 bi aux=macro1
+mod = lfo2 -> osc3.level : 0.11 bi aux=macro1
+mod = lfo3 -> osc1.level : 0.22 bi aux=macro1
+mod = lfo4 -> osc1.pos : 0.22 aux=macro1
+mod = lfo1 -> osc3.pan : 0.8 bi aux=macro1
+mod = lfo2 -> osc2.pan : -0.7 bi aux=macro1
+mod = macro2 -> osc1.pos : 0.32
+mod = macro3 -> osc2.level : 0.2
+mod = macro3 -> osc3.level : 0.13
+mod = modwheel -> osc2.level : 0.12
+mod = modwheel -> osc3.level : 0.08
+mod = velocity -> osc1.pos : 0.08 bi
+mod = macro4 -> fx.delay.mix : 0.26
+mod = macro4 -> fx.reverb.mix : 0.55
+mod = macro4 -> global.volume : -0.022 bi
+mod = macro3 -> global.volume : -0.015 bi
+mod = note -> osc3.level : -0.05
+
+fx.order = delay, reverb
+fx.delay.on = On
+fx.delay.mode = Tape
+fx.delay.sync = Off
+fx.delay.timel = 0.52
+fx.delay.timer = 0.79
+fx.delay.feedback = 0.36
+fx.delay.lowcut = 250
+fx.delay.highcut = 3500
+fx.delay.mix = 0.02
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.05
+fx.reverb.size = 0.65
+fx.reverb.decay = 4
+fx.reverb.lowcut = 220
+fx.reverb.damp = 6000
+fx.reverb.moddepth = 0.45
+
+global.volume = -6.1
+global.polyphony = 16

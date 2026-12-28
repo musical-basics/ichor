@@ -1,0 +1,150 @@
+ichor 1
+name = Copper Sunrise
+category = Pad
+author = Ichor Factory
+desc = Low brass rising like first light: every chord swells from round to blazing, then keeps breathing in slow waves. BLAZE sets how far the brass opens, DAWN how long it takes, SECTION widens the players, HALL sets distance. Play harder for more blaze. Wheel is a hand-made crescendo
+
+osc1.table = Brass Swell
+osc1.pos = 0.1
+osc1.level = 0.38
+osc1.unison = 3
+osc1.detune = 0.06
+osc1.width = 0.7
+
+osc2.on = On
+osc2.table = Brass Swell
+osc2.pos = 0.04
+osc2.level = 0.26
+osc2.fine = -4
+osc2.unison = 3
+osc2.detune = 0.09
+osc2.warp1 = Sine Remap
+osc2.warp1amt = 0.06
+osc2.filter = On
+osc2.ftype = Peak
+osc2.cutoff = 1350
+osc2.res = 0.24
+
+# horns: hollow reed an octave down, only under the upper notes
+osc3.on = On
+osc3.table = Reed
+osc3.pos = 0.2
+osc3.octave = -1
+osc3.level = 0.12
+osc3.filter = On
+osc3.ftype = HP 12
+osc3.cutoff = 140
+osc3.fkey = 0.5
+
+filter.on = On
+filter.type = Ladder 12
+filter.cutoff = 480
+filter.res = 0.12
+filter.drive = 0.22
+filter.var = 0.4
+filter.key = 0.5
+
+env1.attack = 0.4
+env1.decay = 4
+env1.sustain = 0.9
+env1.release = 1.1
+env1.rcurve = -0.4
+env2.attack = 1.7
+env2.acurve = 0.25
+env2.decay = 5
+env2.dcurve = -0.2
+env2.sustain = 0.62
+env2.release = 0.9
+# lip: a small scoop into the note
+env3.attack = 0.001
+env3.decay = 0.28
+env3.sustain = 0
+
+lfo1.shape = 0,0,0.2; 0.45,1,-0.2; 0.6,0.85,0; 1,0,0
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.14
+lfo1.delay = 1.5
+lfo1.rise = 3
+lfo2.shape = sine
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 4.7
+lfo2.delay = 0.9
+lfo2.rise = 1.8
+lfo3.shape = triangle
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.057
+
+macro1.name = BLAZE
+macro1 = 0.5
+macro2.name = DAWN
+macro2 = 0.4
+macro3.name = SECTION
+macro3 = 0.35
+macro4.name = HALL
+macro4 = 0.35
+
+mod = env2 -> osc1.pos : 0.12
+mod = env2 -> osc1.level : 0.32
+mod = env2 -> osc2.level : 0.24
+mod = env2 -> osc2.pos : 0.12
+mod = env2 -> filter.cutoff : 0.2
+mod = env2 -> osc1.pos : 0.42 aux=macro1
+mod = env2 -> osc2.pos : 0.42 aux=macro1
+mod = env2 -> filter.cutoff : 0.26 aux=macro1
+mod = env2 -> osc1.pos : 0.22 aux=velocity
+mod = env2 -> filter.cutoff : 0.13 aux=velocity
+mod = modwheel -> osc1.pos : 0.25
+mod = modwheel -> osc2.pos : 0.2
+mod = modwheel -> filter.cutoff : 0.13
+mod = random -> lfo1.phase : 0.35
+mod = random -> lfo2.phase : 1
+mod = lfo1 -> osc1.pos : 0.14
+mod = lfo1 -> filter.cutoff : 0.08
+mod = lfo2 -> osc1.fine : 0.014 bi
+mod = lfo2 -> osc2.fine : 0.02 bi
+mod = env3 -> osc1.fine : -0.12
+mod = env3 -> osc2.fine : -0.18
+mod = note -> osc3.level : 0.8
+mod = macro2 -> env2.attack : 0.22
+mod = macro2 -> env1.attack : 0.2
+mod = macro3 -> osc1.detune : 0.14
+mod = macro3 -> osc2.detune : 0.16
+mod = macro3 -> fx.hyper.mix : 0.4
+mod = lfo3 -> osc2.pan : 0.3 bi
+mod = macro4 -> fx.reverb.mix : 0.6
+mod = macro1 -> global.volume : 0.006 bi
+
+fx.order = dist, hyper, eq, reverb, util
+fx.dist.on = On
+fx.dist.mode = Asym
+fx.dist.drive = 0.22
+fx.dist.mix = 0.4
+fx.hyper.on = On
+fx.hyper.mix = 0
+fx.hyper.voices = 4
+fx.hyper.detune = 0.3
+fx.hyper.rate = 0.6
+fx.hyper.dimmix = 0.15
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 80
+fx.eq.midfreq = 350
+fx.eq.midgain = -1.5
+fx.eq.highfreq = 6000
+fx.eq.highgain = 1.5
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.06
+fx.reverb.size = 0.75
+fx.reverb.decay = 2.8
+fx.reverb.predelay = 0.035
+fx.reverb.lowcut = 260
+fx.reverb.damp = 4800
+fx.util.on = On
+fx.util.bassmono = 140
+
+global.volume = -3.4
+global.polyphony = 14

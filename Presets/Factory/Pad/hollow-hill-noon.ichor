@@ -1,0 +1,130 @@
+ichor 1
+name = Hollow Hill Noon
+category = Pad
+author = Ichor Factory
+desc = Organ in a stone chapel, stops drawn in and out by an unseen hand while a rotor turns. STOPS pulls more registers, ROTOR spins from slow to fast, WIND adds chiff and air, CHAPEL sets the stone. Quick attack, so it also plays hymns. Wheel spins the rotor
+
+osc1.table = Drawbar Organ
+osc1.pos = 0.3
+osc1.level = 0.52
+osc1.rand = 0.3
+
+# upper work: principals an octave above
+osc2.on = On
+osc2.table = Drawbar Organ
+osc2.pos = 0.12
+osc2.octave = 1
+osc2.level = 0.12
+osc2.fine = 2
+osc2.filter = On
+osc2.ftype = HP 12
+osc2.cutoff = 420
+
+# flute stop with chiff
+osc3.on = On
+osc3.table = Flute Breath
+osc3.pos = 0.15
+osc3.level = 0.26
+osc3.fine = -2
+osc3.warp1 = FM Noise
+osc3.warp1amt = 0
+
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.4
+noise.key = 0.6
+
+filter.on = On
+filter.type = LP 6
+filter.cutoff = 5200
+filter.key = 0.3
+
+env1.attack = 0.035
+env1.sustain = 1
+env1.release = 0.35
+env2.attack = 0.004
+env2.decay = 0.18
+env2.sustain = 0.12
+env2.release = 0.2
+
+# stops: registration changes hold, then slide to the next
+lfo1.shape = 0,0.2,0; 0.16,0.2,0.1; 0.24,0.6,0; 0.41,0.6,0.1; 0.5,0.35,0; 0.62,0.35,0.1; 0.72,1,0; 0.86,1,0.1; 1,0.2,0
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.08
+lfo2.shape = sine
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.13
+lfo3.shape = triangle
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.19
+
+macro1.name = STOPS
+macro1 = 0.35
+macro2.name = ROTOR
+macro2 = 0.2
+macro3.name = WIND
+macro3 = 0.35
+macro4.name = CHAPEL
+macro4 = 0.45
+
+mod = macro1 -> osc1.pos : 0.55
+mod = macro1 -> osc2.pos : 0.35
+mod = macro1 -> osc2.level : 0.24
+mod = lfo1 -> osc1.pos : 0.17
+mod = lfo2 -> osc2.level : 0.09 bi
+mod = lfo3 -> osc3.pos : 0.12 bi
+mod = lfo1 -> osc3.level : -0.14
+mod = lfo2 -> osc2.pos : 0.12
+mod = env2 -> osc3.warp1amt : 0.4 aux=macro3
+mod = env2 -> noise.level : 0.85 aux=macro3
+mod = macro3 -> osc3.pos : 0.25
+mod = macro2 -> fx.trem.rate : 0.33
+mod = macro2 -> fx.trem.depth : 0.3
+mod = macro2 -> fx.chorus.rate : 0.36
+mod = modwheel -> fx.trem.rate : 0.33
+mod = modwheel -> fx.trem.depth : 0.2
+mod = modwheel -> fx.chorus.rate : 0.36
+mod = macro4 -> fx.reverb.mix : 0.75
+mod = macro4 -> fx.reverb.decay : 0.2
+mod = velocity -> filter.cutoff : 0.1 bi
+mod = random -> osc2.fine : 0.012 bi
+mod = macro1 -> global.volume : 0.008 bi
+
+fx.order = dist, chorus, trem, eq, reverb, util
+fx.util.on = On
+fx.util.bassmono = 130
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.16
+fx.chorus.on = On
+fx.chorus.mix = 0.42
+fx.chorus.rate = 0.45
+fx.chorus.depth = 0.3
+fx.chorus.delay1 = 0.004
+fx.chorus.delay2 = 0.007
+fx.chorus.feedback = 0
+fx.chorus.tone = 7000
+fx.trem.on = On
+fx.trem.mode = Auto-Pan
+fx.trem.sync = Off
+fx.trem.rate = 0.42
+fx.trem.depth = 0.3
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 70
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.05
+fx.reverb.size = 0.95
+fx.reverb.decay = 3.2
+fx.reverb.predelay = 0.02
+fx.reverb.lowcut = 220
+fx.reverb.damp = 4500
+
+global.volume = -6.0
+global.polyphony = 16
+global.velsens = 0.25

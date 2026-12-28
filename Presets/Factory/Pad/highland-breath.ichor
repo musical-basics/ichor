@@ -1,0 +1,142 @@
+ichor 1
+name = Highland Breath
+category = Pad
+author = Ichor Factory
+desc = Wind that has learned the chord: noise tuned by a tracking pipe resonance around overblown flute, rising and falling like slow breathing. AIR sets the wind, WOOD the pipe tone, GUST the depth of the breathing, OPEN the brightness. Wheel overblows
+
+osc1.table = Flute Breath
+osc1.pos = 0.3
+osc1.level = 0.27
+osc1.unison = 2
+osc1.detune = 0.05
+osc1.width = 0.7
+osc1.warp1 = FM Noise
+osc1.warp1amt = 0.05
+osc1.route = FX
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 3600
+osc1.fkey = 0.4
+
+osc2.on = On
+osc2.table = Flute Breath
+osc2.octave = 1
+osc2.pos = 0.55
+osc2.level = 0.1
+osc2.route = FX
+osc2.warp1 = FM Noise
+osc2.warp1amt = 0.08
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0.2
+osc3.level = 0.12
+osc3.route = FX
+
+noise.on = On
+noise.type = Pink
+noise.level = 0.42
+noise.tone = 0.6
+noise.width = 1
+
+# the wind becomes pitched here: a keytracked pipe resonance
+filter.on = On
+filter.type = Comb -
+filter.cutoff = 261.63
+filter.res = 0.86
+filter.key = 1
+filter.var = 0.42
+
+env1.attack = 0.65
+env1.sustain = 1
+env1.release = 1.8
+env1.rcurve = -0.35
+env2.attack = 0.3
+env2.decay = 1.6
+env2.sustain = 0.4
+env2.release = 1
+
+# breathing: in, a pause at the top, a longer way out
+lfo1.shape = 0,0.05,0.1; 0.32,0.95,-0.2; 0.42,1,0.1; 0.88,0.1,0; 1,0.05,0
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.16
+lfo2.shape = random16
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.09
+lfo2.smooth = 0.9
+lfo3.shape = sine
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.057
+lfo4.shape = sine
+lfo4.sync = Off
+lfo4.mode = Free
+lfo4.rate = 4.3
+lfo4.delay = 1
+lfo4.rise = 2
+
+macro1.name = AIR
+macro1 = 0.5
+macro2.name = WOOD
+macro2 = 0.5
+macro3.name = GUST
+macro3 = 0.4
+macro4.name = OPEN
+macro4 = 0.4
+
+mod = random -> lfo1.phase : 0.45
+mod = random -> lfo2.phase : 1
+mod = random -> lfo4.phase : 1
+mod = macro1 -> noise.level : 0.36 bi
+mod = lfo1 -> noise.level : 0.55 bi aux=macro3
+mod = lfo1 -> osc1.level : 0.22 bi aux=macro3
+mod = lfo1 -> osc1.pos : 0.12 bi
+mod = lfo2 -> filter.res : 0.07 bi
+mod = lfo2 -> filter.var : 0.2 bi
+mod = lfo2 -> noise.pan : 0.4 bi
+mod = lfo3 -> osc1.pan : -0.2 bi
+mod = lfo1 -> osc2.level : 0.1
+mod = lfo4 -> osc1.level : 0.05 bi
+mod = env2 -> osc1.warp1amt : 0.07
+mod = macro2 -> osc1.level : 0.17 bi
+mod = macro2 -> osc3.level : 0.1 bi
+mod = macro4 -> osc1.cutoff : 0.16
+mod = macro4 -> noise.tone : 0.32
+mod = macro4 -> osc2.level : 0.2
+mod = macro2 -> global.volume : -0.022 bi
+mod = macro4 -> global.volume : -0.015 bi
+mod = modwheel -> osc1.pos : 0.3
+mod = modwheel -> osc1.warp1amt : 0.08
+mod = velocity -> osc1.pos : 0.15 bi
+mod = velocity -> env1.attack : -0.1 bi
+
+fx.order = eq, delay, reverb, util
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 110
+fx.eq.highfreq = 7500
+fx.eq.highgain = 3
+fx.delay.on = On
+fx.delay.mode = Tape
+fx.delay.sync = Off
+fx.delay.timel = 0.31
+fx.delay.timer = 0.43
+fx.delay.feedback = 0.35
+fx.delay.lowcut = 400
+fx.delay.highcut = 4500
+fx.delay.mix = 0.12
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.3
+fx.reverb.size = 0.8
+fx.reverb.decay = 3.6
+fx.reverb.predelay = 0.02
+fx.reverb.lowcut = 320
+fx.reverb.damp = 7000
+fx.util.on = On
+fx.util.width = 1.15
+
+global.volume = -3.4
+global.polyphony = 14

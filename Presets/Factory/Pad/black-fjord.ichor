@@ -1,0 +1,143 @@
+ichor 1
+name = Black Fjord
+category = Pad
+author = Ichor Factory
+desc = Dark, slow cinematic bed: a bent, low-passed drone with one throat-sung overtone drifting far above it. LANTERN opens the filter, SPIRIT raises the overtone, GRAIN roughens the drone, FOG sets the space. Wheel swells the filter
+
+osc1.table = Spectral Tilt
+osc1.pos = 0.52
+osc1.level = 0.62
+osc1.unison = 4
+osc1.detune = 0.09
+osc1.warp1 = Bend +/-
+osc1.warp1amt = 0.5
+osc1.warp2 = FM B
+osc1.warp2amt = 0.02
+
+osc2.on = On
+osc2.table = Saw Stack
+osc2.pos = 0.55
+osc2.octave = -1
+osc2.level = 0.2
+osc2.width = 0.3
+osc2.filter = On
+osc2.ftype = HP 12
+osc2.cutoff = 95
+osc2.res = 0
+
+osc3.on = On
+osc3.table = Throat
+osc3.pos = 0.3
+osc3.level = 0.06
+osc3.unison = 2
+osc3.detune = 0.05
+osc3.route = FX
+osc3.filter = On
+osc3.ftype = BP 12
+osc3.cutoff = 1900
+osc3.res = 0.25
+
+noise.on = On
+noise.type = Wind
+noise.level = 0.05
+noise.tone = 0.4
+noise.route = FX
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 360
+filter.res = 0.3
+filter.drive = 0.35
+filter.var = 0.3
+filter.key = 0.35
+
+env1.attack = 1.8
+env1.acurve = 0.15
+env1.sustain = 1
+env1.release = 3.2
+env2.attack = 5
+env2.acurve = 0.2
+env2.decay = 9
+env2.sustain = 0.45
+env2.release = 4
+
+lfo1.shape = sine
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.061
+lfo2.shape = triangle
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.097
+# the overtone singer: holds a note, slides to the next
+lfo3.shape = 0,0.2,0; 0.18,0.2,0.2; 0.26,0.55,0; 0.45,0.55,0.2; 0.55,0.38,0; 0.7,0.38,0.2; 0.8,0.8,0; 0.92,0.8,0.2; 1,0.2,0
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.052
+lfo4.shape = random8
+lfo4.sync = Off
+lfo4.mode = Free
+lfo4.rate = 0.05
+lfo4.smooth = 1
+
+macro1.name = LANTERN
+macro1 = 0.35
+macro2.name = SPIRIT
+macro2 = 0.35
+macro3.name = GRAIN
+macro3 = 0.25
+macro4.name = FOG
+macro4 = 0.45
+
+mod = random -> lfo1.phase : 1
+mod = random -> lfo2.phase : 1
+mod = random -> lfo3.phase : 1
+mod = lfo1 -> osc1.warp1amt : 0.13 bi
+mod = lfo2 -> osc1.pos : 0.09 bi
+mod = env2 -> filter.cutoff : 0.12
+mod = lfo4 -> filter.cutoff : 0.07 bi
+mod = macro1 -> filter.cutoff : 0.3
+mod = modwheel -> filter.cutoff : 0.15
+mod = velocity -> filter.cutoff : 0.06 bi
+mod = lfo3 -> osc3.pos : 0.42
+mod = lfo1 -> osc3.pan : 0.5 bi
+mod = lfo2 -> osc3.level : 0.08
+mod = macro2 -> osc3.level : 0.38
+mod = note -> osc2.level : 0.9
+mod = macro3 -> osc1.warp2amt : 0.24
+mod = macro3 -> fx.dist.drive : 0.45
+mod = macro3 -> osc1.pos : 0.2
+mod = lfo4 -> noise.level : 0.05 bi
+mod = macro4 -> fx.reverb.mix : 0.62
+mod = macro4 -> fx.reverb.decay : 0.14
+
+fx.order = dist, phaser, eq, reverb, util
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.1
+fx.phaser.on = On
+fx.phaser.mix = 0.3
+fx.phaser.rate = 0.043
+fx.phaser.depth = 0.6
+fx.phaser.freq = 650
+fx.phaser.feedback = 0.35
+fx.phaser.stages = 6
+fx.phaser.stereo = 0.35
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 70
+fx.eq.midfreq = 260
+fx.eq.midgain = -2.5
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.08
+fx.reverb.size = 0.9
+fx.reverb.decay = 4.5
+fx.reverb.predelay = 0.03
+fx.reverb.lowcut = 240
+fx.reverb.damp = 3200
+fx.util.on = On
+fx.util.bassmono = 150
+
+global.volume = -2.1
+global.polyphony = 14

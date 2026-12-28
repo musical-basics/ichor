@@ -1,0 +1,142 @@
+ichor 1
+name = Forty Fathoms
+category = Pad
+author = Ichor Factory
+desc = Everything, reverb included, heard through deep water: an endlessly sinking tone under a slow current, with bubbles of harmonics rising past. SURFACE lifts you toward the light, CURRENT stirs the filter, BUBBLES adds more, TRENCH deepens the space. Wheel surfaces
+
+osc1.table = Reese Motion
+osc1.pos = 0
+osc1.level = 0.6
+osc1.unison = 2
+osc1.detune = 0.05
+osc1.width = 0.8
+
+# sinks for ever: the table loops, so a falling saw never lands
+osc2.on = On
+osc2.table = Shepard
+osc2.pos = 0
+osc2.level = 0.34
+osc2.unison = 3
+osc2.detune = 0.05
+
+# bubbles: single overtones, short and in tune
+osc3.on = On
+osc3.table = Harmonic Series
+osc3.pos = 0.15
+osc3.octave = 1
+osc3.level = 0
+osc3.route = FX
+
+noise.on = On
+noise.type = Ocean
+noise.level = 0.09
+noise.tone = 0.35
+
+filter.on = On
+filter.type = LP 24
+filter.cutoff = 540
+filter.res = 0.22
+filter.key = 0.4
+
+env1.attack = 0.8
+env1.acurve = 0.1
+env1.sustain = 1
+env1.release = 2.6
+env2.attack = 3
+env2.decay = 7
+env2.sustain = 0.4
+env2.release = 3
+
+lfo1.shape = sawup
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.071
+lfo2.shape = sawdown
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.04
+# the current: a rolling swell with an uneven second wave
+lfo3.shape = 0,0.2,0; 0.22,0.95,0; 0.45,0.35,0; 0.6,0.7,0; 0.8,0.05,0; 1,0.2,0
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.12
+lfo3.smooth = 0.7
+lfo4.shape = 0,0,0; 0.1,0,0; 0.115,0.8,-0.3; 0.15,0,0; 0.17,0,0; 0.185,1,-0.3; 0.22,0,0; 0.24,0,0; 0.252,0.6,-0.3; 0.28,0,0; 0.63,0,0; 0.645,0.9,-0.3; 0.68,0,0; 0.7,0,0; 0.712,0.5,-0.3; 0.74,0,0; 1,0,0
+lfo4.sync = Off
+lfo4.mode = Free
+lfo4.rate = 0.23
+lfo4.smooth = 0.1
+lfo5.shape = random16
+lfo5.sync = Off
+lfo5.mode = Free
+lfo5.rate = 0.23
+lfo6.shape = sine
+lfo6.sync = Off
+lfo6.mode = Free
+lfo6.rate = 0.31
+
+macro1.name = SURFACE
+macro1 = 0.2
+macro2.name = CURRENT
+macro2 = 0.45
+macro3.name = BUBBLES
+macro3 = 0.35
+macro4.name = TRENCH
+macro4 = 0.45
+
+mod = lfo1 -> osc1.pos : 1
+mod = lfo2 -> osc2.pos : 1
+mod = random -> lfo1.phase : 1
+mod = random -> lfo2.phase : 0.25
+mod = random -> lfo3.phase : 1
+mod = random -> lfo4.phase : 1
+mod = random -> lfo5.phase : 1
+mod = lfo3 -> filter.cutoff : 0.2 bi aux=macro2
+mod = lfo3 -> fx.filter.cutoff : 0.12 bi aux=macro2
+mod = lfo6 -> osc1.fine : 0.03 bi aux=macro2
+mod = lfo6 -> osc1.pan : 0.4 bi aux=macro2
+mod = env2 -> filter.cutoff : 0.08
+mod = macro1 -> filter.cutoff : 0.36
+mod = macro1 -> fx.filter.cutoff : 0.38
+mod = modwheel -> filter.cutoff : 0.2
+mod = modwheel -> fx.filter.cutoff : 0.22
+mod = lfo4 -> osc3.level : 1 aux=macro3
+mod = lfo5 -> osc3.pos : 0.32
+mod = lfo5 -> osc3.pan : 0.7 bi
+mod = macro4 -> fx.reverb.mix : 0.65
+mod = macro4 -> fx.reverb.decay : 0.12
+mod = velocity -> filter.cutoff : 0.07 bi
+mod = lfo3 -> noise.level : 0.08
+
+fx.order = chorus, reverb, filter, eq, util
+fx.chorus.on = On
+fx.chorus.mix = 0.4
+fx.chorus.rate = 0.17
+fx.chorus.depth = 0.75
+fx.chorus.delay1 = 0.012
+fx.chorus.delay2 = 0.021
+fx.chorus.feedback = 0.25
+fx.chorus.tone = 5000
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.1
+fx.reverb.size = 0.8
+fx.reverb.decay = 3.8
+fx.reverb.lowcut = 230
+fx.reverb.damp = 4000
+fx.reverb.moddepth = 0.5
+fx.reverb.modrate = 0.35
+fx.filter.on = On
+fx.filter.type = LP 12
+fx.filter.cutoff = 1150
+fx.filter.res = 0.18
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 85
+fx.eq.midfreq = 300
+fx.eq.midgain = -1.5
+fx.util.on = On
+fx.util.bassmono = 150
+
+global.volume = -2.5
+global.polyphony = 14

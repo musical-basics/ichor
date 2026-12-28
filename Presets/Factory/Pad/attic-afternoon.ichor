@@ -1,0 +1,162 @@
+ichor 1
+name = Attic Afternoon
+category = Pad
+author = Ichor Factory
+desc = Keys and strings found on an old tape: shared wow and flutter, soft dropouts, narrow band and hiss under every note. AGE wears the tape down, WOW bends the speed, HISS raises the noise, SUN opens the top. Wheel adds wow
+
+osc1.table = E-Piano
+osc1.pos = 0.48
+osc1.level = 0.5
+osc1.unison = 2
+osc1.detune = 0.06
+osc1.width = 0.5
+osc1.phase = 0
+osc1.rand = 0.4
+
+osc2.on = On
+osc2.table = String Bow
+osc2.pos = 0.3
+osc2.level = 0.36
+osc2.unison = 3
+osc2.detune = 0.09
+osc2.width = 0.7
+osc2.warp1 = Mirror
+osc2.warp1amt = 0.35
+osc2.filter = On
+osc2.ftype = LP 6
+osc2.cutoff = 2800
+
+osc3.on = On
+osc3.table = Reed
+osc3.pos = 0.15
+osc3.octave = 1
+osc3.level = 0.14
+osc3.filter = On
+osc3.ftype = LP 12
+osc3.cutoff = 1900
+
+noise.on = On
+noise.type = Tape Hiss
+noise.level = 0.03
+noise.tone = 0.45
+noise.route = FX
+
+filter.on = On
+filter.type = LP 6
+filter.cutoff = 3000
+filter.var = 0.2
+
+env1.attack = 0.14
+env1.decay = 4
+env1.sustain = 0.8
+env1.release = 1.3
+env2.attack = 0.02
+env2.decay = 1.8
+env2.sustain = 0.35
+env2.release = 1
+
+# wow and flutter are the machine, not the players: every voice shares them
+lfo1.shape = sine
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.53
+lfo2.shape = random16
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.045
+lfo2.smooth = 1
+lfo3.shape = triangle
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 7.3
+# dropouts: mostly full level, now and then a soft dip
+lfo4.shape = 0,1,0; 0.21,1,0; 0.24,0.45,0; 0.3,0.95,0; 0.55,1,0; 0.57,0.65,0; 0.6,1,0; 0.83,1,0; 0.88,0.25,0; 0.94,0.9,0; 1,1,0
+lfo4.sync = Off
+lfo4.mode = Free
+lfo4.rate = 0.13
+lfo4.smooth = 0.4
+lfo5.shape = sine
+lfo5.sync = Off
+lfo5.mode = Free
+lfo5.rate = 0.083
+
+# the keys fade and the strings come forward, then back again
+lfo6.shape = 0,0.15,0; 0.24,0.9,0; 0.4,0.6,0; 0.62,1,0; 0.85,0,0; 1,0.15,0
+lfo6.sync = Off
+lfo6.mode = Free
+lfo6.rate = 0.061
+lfo6.smooth = 0.6
+
+macro1.name = AGE
+macro1 = 0.35
+macro2.name = WOW
+macro2 = 0.4
+macro3.name = HISS
+macro3 = 0.35
+macro4.name = SUN
+macro4 = 0.4
+
+mod = lfo1 -> global.tune : 0.045 bi aux=macro2
+mod = lfo2 -> global.tune : 0.05 bi aux=macro2
+mod = lfo3 -> global.tune : 0.01 bi aux=macro2
+mod = lfo1 -> global.tune : 0.03 bi aux=modwheel
+mod = lfo4 -> fx.eq.highgain : 0.2 aux=macro1
+mod = macro1 -> fx.eq.highgain : -0.24
+mod = lfo4 -> fx.dist.out : 0.12 aux=macro1
+mod = macro1 -> fx.dist.out : -0.1
+mod = macro1 -> fx.dist.drive : 0.4
+mod = macro1 -> fx.crush.mix : 0.6
+mod = macro1 -> fx.crush.rate : -0.08
+mod = macro1 -> fx.eq.lowfreq : 0.05
+mod = macro3 -> noise.level : 0.35
+mod = lfo2 -> noise.level : 0.03
+mod = macro4 -> filter.cutoff : 0.2
+mod = macro4 -> osc3.level : 0.16
+mod = macro4 -> osc3.cutoff : 0.18
+mod = macro4 -> osc2.cutoff : 0.2
+mod = macro4 -> fx.eq.highgain : 0.12
+mod = env2 -> osc1.pos : 0.2
+mod = velocity -> osc1.pos : 0.25 bi
+mod = lfo5 -> osc2.pos : 0.16 bi
+mod = lfo5 -> osc2.warp1amt : 0.18 bi
+mod = random -> lfo5.phase : 1
+mod = lfo5 -> osc3.pan : 0.5 bi
+mod = lfo6 -> osc1.level : -0.17 bi
+mod = lfo6 -> osc2.level : 0.17 bi
+mod = lfo6 -> filter.cutoff : 0.09 bi
+mod = lfo2 -> osc3.level : 0.09 bi
+
+fx.order = chorus, dist, crush, eq, reverb
+fx.chorus.on = On
+fx.chorus.mix = 0.3
+fx.chorus.rate = 0.4
+fx.chorus.depth = 0.35
+fx.chorus.tone = 5500
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.28
+fx.crush.on = On
+fx.crush.mix = 0.05
+fx.crush.bits = 11
+fx.crush.rate = 15000
+fx.crush.jitter = 0.25
+fx.crush.tone = 7500
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 110
+fx.eq.midfreq = 750
+fx.eq.midgain = 2
+fx.eq.midq = 0.3
+fx.eq.hightype = High Shelf
+fx.eq.highfreq = 3800
+fx.eq.highgain = -1
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.mix = 0.2
+fx.reverb.size = 0.55
+fx.reverb.decay = 1.3
+fx.reverb.lowcut = 260
+fx.reverb.damp = 3800
+
+global.volume = -4.3
+global.polyphony = 14

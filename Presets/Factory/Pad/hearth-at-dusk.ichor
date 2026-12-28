@@ -1,0 +1,116 @@
+ichor 1
+name = Hearth at Dusk
+category = Pad
+author = Ichor Factory
+desc = Warm two-oscillator poly with drifting pulse width and a slow ladder filter. GLOW opens it, DRIFT ages the tuning, SWELL slows the attack, ROOM adds distance. Wheel opens the filter
+
+osc1.table = Analog Saw
+osc1.pos = 0.45
+osc1.level = 0.6
+osc1.fine = -3
+osc1.unison = 2
+osc1.detune = 0.07
+osc1.width = 0.7
+
+osc2.on = On
+osc2.table = PWM
+osc2.pos = 0.24
+osc2.level = 0.5
+osc2.fine = 3
+osc2.unison = 2
+osc2.detune = 0.05
+osc2.width = 0.5
+
+# octave-down triangle that only fills in under the upper notes of a chord
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0.33
+osc3.octave = -1
+osc3.level = 0.2
+osc3.route = FX
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 760
+filter.res = 0.2
+filter.drive = 0.28
+filter.var = 0.5
+filter.key = 0.4
+
+env1.attack = 0.5
+env1.decay = 5
+env1.sustain = 0.85
+env1.release = 2.6
+env2.attack = 1.6
+env2.decay = 6
+env2.sustain = 0.5
+env2.release = 3
+
+lfo1.shape = triangle
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.23
+lfo2.shape = sine
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.071
+# component drift: an uneven slow wander, different for every voice
+lfo3.shape = 0,0.5,0; 0.13,0.75,0; 0.3,0.35,0; 0.46,0.6,0; 0.6,0.1,0; 0.78,0.9,0; 1,0.5,0
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.09
+lfo3.smooth = 0.6
+
+macro1.name = GLOW
+macro1 = 0.5
+macro2.name = DRIFT
+macro2 = 0.3
+macro3.name = SWELL
+macro3 = 0.25
+macro4.name = ROOM
+macro4 = 0.4
+
+mod = env2 -> filter.cutoff : 0.17
+mod = lfo2 -> filter.cutoff : 0.05 bi
+mod = velocity -> filter.cutoff : 0.09 bi
+mod = macro1 -> filter.cutoff : 0.2 bi
+mod = modwheel -> filter.cutoff : 0.14
+mod = lfo1 -> osc2.pos : 0.13 bi
+mod = random -> lfo1.phase : 1
+mod = random -> lfo2.phase : 1
+mod = random -> lfo3.phase : 1
+mod = lfo3 -> osc1.fine : 0.05 bi aux=macro2
+mod = lfo3 -> osc2.fine : -0.07 bi aux=macro2
+mod = macro2 -> osc1.detune : 0.16
+mod = note -> osc3.level : 1
+mod = macro3 -> env1.attack : 0.3
+mod = macro3 -> env2.attack : 0.15
+mod = macro4 -> fx.reverb.mix : 0.42
+mod = macro4 -> fx.reverb.decay : 0.12
+mod = lfo2 -> osc1.pan : 0.12 bi
+mod = lfo2 -> osc2.pan : -0.2 bi
+
+fx.order = dist, chorus, eq, reverb
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.24
+fx.chorus.on = On
+fx.chorus.mix = 0.34
+fx.chorus.rate = 0.33
+fx.chorus.depth = 0.45
+fx.chorus.tone = 6500
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 85
+fx.eq.midfreq = 320
+fx.eq.midgain = -2
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.05
+fx.reverb.size = 0.55
+fx.reverb.decay = 2.2
+fx.reverb.lowcut = 260
+fx.reverb.damp = 5200
+
+global.volume = -2.7
+global.polyphony = 16
