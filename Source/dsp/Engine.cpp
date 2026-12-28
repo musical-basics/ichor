@@ -149,9 +149,11 @@ void Engine::noteOff(int note) {
         lastPitch = (float) back.note;
         return;
     }
+    // With the arp running the pedal would pile up every step, so it only holds notes played directly.
+    const bool hold = sustain && ! asBool(plain[(size_t) P::arp(P::ArpOn)]);
     for (auto& v : voices)
-        if (v.active() && v.gate && v.note == note) { if (sustain) { v.pedal = true; v.gate = false; } else v.release(); }
-    if (numHeld == 0 && ! sustain) global.noteOff();
+        if (v.active() && v.gate && v.note == note) { if (hold) { v.pedal = true; v.gate = false; } else v.release(); }
+    if (numHeld == 0 && ! hold) global.noteOff();
 }
 
 void Engine::releaseAll() {

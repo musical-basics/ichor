@@ -43,6 +43,8 @@ int main() {
       r.off(69).run(0.4); CHECK(std::abs(r.pitch() - 220) < 1.5, "mono returns to held key %f", r.pitch()); r.off(57).run(0.5); r.run(0.1); CHECK(r.peak() < 1e-4f, "mono stuck"); }
     { Rig r; Patch p; set(p, "global.mode", VmLegato); set(p, "global.glide", 0.2f); r.e->loadPatch(p); r.run(0.05); r.note(57).run(0.3); r.note(69).run(0.05); CHECK(r.pitch() < 435, "no glide"); r.run(0.2); r.run(0.4); CHECK(std::abs(r.pitch() - 440) < 2, "glide end %f", r.pitch()); }
     { Rig r; r.ev->push({ 0, NoteEvent::Sustain, 0, 1 }); r.note(60).run(0.2); r.off(60).run(0.5); CHECK(r.peak() > 0.05f, "sustain pedal"); r.ev->push({ 0, NoteEvent::Sustain, 0, 0 }); r.run(0.5); r.run(0.1); CHECK(r.peak() < 1e-4f, "pedal up"); }
+    { Rig r; Patch p; set(p, "arp.on", 1); set(p, "arp.gate", 0.3f); r.e->loadPatch(p); r.run(0.05); r.ev->push({ 0, NoteEvent::Sustain, 0, 1 }); r.note(60).note(64).note(67).run(1.5);
+      CHECK(r.e->ui.voices <= 2, "pedal piles up arp notes: %d voices", r.e->ui.voices.load()); r.off(60).off(64).off(67).run(0.4); r.run(0.1); CHECK(r.peak() < 1e-4f, "arp stuck under pedal"); }
     { Rig r; r.ev->push({ 0, NoteEvent::PitchBend, 0, 1 }); r.note(69).run(0.1); r.run(0.5); CHECK(std::abs(r.pitch() - 493.88) < 2, "bend %f", r.pitch()); }
 
     // Every continuous destination responds to a macro through the matrix.
