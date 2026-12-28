@@ -66,7 +66,7 @@ void Voice::render(const ModContext& c, const std::array<const Wavetable*, kNumO
     if (glideT < 1.f) glideT = glide < 1e-3f ? 1.f : std::min(1.f, glideT + (float) ((double) n / (sr * (double) glide)));
     pitch = lerp(glideStart, (float) note, glideT);
     const float bend = c.bend >= 0 ? c.bend * v[P::glo(P::GloBendUp)] : c.bend * v[P::glo(P::GloBendDown)];
-    const float semis = pitch + bend + v[P::glo(P::GloTune)] * 0.01f + v[P::glo(P::GloTranspose)];
+    const float semis = pitch + bend + v[P::glo(P::GloTune)] * 0.01f + v[P::glo(P::GloTranspose)] + v[P::glo(P::GloPitch)];
     const float hz = noteToHz(semis);
     auto tracked = [&](float cutoff, float key) { return std::clamp(cutoff * std::exp2(key * (semis - 60.f) / 12.f), 20.f, 20000.f); };
 

@@ -827,7 +827,7 @@ void WavetableOsc::render(const float* p, float hz, const FmBuses& fm, const Wav
 
     // pitch and gain targets
     layoutUnison(p);
-    const float newSemis = 12.f * p[P::OscOctave] + p[P::OscSemi] + 0.01f * p[P::OscFine];
+    const float newSemis = 12.f * p[P::OscOctave] + p[P::OscSemi] + p[P::OscPitch] + 0.01f * p[P::OscFine];
     if (newSemis != semis) { semis = newSemis; semisRatio = std::exp2(newSemis / 12.f); }
     const double base = (double) (asBool(p[P::OscKeytrack]) ? hz : 261.625565f) * (double) semisRatio / sr;
     const double cycles = base > 0 ? std::min(base, 0.49) : 0.0;

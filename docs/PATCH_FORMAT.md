@@ -22,10 +22,13 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
 * Matrix maths: `norm(dest) += amount * source * aux`, clamped to 0..1, in the parameter's **normalised** space.
   For a cutoff (log 20 Hz-20 kHz) an amount of 0.1 is one octave. `bi` remaps a 0..1 source to -1..1.
   `osc.semi` spans 24 semitones, so exactly +12 st is amount 0.5. `osc.fine` spans 200 cents. `osc.octave` spans 8 octaves.
+  Whole-step parameters (`octave`, `semi`, `transpose`) snap while modulated. For smooth pitch moves (808 and kick drops, risers, dives) use
+  `oscN.pitch` or `global.pitch` (everything, sub included): both span 96 semitones, so +12 st is amount 0.125 and -24 st is -0.25.
 * Sources: `env1..4 lfo1..8 macro1..8 velocity note modwheel pitchbend aftertouch random alternate constant`.
   `note` is (key-60)/60, -1..1. `random` is a new value per note. `alternate` flips 0/1 every note.
 * Destinations: any parameter id except those marked not modulatable (tables, polyphony, voice/glide modes, bend ranges, arp on/latch/pattern, limiter).
-  Matrix amounts themselves are destinations: `mod = macro1 -> amt3 : 0.5` scales slot 3.
+  Matrix amounts themselves are destinations. They run -1..1, so `mod = macro1 -> amt3 : 0.5` moves slot 3's amount by up to 1.0.
+  Macros are destinations too: `mod = modwheel -> macro3 : 1` lets the wheel drive everything macro 3 does.
 * `lfoN.shape = sine|triangle|sawup|sawdown|square|pulse25|sidechain|stairs4|stairs8|trance|random8|random16`
   or breakpoints `x,y,curve; ...` from x=0 to x=1 (curve bends the segment that starts there, >0 slow start, <0 fast start).
 * `macroN = 0.3` sets the knob, `macroN.name = WOBBLE` labels it.

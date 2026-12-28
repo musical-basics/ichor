@@ -86,6 +86,7 @@ std::vector<ParamDef> build() {
         b.lin(o(OscFiltMix), "fmix", "MIX", "Filter Mix", 0, 1, 1);
         b.lin(o(OscFiltKey), "fkey", "KEY", "Filter Keytrack", 0, 1, 0);
         b.choice(o(OscRoute), "route", "ROUTE", "Route", routeNames(), 0);
+        b.lin(o(OscPitch), "pitch", "PITCH", "Pitch", -48, 48, 0, Unit::Semi);
     }
 
     b.group("sub.", "Sub ", "Sub");
@@ -183,6 +184,7 @@ std::vector<ParamDef> build() {
     b.lin(glo(GloTune), "tune", "TUNE", "Master Tune", -100, 100, 0, Unit::Cents);
     b.integer(glo(GloTranspose), "transpose", "TRANS", "Transpose", -24, 24, 0, Unit::Semi);
     b.toggle(glo(GloLimiter), "limiter", "LIMIT", "Output Limiter", true).modulatable = false;
+    b.lin(glo(GloPitch), "pitch", "PITCH", "Master Pitch", -48, 48, 0, Unit::Semi);
 
     auto unit = [&](int u) {
         b.group(std::string("fx.") + kFxIdents[u].key + ".", std::string(kFxIdents[u].name) + " ", std::string("FX ") + kFxIdents[u].name);
@@ -374,7 +376,7 @@ std::string formatValue(int index, float v) {
         case Unit::Db: return fmt("%+.1f dB", v);
         case Unit::Percent: return fmt("%.0f %%", v * 100);
         case Unit::Bipolar: return fmt("%+.0f %%", v * 100);
-        case Unit::Semi: return fmt("%+.0f st", v);
+        case Unit::Semi: return fmt(p.stepped() ? "%+.0f st" : "%+.2f st", v);
         case Unit::Octave: return fmt("%+.0f oct", v);
         case Unit::Cents: return fmt("%+.1f ct", v);
         case Unit::Degrees: return fmt("%.0f deg", v);

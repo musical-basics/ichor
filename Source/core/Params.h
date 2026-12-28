@@ -42,7 +42,9 @@ namespace P {
 enum OscP : int {
     OscOn, OscTable, OscPos, OscOctave, OscSemi, OscFine, OscKeytrack, OscLevel, OscPan, OscPhase, OscPhaseRand,
     OscUnison, OscDetune, OscBlend, OscWidth, OscWarp1, OscWarp1Amt, OscWarp2, OscWarp2Amt,
-    OscFiltOn, OscFiltType, OscCutoff, OscRes, OscDrive, OscVar, OscFiltMix, OscFiltKey, OscRoute, kOscCount
+    OscFiltOn, OscFiltType, OscCutoff, OscRes, OscDrive, OscVar, OscFiltMix, OscFiltKey, OscRoute,
+    OscPitch,           // continuous semitones, meant for modulation (drops, risers); OscSemi snaps to whole steps
+    kOscCount
 };
 enum SubP : int { SubOn, SubShape, SubOctave, SubSemi, SubLevel, SubPan, SubRoute, kSubCount };
 enum NoiseP : int { NoiOn, NoiType, NoiLevel, NoiPan, NoiTone, NoiWidth, NoiKeytrack, NoiRoute, kNoiseCount };
@@ -50,7 +52,7 @@ enum FiltP : int { FltOn, FltType, FltCutoff, FltRes, FltDrive, FltVar, FltMix, 
 enum EnvP : int { EnvDelay, EnvAttack, EnvHold, EnvDecay, EnvSustain, EnvRelease, EnvACurve, EnvDCurve, EnvRCurve, kEnvCount };
 enum LfoP : int { LfoRate, LfoSync, LfoDiv, LfoModeP, LfoPhase, LfoRise, LfoDelay, LfoSmooth, kLfoCount };
 enum ArpP : int { ArpOn, ArpModeP, ArpDiv, ArpGate, ArpOctaves, ArpSwing, ArpLatch, ArpPattern, ArpLength, ArpVelAmt, ArpChance, ArpTranspose, kArpCount };
-enum GloP : int { GloVolume, GloPolyphony, GloVoiceMode, GloGlide, GloGlideMode, GloBendUp, GloBendDown, GloVelSens, GloTune, GloTranspose, GloLimiter, kGloCount };
+enum GloP : int { GloVolume, GloPolyphony, GloVoiceMode, GloGlide, GloGlideMode, GloBendUp, GloBendDown, GloVelSens, GloTune, GloTranspose, GloLimiter, GloPitch, kGloCount };
 
 // ---- FX units. Index 0 is always On, index 1 is always Mix ----
 enum FxId : int { FxHyper, FxDist, FxFlanger, FxPhaser, FxChorus, FxDelay, FxComp, FxReverb, FxEq, FxFilter, FxCrush, FxTrem, FxShift, FxUtil, kNumFx };

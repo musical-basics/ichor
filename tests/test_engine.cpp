@@ -49,6 +49,9 @@ int main() {
       auto phaseAfter = [](bool playing) { Rig r; Patch p; set(p, "arp.on", 1); set(p, "lfo1.mode", LfoFree); set(p, "lfo1.div", 3); r.e->loadPatch(p); r.t.playing = playing; if (! playing) r.run(0.733);
           r.t.ppq = 0; r.note(60, 0.8f, playing ? 0 : 100).run(0.9); return r.e->ui.lfoPhase[0].load(); };
       const float a = phaseAfter(true), b = phaseAfter(false); CHECK(std::abs(a - b) < 0.004f, "stopped arp: LFO phase %f, playing %f", b, a); }
+    for (const char* dest : { "osc1.pitch", "global.pitch" }) {      // smooth, not snapped: a macro parked between semitones stays there
+        Rig r; Patch p; p.routes[0] = { SrcMacro1, paramIndex(dest), SrcNone, false }; p.values[(size_t) P::amt(0)] = 0.125f; p.values[(size_t) P::macro(0)] = 0.625f;
+        r.e->loadPatch(p); r.note(57).run(0.1); r.run(0.5); CHECK(std::abs(1200 * std::log2(r.pitch() / 220) - 750) < 3, "%s: %.1f cents, want 750", dest, 1200 * std::log2(r.pitch() / 220)); }
     { Rig r; r.ev->push({ 0, NoteEvent::PitchBend, 0, 1 }); r.note(69).run(0.1); r.run(0.5); CHECK(std::abs(r.pitch() - 493.88) < 2, "bend %f", r.pitch()); }
 
     // Every continuous destination responds to a macro through the matrix.
