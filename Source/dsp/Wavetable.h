@@ -3,6 +3,7 @@
 #pragma once
 #include "Common.h"
 #include <atomic>
+#include <condition_variable>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -45,10 +46,13 @@ public:
 
 private:
     WavetableBank() = default;
+    bool build(size_t index);
     std::array<std::atomic<const Wavetable*>, 128> ready {};
     std::array<std::atomic<bool>, 128> wanted {};
     std::array<std::unique_ptr<Wavetable>, 128> owned;
     std::mutex mutex;
+    std::condition_variable builtSignal;
+    std::array<bool, 128> building {};         // guarded by mutex
 };
 
 // Builds the raw frames for a table: frames x 2048 samples, DC-free, peak normalised to <= 1. Exposed for tests.
