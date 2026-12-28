@@ -1,0 +1,102 @@
+ichor 1
+name = Magenta Boulevard
+category = Synth
+author = Ichor Factory
+desc = Synthwave poly at dusk: pulse-width beating under a saw, a slow filter sunrise on every chord, and a very wide chorus. SUNSET brightness, PULSE width motion, CRUISE chorus, NIGHT echo and plate. Wheel adds vibrato and lift.
+
+osc1.table = Analog Saw
+osc1.pos = 0.25
+osc1.level = 0.62
+osc1.fine = -4
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.1
+osc2.level = 0.44
+osc2.fine = 4
+osc2.warp1 = PWM
+osc2.warp1amt = 0.3
+osc3.on = On
+osc3.table = Octave Saws
+osc3.pos = 0.3
+osc3.octave = -1
+osc3.level = 0.3
+osc3.filter = On
+osc3.ftype = HP 12
+osc3.cutoff = 130
+filter.on = On
+filter.type = Diode Acid
+filter.cutoff = 330
+filter.res = 0.28
+filter.key = 0.4
+filter.var = 0.4
+
+env1.attack = 0.02
+env1.decay = 2
+env1.sustain = 0.85
+env1.release = 0.6
+env2.attack = 0.28
+env2.decay = 1.6
+env2.sustain = 0.45
+env2.release = 0.6
+lfo1.shape = triangle
+lfo1.sync = Off
+lfo1.rate = 0.62
+lfo2.shape = sine
+lfo2.sync = Off
+lfo2.rate = 5.4
+lfo2.rise = 0.4
+global.velsens = 0.45
+global.volume = -3.3
+
+macro1 = 0.4
+macro1.name = SUNSET
+macro2 = 0.45
+macro2.name = PULSE
+macro3 = 0.5
+macro3.name = CRUISE
+macro4 = 0.3
+macro4.name = NIGHT
+
+mod = env2 -> filter.cutoff : 0.2
+mod = velocity -> filter.cutoff : 0.1
+mod = macro1 -> filter.cutoff : 0.24
+mod = lfo1 -> osc2.warp1amt : 0.42 bi aux=macro2
+mod = lfo1 -> osc1.pos : 0.2
+mod = random -> lfo1.rate : 0.04 bi
+mod = macro3 -> fx.chorus.mix : 0.5
+mod = macro4 -> fx.delay.mix : 0.35
+mod = macro4 -> fx.reverb.mix : 0.35
+mod = lfo2 -> osc1.fine : 0.08 bi aux=modwheel
+mod = lfo2 -> osc2.fine : 0.08 bi aux=modwheel
+mod = lfo2 -> osc3.fine : 0.08 bi aux=modwheel
+mod = modwheel -> filter.cutoff : 0.08
+
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.2
+fx.chorus.on = On
+fx.chorus.mix = 0
+fx.chorus.rate = 0.55
+fx.chorus.depth = 0.65
+fx.chorus.delay1 = 0.006
+fx.chorus.delay2 = 0.015
+fx.chorus.feedback = 0.05
+fx.chorus.tone = 11000
+fx.delay.on = On
+fx.delay.mode = Tape
+fx.delay.divl = 1/4
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.35
+fx.delay.lowcut = 300
+fx.delay.highcut = 3800
+fx.delay.mix = 0
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.size = 0.75
+fx.reverb.decay = 2.2
+fx.reverb.mix = 0.08
+fx.reverb.lowcut = 300
+fx.reverb.damp = 6000
+fx.util.on = On
+fx.util.bassmono = 130
+fx.order = dist, chorus, delay, reverb, util

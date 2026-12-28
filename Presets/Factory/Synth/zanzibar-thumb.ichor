@@ -1,0 +1,108 @@
+ichor 1
+name = Zanzibar Thumb
+category = Synth
+author = Ichor Factory
+desc = Thumb piano on a gourd: pure tine, its true off-key overtone at 6.27x, and a box that thumps. NAIL overtone and attack, BUZZ the rattling rings, GOURD body thump, LAGOON echo. Wheel waves a hand over the sound hole.
+
+osc1.table = Init Shapes
+osc1.level = 0.72
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = Fold
+osc1.warp1amt = 0.05
+osc1.route = FX
+osc2.on = On
+osc2.table = Init Shapes
+osc2.octave = 2
+osc2.semi = 8
+osc2.fine = -22
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+osc2.route = FX
+osc3.on = On
+osc3.table = Phase Grit
+osc3.pos = 0.55
+osc3.level = 0
+osc3.filter = On
+osc3.ftype = HP 24
+osc3.cutoff = 2200
+osc3.fkey = 0.3
+osc3.route = FX
+noise.on = On
+noise.type = Brown
+noise.tone = 0.5
+noise.level = 0
+noise.width = 0.2
+filter.on = On
+filter.type = BP 12
+filter.cutoff = 210
+filter.res = 0.4
+filter.drive = 0.6
+
+env1.attack = 0.0004
+env1.decay = 2.6
+env1.sustain = 0
+env1.release = 0.5
+env2.decay = 0.34
+env3.decay = 0.17
+env4.decay = 0.7
+lfo1.shape = sine
+lfo1.sync = Off
+lfo1.rate = 4.8
+lfo2.shape = random16
+lfo2.sync = Off
+lfo2.rate = 3.1
+global.velsens = 0.7
+global.polyphony = 16
+global.volume = -6.7
+
+macro1 = 0.4
+macro1.name = NAIL
+macro2 = 0.2
+macro2.name = BUZZ
+macro3 = 0.45
+macro3.name = GOURD
+macro4 = 0.3
+macro4.name = LAGOON
+
+mod = macro1 -> osc2.level : 0.75 aux=env2
+mod = velocity -> osc2.level : 0.3 aux=env2
+mod = velocity -> osc1.warp1amt : 0.12 aux=env2
+mod = macro2 -> osc3.level : 0.5 aux=env4
+mod = lfo2 -> osc3.pos : 0.3
+mod = macro3 -> noise.level : 1 aux=env3
+mod = note -> env1.decay : -0.2
+mod = macro4 -> fx.delay.mix : 0.36
+mod = macro4 -> fx.reverb.mix : 0.3
+mod = lfo1 -> osc1.level : 0.3 bi aux=modwheel
+mod = lfo1 -> osc1.fine : 0.04 bi aux=modwheel
+mod = macro3 -> sub.level : 0.7 aux=env3
+
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 80
+fx.eq.midfreq = 700
+fx.eq.midgain = 1.5
+fx.delay.on = On
+fx.delay.mode = Cross
+fx.delay.divl = 1/8T
+fx.delay.divr = 1/4T
+fx.delay.feedback = 0.35
+fx.delay.lowcut = 300
+fx.delay.highcut = 3500
+fx.delay.mix = 0
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.5
+fx.reverb.decay = 1
+fx.reverb.mix = 0.05
+fx.reverb.lowcut = 250
+fx.order = dist, eq, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Soft Clip
+fx.dist.drive = 0.1
+sub.on = On
+sub.octave = -1
+sub.level = 0
+sub.route = FX

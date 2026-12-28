@@ -1,0 +1,99 @@
+ichor 1
+name = Sepia Motel
+category = Synth
+author = Ichor Factory
+desc = Tired electric piano on a worn cassette. Two copies disagree about pitch while the tape wows and flutters. TONE cassette head, WARP tape speed wobble, DUST crackle and grain, MOTEL small tiled room. Wheel leans on the reel.
+
+osc1.table = E-Piano
+osc1.pos = 0.1
+osc1.level = 0.72
+osc1.phase = 0
+osc1.rand = 0
+osc1.pan = -0.2
+osc2.on = On
+osc2.table = E-Piano
+osc2.pos = 0.05
+osc2.fine = -12
+osc2.level = 0.26
+osc2.rand = 0.3
+osc2.pan = 0.25
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0.2
+osc3.octave = 1
+osc3.fine = 7
+osc3.level = 0.08
+noise.on = On
+noise.type = Vinyl
+noise.level = 0.05
+noise.tone = 0.5
+noise.route = FX
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 850
+filter.res = 0.08
+filter.key = 0.3
+
+env1.attack = 0.003
+env1.decay = 5
+env1.sustain = 0.05
+env1.release = 0.3
+env2.decay = 1
+env2.sustain = 0.2
+lfo1.shape = 0,0.5,0; 0.13,0.75,0; 0.3,0.4,0; 0.42,0.15,0; 0.6,0.6,0; 0.72,1,0; 0.88,0.3,0; 1,0.5,0
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.35
+lfo1.smooth = 0.6
+lfo2.shape = sine
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 6.7
+global.velsens = 0.6
+global.polyphony = 16
+global.volume = -4.1
+
+macro1 = 0.45
+macro1.name = TONE
+macro2 = 0.4
+macro2.name = WARP
+macro3 = 0.35
+macro3.name = DUST
+macro4 = 0.3
+macro4.name = MOTEL
+
+mod = velocity -> osc1.pos : 0.45 aux=env2
+mod = velocity -> osc2.pos : 0.3 aux=env2
+mod = velocity -> filter.cutoff : 0.12
+mod = macro1 -> filter.cutoff : 0.22
+mod = macro1 -> fx.crush.tone : 0.12
+mod = lfo1 -> global.tune : 0.24 bi aux=macro2
+mod = lfo2 -> global.tune : 0.035 bi aux=macro2
+mod = lfo1 -> global.tune : 0.25 bi aux=modwheel
+mod = macro3 -> noise.level : 0.4
+mod = macro3 -> fx.crush.bits : -0.3
+mod = macro3 -> fx.crush.jitter : 0.4
+mod = macro4 -> fx.reverb.mix : 0.42
+
+fx.crush.on = On
+fx.crush.bits = 12
+fx.crush.rate = 17000
+fx.crush.tone = 4500
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.42
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 100
+fx.eq.midfreq = 850
+fx.eq.midgain = 2
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 8500
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.4
+fx.reverb.decay = 0.9
+fx.reverb.mix = 0.05
+fx.reverb.lowcut = 250
+fx.reverb.damp = 3500
+fx.order = dist, crush, eq, reverb

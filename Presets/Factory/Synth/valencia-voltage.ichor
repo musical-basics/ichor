@@ -1,0 +1,89 @@
+ichor 1
+name = Valencia Voltage
+category = Synth
+author = Ichor Factory
+desc = Plucky hard sync that tears downward on every hit, alternating between two sweep heights. VOLTAGE sweep height, SNAP sweep and note length, JET flanger, ECHO sixteenth bounce. Wheel holds the sync open.
+
+osc1.table = Analog Saw
+osc1.pos = 0
+osc1.level = 0.6
+osc1.unison = 2
+osc1.detune = 0.12
+osc1.width = 0.8
+osc1.warp1 = Sync
+osc1.warp1amt = 0.03
+osc1.warp2 = Bend +
+osc1.warp2amt = 0.12
+osc2.on = On
+osc2.table = Hard Sync Square
+osc2.pos = 0.05
+osc2.level = 0.32
+osc2.fine = 6
+sub.on = On
+sub.shape = Triangle
+sub.octave = 0
+sub.level = 0.3
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 3800
+filter.res = 0.15
+filter.key = 0.4
+
+env1.attack = 0.0006
+env1.decay = 1
+env1.sustain = 0.08
+env1.release = 0.12
+env2.decay = 0.4
+env2.dcurve = -0.4
+global.velsens = 0.5
+global.volume = -0.1
+
+macro1 = 0.45
+macro1.name = VOLTAGE
+macro2 = 0.35
+macro2.name = SNAP
+macro3 = 0.25
+macro3.name = JET
+macro4 = 0.3
+macro4.name = ECHO
+
+mod = env2 -> osc1.warp1amt : 0.2 aux=velocity
+mod = macro1 -> osc1.warp1amt : 0.42 aux=env2
+mod = alternate -> osc1.warp1amt : 0.1 aux=env2
+mod = macro1 -> osc2.pos : 0.6 aux=env2
+mod = env2 -> osc2.pos : 0.2 aux=velocity
+mod = modwheel -> osc1.warp1amt : 0.22
+mod = modwheel -> osc2.pos : 0.25
+mod = env2 -> filter.cutoff : 0.12 aux=velocity
+mod = macro2 -> env2.decay : 0.14
+mod = macro2 -> env1.decay : 0.1
+mod = macro3 -> fx.flanger.mix : 0.5
+mod = macro4 -> fx.delay.mix : 0.42
+
+fx.flanger.on = On
+fx.flanger.mix = 0
+fx.flanger.rate = 0.16
+fx.flanger.depth = 0.6
+fx.flanger.delay = 0.0025
+fx.flanger.feedback = 0.55
+fx.flanger.stereo = 0.4
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 110
+fx.eq.highfreq = 6500
+fx.eq.highgain = -2
+fx.delay.on = On
+fx.delay.mode = Ping-Pong
+fx.delay.divl = 1/16
+fx.delay.divr = 1/8
+fx.delay.feedback = 0.4
+fx.delay.lowcut = 400
+fx.delay.highcut = 5000
+fx.delay.mix = 0
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.size = 0.35
+fx.reverb.decay = 0.9
+fx.reverb.mix = 0.12
+fx.reverb.lowcut = 300
+fx.order = eq, flanger, delay, reverb

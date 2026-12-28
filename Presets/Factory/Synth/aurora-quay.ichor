@@ -1,0 +1,91 @@
+ichor 1
+name = Aurora Quay
+category = Synth
+author = Ichor Factory
+desc = Wide trance pluck: a fast filter snap on stacked saws, answered by dotted ping-pong echoes. OPEN raises the filter, LENGTH stretches pluck into chord, ECHO delay level, SPREAD detune. Wheel does the whole build-up in one move.
+
+osc1.table = Analog Saw
+osc1.pos = 0
+osc1.level = 0.65
+osc1.unison = 7
+osc1.detune = 0.2
+osc1.blend = 0.6
+osc2.on = On
+osc2.table = Sine to Saw
+osc2.pos = 0.75
+osc2.octave = 1
+osc2.level = 0.32
+osc2.unison = 3
+osc2.detune = 0.18
+osc3.on = On
+osc3.table = Soft Sync Sine
+osc3.pos = 0.35
+osc3.level = 0.3
+osc3.phase = 0
+osc3.rand = 0
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.6
+filter.on = On
+filter.type = LP 24
+filter.cutoff = 230
+filter.res = 0.2
+filter.key = 0.55
+filter.var = 0.25
+
+env1.attack = 0.0005
+env1.decay = 1.7
+env1.sustain = 0
+env1.release = 0.32
+env2.decay = 0.62
+env2.dcurve = -0.65
+env3.decay = 0.06
+global.velsens = 0.5
+global.polyphony = 16
+global.volume = -0.6
+
+macro1 = 0.35
+macro1.name = OPEN
+macro2 = 0.3
+macro2.name = LENGTH
+macro3 = 0.4
+macro3.name = ECHO
+macro4 = 0.35
+macro4.name = SPREAD
+
+mod = env2 -> filter.cutoff : 0.26
+mod = env2 -> filter.cutoff : 0.16 aux=velocity
+mod = macro1 -> filter.cutoff : 0.21
+mod = macro2 -> env2.decay : 0.16
+mod = macro2 -> env1.decay : 0.1
+mod = env2 -> osc3.pos : 0.35
+mod = velocity -> noise.level : 0.6 aux=env3
+mod = macro3 -> fx.delay.mix : 0.4
+mod = macro4 -> osc1.detune : 0.3
+mod = macro4 -> osc2.detune : 0.3
+mod = modwheel -> filter.cutoff : 0.2
+mod = modwheel -> env2.decay : 0.16
+mod = modwheel -> env1.sustain : 0.28
+
+fx.delay.on = On
+fx.delay.mode = Ping-Pong
+fx.delay.divl = 1/8.
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.42
+fx.delay.lowcut = 350
+fx.delay.highcut = 6000
+fx.delay.mix = 0.04
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.size = 0.65
+fx.reverb.decay = 2.6
+fx.reverb.mix = 0.16
+fx.reverb.lowcut = 300
+fx.reverb.damp = 6500
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 85
+fx.eq.highfreq = 8000
+fx.eq.highgain = 1.5
+fx.order = eq, delay, reverb

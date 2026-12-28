@@ -1,0 +1,91 @@
+ichor 1
+name = Marrakesh Snap
+category = Synth
+author = Ichor Factory
+desc = Funky struck-string keys: a thin pulse through a pickup comb and a touch wah that quacks harder the harder you play. QUACK wah depth, PICKUP comb position, DIRT diode amp, SWIRL phaser. Wheel is the wah pedal.
+
+osc1.table = PWM
+osc1.pos = 0.62
+osc1.level = 0.75
+osc1.phase = 0
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = Comb -
+osc1.cutoff = 740
+osc1.fkey = 1
+osc1.res = 0.12
+osc1.var = 0.35
+osc1.fmix = 0.55
+osc2.on = On
+osc2.table = Plucked Harm
+osc2.pos = 0
+osc2.level = 0.4
+osc2.phase = 0
+osc2.rand = 0
+noise.on = On
+noise.type = Crackle
+noise.level = 0
+noise.tone = 0.6
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 540
+filter.res = 0.42
+filter.key = 0.35
+filter.var = 0.2
+
+env1.attack = 0.0005
+env1.decay = 1.9
+env1.sustain = 0
+env1.release = 0.035
+env2.attack = 0.003
+env2.decay = 0.55
+env2.sustain = 0.05
+env3.decay = 0.02
+global.velsens = 0.55
+global.volume = -0.7
+
+macro1 = 0.45
+macro1.name = QUACK
+macro2 = 0.3
+macro2.name = PICKUP
+macro3 = 0.3
+macro3.name = DIRT
+macro4 = 0.15
+macro4.name = SWIRL
+
+mod = env2 -> filter.cutoff : 0.3 aux=velocity
+mod = macro1 -> filter.cutoff : 0.22 aux=env2
+mod = macro1 -> filter.res : 0.25
+mod = modwheel -> filter.cutoff : 0.2
+mod = macro2 -> osc1.cutoff : 0.2
+mod = macro2 -> osc1.pos : 0.22
+mod = velocity -> osc1.pos : 0.1
+mod = velocity -> noise.level : 0.45 aux=env3
+mod = macro3 -> fx.dist.drive : 0.7
+mod = macro4 -> fx.phaser.mix : 0.5
+mod = note -> env1.decay : -0.15
+
+fx.dist.on = On
+fx.dist.mode = Diode 1
+fx.dist.drive = 0.1
+fx.dist.bias = 0.15
+fx.phaser.on = On
+fx.phaser.stages = 4
+fx.phaser.rate = 0.55
+fx.phaser.depth = 0.5
+fx.phaser.freq = 900
+fx.phaser.feedback = 0.4
+fx.phaser.mix = 0
+fx.phaser.stereo = 0.3
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 110
+fx.eq.midfreq = 2300
+fx.eq.midgain = 2.5
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.25
+fx.reverb.decay = 0.4
+fx.reverb.mix = 0.14
+fx.reverb.lowcut = 300
+fx.order = dist, phaser, eq, reverb

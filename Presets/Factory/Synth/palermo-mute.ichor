@@ -1,0 +1,100 @@
+ichor 1
+name = Palermo Mute
+category = Synth
+author = Ichor Factory
+desc = Palm-muted string as a physical model: a pick burst excites a damped comb tuned to every key, so harder picking really is brighter. PALM pressure, PICK attack, WOOD body thunk, SLAP single echo. Wheel lifts the palm.
+
+# exciter: a very short saw and noise burst into the string
+osc1.table = Analog Saw
+osc1.pos = 0.3
+osc1.level = 0
+osc1.phase = 0
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 480
+osc1.res = 0.1
+osc1.fkey = 0.6
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.35
+noise.width = 0.5
+# string: feedback comb at the played pitch
+filter.on = On
+filter.type = Comb +
+filter.cutoff = 261.626
+filter.key = 1
+filter.res = 0.86
+filter.var = 0.4
+filter.drive = 0.15
+# body
+osc2.on = On
+osc2.table = Tri Fold
+osc2.pos = 0.12
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+osc2.route = FX
+
+env1.attack = 0.0003
+env1.decay = 1.3
+env1.sustain = 0
+env1.release = 0.06
+env2.decay = 0.07
+env3.decay = 0.06
+env4.decay = 0.16
+global.velsens = 0.6
+global.volume = 2.4
+
+macro1 = 0.5
+macro1.name = PALM
+macro2 = 0.4
+macro2.name = PICK
+macro3 = 0.4
+macro3.name = WOOD
+macro4 = 0.25
+macro4.name = SLAP
+
+mod = env2 -> osc1.level : 0.55
+mod = note -> osc1.level : -0.8 aux=env2
+mod = note -> env2.decay : -0.12
+mod = velocity -> osc1.cutoff : 0.32
+mod = macro2 -> osc1.cutoff : 0.36
+mod = velocity -> noise.level : 0.7 aux=env3
+mod = macro2 -> noise.level : 0.7 aux=env3
+mod = macro1 -> filter.res : -0.14
+mod = macro1 -> env1.decay : -0.12
+mod = macro1 -> filter.var : 0.25
+mod = modwheel -> filter.res : 0.2
+mod = modwheel -> filter.var : -0.2
+mod = modwheel -> env1.decay : 0.22
+mod = macro3 -> osc2.level : 0.6 aux=env4
+mod = macro4 -> fx.delay.mix : 0.4
+
+fx.dist.on = On
+fx.dist.mode = Soft Clip
+fx.dist.drive = 0.15
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 190
+fx.eq.lowgain = 1
+fx.eq.midfreq = 2600
+fx.eq.midgain = 3
+fx.eq.highfreq = 5000
+fx.eq.highgain = 2
+fx.delay.on = On
+fx.delay.mode = Tape
+fx.delay.divl = 1/16.
+fx.delay.divr = 1/8
+fx.delay.feedback = 0.12
+fx.delay.lowcut = 250
+fx.delay.highcut = 4000
+fx.delay.mix = 0
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.3
+fx.reverb.decay = 0.45
+fx.reverb.mix = 0.13
+fx.reverb.lowcut = 250
+fx.order = dist, eq, delay, reverb

@@ -1,0 +1,105 @@
+ichor 1
+name = Shibuya Prism
+category = Synth
+author = Ichor Factory
+desc = Late-80s digital keys: a sampled-sounding chiff glued onto a looping bit-mask waveform and a soft FM bed. PRISM harmonic mask, CHIFF transient, RING ring-modulated edge, MIST chorus and plate. Wheel steps the waveform in time.
+
+# transient partial
+osc1.table = Dust Grid
+osc1.pos = 0.55
+osc1.octave = 1
+osc1.level = 0
+osc1.phase = 0
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = HP 12
+osc1.cutoff = 1400
+osc1.fkey = 0.5
+# digital loop
+osc2.on = On
+osc2.table = XOR Digital
+osc2.pos = 0.08
+osc2.level = 0.45
+osc2.rand = 0
+osc2.warp1 = RM C
+osc2.warp1amt = 0
+osc2.filter = On
+osc2.ftype = LP 12
+osc2.cutoff = 1900
+osc2.fkey = 0.4
+osc2.phase = 180
+# FM bed
+osc3.on = On
+osc3.table = FM 1-1
+osc3.pos = 0.07
+osc3.level = 0.5
+osc3.fine = 4
+osc3.rand = 0
+osc3.phase = 0
+noise.on = On
+noise.type = Digital
+noise.tone = 0.6
+noise.key = 1
+noise.level = 0
+
+env1.attack = 0.001
+env1.decay = 3.5
+env1.sustain = 0.4
+env1.release = 0.4
+env2.decay = 1.3
+env2.sustain = 0.25
+env3.decay = 0.2
+env4.decay = 0.08
+lfo1.shape = random8
+lfo1.div = 1/1
+lfo1.mode = Free
+lfo1.smooth = 0.1
+global.velsens = 0.55
+global.polyphony = 14
+global.volume = -2.6
+
+macro1 = 0.35
+macro1.name = PRISM
+macro2 = 0.4
+macro2.name = CHIFF
+macro3 = 0.15
+macro3.name = RING
+macro4 = 0.4
+macro4.name = MIST
+
+mod = macro1 -> osc2.pos : 0.4
+mod = velocity -> osc2.pos : 0.2 aux=env2
+mod = velocity -> osc2.cutoff : 0.2 aux=env2
+mod = macro1 -> osc2.cutoff : 0.12
+mod = velocity -> osc3.pos : 0.14 aux=env2
+mod = macro2 -> osc1.level : 0.9 aux=env3
+mod = velocity -> osc1.level : 0.25 aux=env3
+mod = macro2 -> noise.level : 0.4 aux=env4
+mod = macro3 -> osc2.warp1amt : 0.7
+mod = lfo1 -> osc2.pos : 0.45 aux=modwheel
+mod = macro4 -> fx.chorus.mix : 0.45
+mod = macro4 -> fx.reverb.mix : 0.36
+
+fx.crush.on = On
+fx.crush.bits = 12
+fx.crush.rate = 32000
+fx.crush.tone = 14000
+fx.eq.on = On
+fx.eq.lowfreq = 200
+fx.eq.lowgain = -2
+fx.eq.midfreq = 3200
+fx.eq.midgain = 1.5
+fx.chorus.on = On
+fx.chorus.mix = 0
+fx.chorus.rate = 0.8
+fx.chorus.depth = 0.3
+fx.chorus.delay1 = 0.005
+fx.chorus.delay2 = 0.011
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.size = 0.6
+fx.reverb.decay = 2
+fx.reverb.mix = 0.04
+fx.reverb.lowcut = 300
+fx.reverb.damp = 8500
+fx.order = crush, eq, chorus, reverb

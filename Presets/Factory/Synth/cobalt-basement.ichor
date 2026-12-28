@@ -1,0 +1,105 @@
+ichor 1
+name = Cobalt Basement
+category = Synth
+author = Ichor Factory
+desc = Dry, knocking house chord stab: hollow FM organ glued to a filtered saw. OPEN filter, LENGTH from tick to held, KNOCK wooden front edge, SMOKE echo and room. Wheel is a DJ high-pass.
+
+osc1.table = FM 2-1
+osc1.pos = 0.1
+osc1.level = 0.65
+osc1.phase = 0
+osc1.rand = 0.2
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0.3
+osc2.level = 0.42
+osc2.unison = 3
+osc2.detune = 0.14
+osc2.width = 0.7
+osc2.filter = On
+osc2.ftype = LP 24
+osc2.cutoff = 380
+osc2.res = 0.32
+osc2.fkey = 0.3
+osc3.on = On
+osc3.table = Init Shapes
+osc3.octave = 1
+osc3.level = 0.16
+osc3.phase = 0
+osc3.rand = 0
+noise.on = On
+noise.type = Pink
+noise.level = 0
+noise.tone = 0.35
+noise.width = 0.3
+
+env1.attack = 0.0005
+env1.hold = 0.03
+env1.decay = 0.85
+env1.sustain = 0
+env1.release = 0.09
+env1.dcurve = -0.35
+env2.decay = 0.32
+env3.decay = 0.1
+global.velsens = 0.55
+global.volume = 3.5
+
+macro1 = 0.35
+macro1.name = OPEN
+macro2 = 0.3
+macro2.name = LENGTH
+macro3 = 0.4
+macro3.name = KNOCK
+macro4 = 0.25
+macro4.name = SMOKE
+
+mod = env2 -> osc2.cutoff : 0.19 aux=velocity
+mod = env2 -> osc2.cutoff : 0.08
+mod = macro1 -> osc2.cutoff : 0.23
+mod = macro1 -> osc1.pos : 0.16
+mod = velocity -> osc1.pos : 0.2 aux=env2
+mod = macro2 -> env1.decay : 0.12
+mod = macro2 -> env1.sustain : 0.5
+mod = macro2 -> env2.decay : 0.1
+mod = macro3 -> osc1.pos : 0.45 aux=env3
+mod = macro3 -> noise.level : 0.9 aux=env3
+mod = macro4 -> fx.delay.mix : 0.28
+mod = macro4 -> fx.reverb.mix : 0.35
+mod = modwheel -> fx.filter.cutoff : 0.5
+mod = random -> osc2.cutoff : 0.04 bi
+
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 95
+fx.eq.midfreq = 480
+fx.eq.midgain = -2
+fx.eq.highfreq = 4500
+fx.eq.highgain = 2
+fx.filter.on = On
+fx.filter.type = HP 12
+fx.filter.cutoff = 20
+fx.filter.res = 0.2
+fx.comp.on = On
+fx.comp.threshold = -24
+fx.comp.ratio = 4
+fx.comp.attack = 0.004
+fx.comp.release = 0.09
+fx.comp.gain = 3
+fx.delay.on = On
+fx.delay.mode = Stereo
+fx.delay.divl = 1/8
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.3
+fx.delay.lowcut = 350
+fx.delay.highcut = 4500
+fx.delay.mix = 0
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.4
+fx.reverb.decay = 0.6
+fx.reverb.mix = 0.06
+fx.reverb.lowcut = 250
+fx.order = eq, filter, comp, dist, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Soft Clip
+fx.dist.drive = 0.3

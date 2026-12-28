@@ -1,0 +1,96 @@
+ichor 1
+name = Brasilia Brass
+category = Synth
+author = Ichor Factory
+desc = Modernist synth brass that leans into each note from just below pitch and blares with velocity. BLARE lip pressure, SCOOP pitch lean, SECTION more players, PLAZA room. Wheel adds flutter-tongue.
+
+osc1.table = Brass Swell
+osc1.pos = 0.08
+osc1.level = 0.65
+osc1.unison = 3
+osc1.detune = 0.06
+osc1.width = 0.6
+osc1.blend = 0.6
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0.5
+osc2.fine = -7
+osc2.level = 0.42
+osc2.warp1 = Sine Remap
+osc2.warp1amt = 0.08
+osc3.on = On
+osc3.table = Brass Swell
+osc3.octave = -1
+osc3.pos = 0.1
+osc3.level = 0.28
+filter.on = On
+filter.type = Ladder 12
+filter.cutoff = 480
+filter.res = 0.14
+filter.drive = 0.32
+filter.key = 0.5
+filter.var = 0.5
+
+env1.attack = 0.012
+env1.decay = 0.8
+env1.sustain = 0.78
+env1.release = 0.14
+env2.attack = 0.045
+env2.decay = 0.5
+env2.sustain = 0.5
+env2.release = 0.15
+env2.acurve = 0.15
+env3.attack = 0
+env3.decay = 0.11
+lfo1.shape = triangle
+lfo1.sync = Off
+lfo1.rate = 23
+global.velsens = 0.5
+global.volume = -3.9
+
+macro1 = 0.4
+macro1.name = BLARE
+macro2 = 0.35
+macro2.name = SCOOP
+macro3 = 0.3
+macro3.name = SECTION
+macro4 = 0.3
+macro4.name = PLAZA
+
+mod = env2 -> osc1.pos : 0.42 aux=velocity
+mod = env2 -> osc3.pos : 0.35 aux=velocity
+mod = macro1 -> osc1.pos : 0.3 aux=env2
+mod = env2 -> filter.cutoff : 0.2 aux=velocity
+mod = macro1 -> filter.cutoff : 0.19 aux=env2
+mod = env2 -> filter.cutoff : 0.05
+mod = macro2 -> osc1.fine : -0.5 aux=env3
+mod = macro2 -> osc2.fine : -0.6 aux=env3
+mod = macro2 -> osc3.fine : -0.4 aux=env3
+mod = macro3 -> osc1.detune : 0.3
+mod = macro3 -> fx.hyper.mix : 0.45
+mod = random -> env2.attack : 0.04 bi
+mod = lfo1 -> filter.cutoff : 0.1 bi aux=modwheel
+mod = lfo1 -> osc1.level : 0.25 bi aux=modwheel
+mod = macro4 -> fx.reverb.mix : 0.4
+
+fx.dist.on = On
+fx.dist.mode = Asym
+fx.dist.drive = 0.22
+fx.dist.mix = 0.6
+fx.hyper.on = On
+fx.hyper.mix = 0
+fx.hyper.voices = 4
+fx.hyper.detune = 0.3
+fx.eq.on = On
+fx.eq.lowfreq = 140
+fx.eq.lowgain = -2
+fx.eq.midfreq = 1500
+fx.eq.midgain = 2.5
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.size = 0.5
+fx.reverb.decay = 1.4
+fx.reverb.mix = 0.04
+fx.reverb.lowcut = 250
+fx.reverb.damp = 6000
+fx.order = dist, eq, hyper, reverb

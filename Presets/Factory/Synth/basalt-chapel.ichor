@@ -1,0 +1,109 @@
+ichor 1
+name = Basalt Chapel
+category = Synth
+author = Ichor Factory
+desc = Drawbar organ in a two-way rotary cabinet: the low and high rotors have their own doppler, level and pan motion. DRAWBARS registration, ROTOR slow to fast, PERC third-harmonic ping, OVERDRIVE valve amp. Wheel also spins the rotors up.
+
+# low rotor
+osc1.table = Drawbar Organ
+osc1.pos = 0.2
+osc1.level = 0.62
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 800
+osc1.res = 0
+# high rotor
+osc2.on = On
+osc2.table = Drawbar Organ
+osc2.pos = 0.2
+osc2.level = 0.5
+osc2.rand = 0
+osc2.filter = On
+osc2.ftype = HP 12
+osc2.cutoff = 800
+osc2.res = 0
+# percussion on the 2 2/3' drawbar
+osc3.on = On
+osc3.table = Init Shapes
+osc3.octave = 1
+osc3.semi = 7
+osc3.fine = 2
+osc3.level = 0
+osc3.rand = 0
+noise.on = On
+noise.type = Digital
+noise.level = 0
+noise.tone = 0.55
+
+env1.attack = 0.003
+env1.sustain = 1
+env1.release = 0.05
+env2.decay = 0.45
+env3.decay = 0.03
+lfo1.shape = sine
+lfo1.sync = Off
+lfo1.mode = Free
+lfo1.rate = 0.62
+lfo2.shape = sine
+lfo2.sync = Off
+lfo2.mode = Free
+lfo2.rate = 0.75
+lfo3.shape = sine
+lfo3.sync = Off
+lfo3.mode = Free
+lfo3.rate = 0.75
+lfo3.phase = 0.25
+global.velsens = 0.12
+global.polyphony = 16
+global.volume = -5.3
+
+macro1 = 0.35
+macro1.name = DRAWBARS
+macro2 = 0.15
+macro2.name = ROTOR
+macro3 = 0.4
+macro3.name = PERC
+macro4 = 0.25
+macro4.name = OVERDRIVE
+
+mod = macro1 -> osc1.pos : 0.8
+mod = macro1 -> osc2.pos : 0.8
+mod = macro2 -> lfo1.rate : 0.23
+mod = macro2 -> lfo2.rate : 0.24
+mod = macro2 -> lfo3.rate : 0.24
+mod = modwheel -> lfo1.rate : 0.2
+mod = modwheel -> lfo2.rate : 0.205
+mod = modwheel -> lfo3.rate : 0.205
+mod = lfo1 -> osc1.fine : 0.012 bi
+mod = lfo1 -> osc1.level : 0.1 bi
+mod = lfo2 -> osc2.fine : 0.035 bi
+mod = lfo3 -> osc2.level : 0.2 bi
+mod = lfo2 -> osc2.pan : 0.32 bi
+mod = lfo1 -> osc1.pan : 0.08 bi
+mod = macro3 -> osc3.level : 0.7 aux=env2
+mod = velocity -> osc3.level : 0.35 aux=env2
+mod = velocity -> noise.level : 0.6 aux=env3
+mod = macro4 -> fx.dist.drive : 0.6
+mod = velocity -> fx.dist.drive : 0.14
+mod = velocity -> osc2.level : 0.14
+
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.08
+fx.dist.bias = 0.1
+fx.eq.on = On
+fx.eq.lowfreq = 150
+fx.eq.lowgain = -2.5
+fx.eq.midfreq = 1100
+fx.eq.midgain = 2
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 7500
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.size = 0.6
+fx.reverb.decay = 2
+fx.reverb.mix = 0.13
+fx.reverb.lowcut = 250
+fx.reverb.damp = 4000
+fx.order = dist, eq, reverb

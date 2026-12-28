@@ -1,0 +1,97 @@
+ichor 1
+name = Alhambra Harp
+category = Synth
+author = Ichor Factory
+desc = Nylon harp in a tiled courtyard: strings ring long in the bass, short in the treble. PLUCK fingertip to nail, HARMONIC touches the string at its halfway point, RING decay, COURTYARD reverb. Wheel plays a whispering bisbigliando tremolo.
+
+osc1.table = Plucked Harm
+osc1.pos = 0
+osc1.level = 0.7
+osc1.phase = 0
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 480
+osc1.res = 0.05
+osc1.fkey = 0.6
+osc2.on = On
+osc2.table = Init Shapes
+osc2.pos = 0.33
+osc2.level = 0.34
+osc2.fine = 2.5
+osc2.phase = 0
+osc2.rand = 0.1
+osc3.on = On
+osc3.table = String Bow
+osc3.pos = 0.25
+osc3.level = 0
+osc3.fine = -2
+osc3.filter = On
+osc3.ftype = BP 12
+osc3.cutoff = 1500
+osc3.res = 0.1
+osc3.fkey = 0.5
+noise.on = On
+noise.type = Pink
+noise.level = 0
+noise.tone = 0.45
+noise.width = 0.3
+
+env1.attack = 0.0012
+env1.decay = 6
+env1.sustain = 0
+env1.release = 1.3
+env1.dcurve = -0.6
+env2.decay = 1.1
+env2.dcurve = -0.6
+env3.decay = 0.016
+env4.decay = 0.35
+lfo1.shape = 0,1,-0.45; 1,0,0
+lfo1.div = 1/16
+lfo1.smooth = 0.18
+global.velsens = 0.65
+global.polyphony = 24
+global.volume = -2.7
+
+macro1 = 0.35
+macro1.name = PLUCK
+macro2 = 0
+macro2.name = HARMONIC
+macro3 = 0.45
+macro3.name = RING
+macro4 = 0.35
+macro4.name = COURTYARD
+
+mod = velocity -> osc1.cutoff : 0.24 aux=env2
+mod = macro1 -> osc1.cutoff : 0.22 aux=env2
+mod = macro1 -> osc3.level : 0.5 aux=env4
+mod = velocity -> osc3.level : 0.2 aux=env4
+mod = macro1 -> noise.level : 0.35 aux=env3
+mod = macro2 -> osc1.pos : 0.2
+mod = macro2 -> osc2.level : -0.22
+mod = macro3 -> env1.decay : 0.1
+mod = macro3 -> env1.release : 0.16
+mod = note -> env1.decay : -0.22
+mod = lfo1 -> osc1.level : 0.45 bi aux=modwheel
+mod = modwheel -> env1.decay : 0.12
+mod = macro4 -> fx.reverb.mix : 0.42
+
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 230
+fx.eq.lowgain = 2
+fx.eq.midfreq = 900
+fx.eq.midgain = -1.5
+fx.eq.highfreq = 6000
+fx.eq.highgain = 1
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.size = 0.45
+fx.reverb.decay = 2
+fx.reverb.mix = 0.05
+fx.reverb.lowcut = 220
+fx.reverb.damp = 5500
+fx.util.on = On
+fx.util.width = 1.15
+fx.util.bassmono = 120
+fx.order = eq, reverb, util

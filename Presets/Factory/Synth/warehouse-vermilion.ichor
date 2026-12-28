@@ -1,0 +1,101 @@
+ichor 1
+name = Warehouse Vermilion
+category = Synth
+author = Ichor Factory
+desc = Early-hours rave stab, sampled hot and squeezed into 12 bits, with a downward chirp on the front. RAVE opens it up, STACK adds a parallel fifth, CRUNCH ages the sampler, WAREHOUSE is the concrete. Wheel is the siren wobble.
+
+osc1.table = Saw Stack
+osc1.pos = 0.45
+osc1.level = 0.65
+osc2.on = On
+osc2.table = Hard Sync Square
+osc2.pos = 0.18
+osc2.level = 0.4
+osc2.octave = 1
+osc2.fine = -9
+osc3.on = On
+osc3.table = Analog Saw
+osc3.pos = 0
+osc3.semi = 7
+osc3.fine = 2
+osc3.level = 0
+osc3.unison = 2
+osc3.detune = 0.15
+sub.on = On
+sub.shape = Square
+sub.octave = -1
+sub.level = 0.18
+filter.on = On
+filter.type = Grit LP
+filter.cutoff = 480
+filter.res = 0.3
+filter.drive = 0.35
+filter.key = 0.25
+
+env1.attack = 0.0005
+env1.hold = 0.12
+env1.decay = 0.5
+env1.sustain = 0.3
+env1.release = 0.07
+env2.hold = 0.03
+env2.decay = 0.3
+env2.sustain = 0.25
+env3.decay = 0.07
+lfo1.shape = triangle
+lfo1.sync = Off
+lfo1.rate = 6.2
+global.velsens = 0.4
+global.volume = 3.6
+
+macro1 = 0.45
+macro1.name = RAVE
+macro2 = 0.3
+macro2.name = STACK
+macro3 = 0.35
+macro3.name = CRUNCH
+macro4 = 0.35
+macro4.name = WAREHOUSE
+
+mod = env2 -> filter.cutoff : 0.2 aux=velocity
+mod = env2 -> filter.cutoff : 0.08
+mod = macro1 -> filter.cutoff : 0.23
+mod = macro1 -> osc2.pos : 0.3
+mod = macro2 -> osc3.level : 0.7
+mod = env3 -> osc1.fine : 0.45
+mod = env3 -> osc2.fine : 0.45
+mod = env3 -> osc3.fine : 0.45
+mod = macro3 -> fx.crush.bits : -0.4
+mod = macro3 -> fx.crush.rate : -0.28
+mod = macro4 -> fx.reverb.mix : 0.42
+mod = lfo1 -> osc1.fine : 0.3 bi aux=modwheel
+mod = lfo1 -> osc2.fine : 0.3 bi aux=modwheel
+mod = lfo1 -> osc3.fine : 0.3 bi aux=modwheel
+
+fx.crush.on = On
+fx.crush.bits = 13
+fx.crush.rate = 30000
+fx.crush.tone = 11000
+fx.crush.jitter = 0.05
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 120
+fx.eq.midfreq = 1300
+fx.eq.midgain = 2
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.size = 0.8
+fx.reverb.decay = 1.1
+fx.reverb.predelay = 0.02
+fx.reverb.mix = 0.05
+fx.reverb.lowcut = 300
+fx.reverb.damp = 5000
+fx.comp.on = On
+fx.comp.threshold = -20
+fx.comp.ratio = 4
+fx.comp.attack = 0.003
+fx.comp.release = 0.09
+fx.comp.gain = 2
+fx.order = crush, eq, reverb, comp, dist
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.15
