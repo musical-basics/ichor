@@ -2,17 +2,19 @@
 
 A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, universal (Apple Silicon + Intel).
 
-* **Three wavetable oscillators**, each with its own table (52 to choose from), two warp slots (26 modes including sync, FM, AM and RM between
+* **Three wavetable oscillators**, each with its own table (52 to choose from), two warp slots (25 modes including sync, FM, AM and RM between
   oscillators), 16-voice unison and **its own filter** (24 types), plus sub, noise and a main filter
 * **4 envelopes, 8 drawable LFOs, 8 macros**, velocity, wheel, aftertouch and more, through a 32-slot matrix. Drag a source onto any control; almost every
   parameter is a destination, including FX, LFO rates, envelope times and the matrix amounts themselves
 * **14 effects**, reorderable: hyper/dimension, distortion, bitcrusher, filter, flanger, phaser, chorus, frequency shifter, tremolo/gate, compressor/multiband,
   delay, reverb, EQ, utility
 * **Arpeggiator** with ten modes and a 32-step pattern editor
-* **Factory presets**: basses, leads, synths, pads, arps, FX
+* **130 factory presets**: basses, leads, synths, pads, arps, FX, each with four named macros
 * **Five interface layouts**, switchable from the layout menu in the plugin
 
-![Layouts](docs/layouts/overview.png)
+![The five layouts: Classic, Flow, Console, Stage and Grid](docs/layouts/overview.png)
+
+More pages of each are in [docs/layouts](docs/layouts).
 
 ## Build and install
 
@@ -44,7 +46,7 @@ This installs `Ichor.component` and `Ichor.vst3` into `~/Library/Audio/Plug-Ins`
 | `Source/plugin` | AU/VST3 processor, presets, editor shell |
 | `Source/ui` | widget kit and the five layouts |
 | `Presets/Factory` | factory sounds |
-| `tools` | `ichor_render` (offline render and preset checks), `ichor_shots` (UI screenshots, plugin self-test) |
+| `tools` | `ichor_render` (offline render and preset checks), `ichor_shots` (UI screenshots, plugin self-test, layout checks, redraw timing) |
 | `tests` | one executable per module: `cmake --build build --target ichor_tests && ctest --test-dir build` |
 
 Sound-design references: [wavetables](docs/WAVETABLES.md), [warp modes](docs/WARP_MODES.md), [filters](docs/FILTERS.md),
