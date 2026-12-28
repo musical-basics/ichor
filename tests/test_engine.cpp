@@ -1,0 +1,84 @@
+// Whole-engine behaviour: notes, voices, modulation reach, robustness, speed.
+#include "dsp/Engine.h"
+#include <chrono>
+#include <cstdio>
+#include <memory>
+#include <thread>
+using namespace ichor;
+static int fails = 0;
+#define CHECK(c, ...) do { if (! (c)) { ++fails; std::printf("FAIL %s:%d  ", __FILE__, __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
+
+struct Rig {
+    std::unique_ptr<Engine> e = std::make_unique<Engine>(); std::unique_ptr<EventList> ev = std::make_unique<EventList>();
+    std::vector<float> l, r; Transport t; double sr;
+    explicit Rig(double rate = 48000) : sr(rate) { e->prepare(rate); }
+    Rig& note(int n, float v = 0.8f, int at = 0) { ev->push({ at, NoteEvent::On, n, v }); return *this; }
+    Rig& off(int n, int at = 0) { ev->push({ at, NoteEvent::Off, n, 0 }); return *this; }
+    void run(double seconds, int block = 256) {
+        l.clear(); r.clear(); int left = (int) (seconds * sr); std::vector<float> a((size_t) block), b((size_t) block);
+        while (left > 0) { const int n = std::min(block, left); e->process(a.data(), b.data(), n, *ev, t); ev->clear(); l.insert(l.end(), a.begin(), a.begin() + n); r.insert(r.end(), b.begin(), b.begin() + n); t.ppq += n * t.bpm / (60 * sr); left -= n; }
+    }
+    double rms() const { double s = 0; for (float x : l) s += x * x; return std::sqrt(s / (double) l.size()); }
+    float peak() const { float p = 0; for (float x : l) p = std::max(p, std::abs(x)); for (float x : r) p = std::max(p, std::abs(x)); return p; }
+    double pitch() const {      // autocorrelation with parabolic peak
+        const int n = (int) l.size() / 2; double best = 0; int lag = 0; std::vector<double> c((size_t) (sr / 30));
+        for (int k = (int) (sr / 2000); k < (int) c.size(); ++k) { double s = 0; for (int i = 0; i < n; i += 3) s += l[(size_t) i] * l[(size_t) (i + k)]; c[(size_t) k] = s; best = std::max(best, s); }
+        for (int k = (int) (sr / 2000) + 1; k + 1 < (int) c.size(); ++k) if (c[(size_t) k] > 0.93 * best && c[(size_t) k] >= c[(size_t) k - 1] && c[(size_t) k] >= c[(size_t) k + 1]) { lag = k; break; }
+        if (lag == 0) return 0;
+        const double a = c[(size_t) lag - 1], b = c[(size_t) lag], d = c[(size_t) lag + 1];
+        return sr / (lag + 0.5 * (a - d) / (a - 2 * b + d));
+    }
+};
+static void set(Patch& p, const char* id, float v) { const int i = paramIndex(id); CHECK(i >= 0, "no param %s", id); if (i >= 0) p.values[(size_t) i] = v; }
+
+int main() {
+    { Rig r; r.run(0.2); CHECK(r.peak() < 1e-6f, "idle engine is not silent: %g", r.peak()); }
+    for (double sr : { 44100., 96000. }) {
+        Rig r(sr); r.note(69).run(1); CHECK(r.peak() > 0.05f, "init patch too quiet %f", r.peak());
+        CHECK(std::abs(1200 * std::log2(r.pitch() / 440)) < 3, "A4 at %.0f is %.2f Hz", sr, r.pitch());
+        r.off(69).run(0.5); r.run(0.2); CHECK(r.peak() < 1e-4f, "stuck after note off: %g", r.peak()); CHECK(r.e->ui.voices == 0, "voice not freed");
+    }
+    { Rig r; Patch p; set(p, "global.polyphony", 4); r.e->loadPatch(p); for (int i = 0; i < 9; ++i) r.note(40 + i); r.run(0.1); CHECK(r.e->ui.voices == 4, "polyphony %d", r.e->ui.voices.load()); }
+    { Rig r; Patch p; set(p, "global.mode", VmMono); r.e->loadPatch(p); r.run(0.05); r.note(57).run(0.3); r.note(69).run(0.4); CHECK(r.e->ui.voices == 1, "mono voices"); CHECK(std::abs(r.pitch() - 440) < 2, "mono pitch %f", r.pitch());
+      r.off(69).run(0.4); CHECK(std::abs(r.pitch() - 220) < 1.5, "mono returns to held key %f", r.pitch()); r.off(57).run(0.5); r.run(0.1); CHECK(r.peak() < 1e-4f, "mono stuck"); }
+    { Rig r; Patch p; set(p, "global.mode", VmLegato); set(p, "global.glide", 0.2f); r.e->loadPatch(p); r.run(0.05); r.note(57).run(0.3); r.note(69).run(0.05); CHECK(r.pitch() < 435, "no glide"); r.run(0.4); CHECK(std::abs(r.pitch() - 440) < 2, "glide end %f", r.pitch()); }
+    { Rig r; r.ev->push({ 0, NoteEvent::Sustain, 0, 1 }); r.note(60).run(0.2); r.off(60).run(0.5); CHECK(r.peak() > 0.05f, "sustain pedal"); r.ev->push({ 0, NoteEvent::Sustain, 0, 0 }); r.run(0.5); r.run(0.1); CHECK(r.peak() < 1e-4f, "pedal up"); }
+    { Rig r; r.ev->push({ 0, NoteEvent::PitchBend, 0, 1 }); r.note(69).run(0.1); r.run(0.5); CHECK(std::abs(r.pitch() - 493.88) < 2, "bend %f", r.pitch()); }
+
+    // Every continuous destination responds to a macro through the matrix.
+    for (int d = 0; d < kNumParams; ++d) {
+        if (! paramDef(d).modulatable) continue;
+        Rig r; Patch p; p.routes[31] = { SrcMacro8, d, SrcNone, false }; p.values[(size_t) P::amt(31)] = defaultNorm(d) > 0.5f ? -0.4f : 0.4f; p.values[(size_t) P::macro(7)] = 1;
+        if (d == P::macro(7) || d == P::amt(31)) continue;
+        r.e->loadPatch(p); r.note(60).run(0.02); r.run(0.02);
+        CHECK(std::abs(r.e->ui.modOffset[(size_t) d].load()) > 0.3f, "destination %s not reached", paramDef(d).id.c_str());
+    }
+
+    // Randomised abuse: every parameter, structure swaps from another thread, odd block sizes.
+    std::vector<std::thread> pool;
+    std::atomic<int> bad { 0 };
+    for (uint32_t seed = 1; seed <= 8; ++seed) pool.emplace_back([seed, &bad] {
+        Rig r(seed % 2 ? 44100 : 96000); Rng g; g.seed(seed * 977u);
+        std::atomic<bool> stop { false };
+        std::thread ui([&] { Rng u; u.seed(seed + 5000u); while (! stop) { Patch p; for (int k = 0; k < kNumModSlots; ++k) { int d = (int) (u.uni() * (kNumParams - 1)); if (paramDef(d).modulatable) p.routes[(size_t) k] = { (int) (u.uni() * (kNumSources - 1)), d, (int) (u.uni() * 40) < 28 ? SrcNone : SrcLfo2, u.uni() > .5f }; }
+            for (int i = 0; i < P::kNumFx; ++i) std::swap(p.fxOrder[(size_t) i], p.fxOrder[(size_t) (u.uni() * (float) P::kNumFx) % P::kNumFx]); r.e->setStructure(p); WavetableBank::instance().buildWanted(); std::this_thread::sleep_for(std::chrono::milliseconds(3)); } });
+        for (int step = 0; step < 220; ++step) {
+            for (int k = 0; k < 40; ++k) r.e->setParamNorm((int) (g.uni() * (float) kNumParams) % kNumParams, g.uni());
+            r.e->setParamNorm(P::glo(P::GloVolume), 0.75f);
+            for (int k = 0; k < 3; ++k) r.ev->push({ k * 3, g.uni() > .45f ? NoteEvent::On : NoteEvent::Off, 24 + (int) (g.uni() * 80), 0.1f + 0.9f * g.uni() });
+            r.t.bpm = 40 + 200 * g.uni(); r.t.playing = g.uni() > .4f;
+            r.run(0.02, 1 + (int) (g.uni() * 700));
+            for (size_t i = 0; i < r.l.size(); ++i) if (! std::isfinite(r.l[i] + r.r[i]) || std::abs(r.l[i]) > 8.f) { ++bad; std::printf("FAIL fuzz seed %u step %d value %g\n", seed, step, r.l[i]); stop = true; ui.join(); return; }
+        }
+        r.ev->push({ 0, NoteEvent::AllOff, 0, 0 }); r.e->setParamNorm(P::arp(P::ArpOn), 0);
+        r.run(0.1); stop = true; ui.join();
+    });
+    for (auto& t : pool) t.join();
+    fails += bad;
+
+    { Rig r; Patch p; for (const char* o : { "osc1", "osc2", "osc3" }) { const std::string s(o); set(p, (s + ".on").c_str(), 1); set(p, (s + ".unison").c_str(), 7); set(p, (s + ".filter").c_str(), 1); set(p, (s + ".cutoff").c_str(), 3000); }
+      set(p, "filter.on", 1); set(p, "filter.cutoff", 4000); set(p, "fx.reverb.on", 1); set(p, "fx.delay.on", 1); set(p, "fx.chorus.on", 1); r.e->loadPatch(p); for (int i = 0; i < 8; ++i) r.note(48 + 3 * i);
+      const auto t0 = std::chrono::steady_clock::now(); r.run(2, 128); std::printf("heavy patch (8 voices x 3 osc x 7 unison, 4 filters each, 3 FX): %.1f%% of one core\n", 50 * std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()); }
+    std::printf("engine: %d failures\n", fails);
+    return fails != 0;
+}

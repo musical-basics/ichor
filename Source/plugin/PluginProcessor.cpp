@@ -79,6 +79,8 @@ void IchorProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
     for (int start = 0; start < total;) {
         const int n = juce::jmin(total - start, scratch.getNumSamples());
         midiIn.clear();
+        if (const float b = bendFromUi.exchange(kNoWheel); b != kNoWheel) midiIn.push({ 0, NoteEvent::PitchBend, 0, b });
+        if (const float w = wheelFromUi.exchange(kNoWheel); w != kNoWheel) midiIn.push({ 0, NoteEvent::ModWheel, 0, w });
         for (; next != midi.cend(); ++next) {
             const auto meta = *next;
             const int at = juce::jlimit(0, total - 1, meta.samplePosition) - start;

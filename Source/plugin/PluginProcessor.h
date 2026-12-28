@@ -32,6 +32,8 @@ public:
     IchorParam& param(int index) { return *params[(size_t) index]; }
     ichor::Engine& synth() { return engine; }
     juce::MidiKeyboardState& keyboard() { return keys; }
+    void uiPitchBend(float v) { bendFromUi.store(v); }           // -1..1, on-screen wheels
+    void uiModWheel(float v) { wheelFromUi.store(v); }           // 0..1
     PresetManager& presets() { return presetManager; }
 
     // Structural (non-parameter) state. Every setter updates the engine and fires structureChanged.
@@ -92,5 +94,7 @@ private:
     juce::AudioBuffer<float> scratch;
     juce::ThreadPool tableBuilder { juce::ThreadPoolOptions {}.withThreadName("Ichor tables").withNumberOfThreads(1) };
     double fallbackPpq = 0;
+    static constexpr float kNoWheel = -100.f;
+    std::atomic<float> bendFromUi { kNoWheel }, wheelFromUi { kNoWheel };
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(IchorProcessor)
 };
