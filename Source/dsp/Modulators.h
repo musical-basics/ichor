@@ -18,7 +18,13 @@ public:
     bool active() const { return st != Idle; }
     float stageProgress() const;         // 0..1 within the current stage, for the UI playhead
 private:
+    void go(Stage s) { st = s; prog = 0; }
     double sr = 44100; float level = 0; Stage st = Idle;
+    double lv = 0;                       // level at full precision; long stages move by less than a float ulp per sample
+    double prog = 0;                     // normalised progress of the current stage
+    double sus = 0;                      // de-zippered sustain level
+    double minRamp = 13.23, invMinRamp = 1 / 13.23;   // shortest ramp in samples
+    double susLog = 0;                   // log of the sustain glide coefficient
 };
 
 // p points at &values[P::lfo(i,0)]. Output 0..1.
@@ -30,8 +36,15 @@ public:
     // One-Shot runs once and holds the final value. During DELAY the output is 0; RISE then scales the output up from 0.
     float process(const float* p, const LfoTable& shape, const Transport& t, float freePhase, int n);
     float phase() const { return ph; }   // 0..1 shape read position, for the UI
+    float depth() const { return fade; } // DELAY/RISE fade of the last output: 2 * out - depth() is the bipolar form
 private:
     double sr = 44100; float ph = 0;
+    double run = 0;                      // cycles since the restart, wrapped (One-Shot: saturates at 1)
+    double delayPos = 0, risePos = 0;    // normalised progress of DELAY and RISE
+    double nextFree = -1;                // free phase expected on the next call if this voice keeps running
+    float y = 0, fade = 1, coef = 0, coefSmooth = -1;
+    int gap = 0, coefGap = -1;           // samples since the last output; what coef was computed for
+    bool fresh = true;
 };
 
 // Always-running phase for Free mode. When the LFO is synced and the host is playing it locks to
@@ -42,6 +55,7 @@ public:
     float process(const float* p, const Transport& t, int n);
 private:
     double sr = 44100, ph = 0;
+    double lastPpq = -1e300;
 };
 
 } // namespace ichor

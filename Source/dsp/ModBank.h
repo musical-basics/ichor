@@ -43,6 +43,7 @@ public:
     int numDest = 0;
 
 private:
+    std::array<float, kNumLfo> lfoDepth {};      // bipolar LFO routes fade in around the centre, not up from -1
     void evaluate(const ModContext&);
 };
 

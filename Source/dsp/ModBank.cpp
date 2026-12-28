@@ -22,7 +22,9 @@ void ModBank::noteOn(const ModContext& c, int note, float velocity, float random
         if (fromZero) std::memcpy(&val[(size_t) P::lfo(i, 0)], c.basePlain + P::lfo(i, 0), sizeof(float) * P::kLfoCount);
         lfo[(size_t) i].noteOn(p);
         const bool fadesIn = p[P::LfoDelay] > 0 || p[P::LfoRise] > 0;
-        const float phase = asInt(p[P::LfoModeP]) == LfoFree ? c.freePhase[(size_t) i] : lfo[(size_t) i].phase();
+        float phase = lfo[(size_t) i].phase();
+        if (asInt(p[P::LfoModeP]) == LfoFree) { phase = c.freePhase[(size_t) i] + p[P::LfoPhase]; phase -= std::floor(phase); }
+        lfoDepth[(size_t) i] = fadesIn ? 0.f : 1.f;
         src[(size_t) (SrcLfo1 + i)] = fadesIn ? 0.f : c.st->lfo[(size_t) i].at(phase);
     }
     for (int i = 0; i < kNumEnv; ++i) src[(size_t) (SrcEnv1 + i)] = env[(size_t) i].value();
@@ -34,6 +36,7 @@ void ModBank::process(const ModContext& c, float* ampOut, int n) {
         src[(size_t) (SrcEnv1 + i)] = env[(size_t) i].process(&val[(size_t) P::env(i, 0)], i == 0 ? ampOut : nullptr, n);
     for (int i = 0; i < kNumLfo; ++i)
         src[(size_t) (SrcLfo1 + i)] = lfo[(size_t) i].process(&val[(size_t) P::lfo(i, 0)], c.st->lfo[(size_t) i], c.t, c.freePhase[(size_t) i], n);
+    for (size_t i = 0; i < (size_t) kNumLfo; ++i) lfoDepth[i] = lfo[i].depth();
     evaluate(c);
 }
 
@@ -48,7 +51,8 @@ void ModBank::evaluate(const ModContext& c) {
     auto sourceValue = [this](int s, bool bipolar) {
         // Macros are parameters, so they can be modulated themselves; read the live value.
         const float v = s >= SrcMacro1 && s <= SrcMacro8 ? val[(size_t) P::macro(s - SrcMacro1)] : src[(size_t) s];
-        return bipolar && ! modSourceInfo(s).bipolar ? v * 2.f - 1.f : v;
+        if (! bipolar || modSourceInfo(s).bipolar) return v;
+        return v * 2.f - (s >= SrcLfo1 && s <= SrcLfo8 ? lfoDepth[(size_t) (s - SrcLfo1)] : 1.f);
     };
     auto run = [&](auto&& wantsDest) {
         const int first = numDest;

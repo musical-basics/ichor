@@ -283,7 +283,7 @@ void Engine::publish() {
     for (size_t i = 0; i < (size_t) kNumSources; ++i) ui.source[i].store(m.src[i], std::memory_order_relaxed);
     for (int i = 0; i < kNumMacro; ++i) ui.source[(size_t) (SrcMacro1 + i)].store(m.val[(size_t) P::macro(i)], std::memory_order_relaxed);
     for (size_t i = 0; i < (size_t) kNumLfo; ++i)
-        ui.lfoPhase[i].store(asInt(m.val[(size_t) P::lfo((int) i, P::LfoModeP)]) == LfoFree ? ctx.freePhase[i] : m.lfo[i].phase(), std::memory_order_relaxed);
+        ui.lfoPhase[i].store(m.lfo[i].phase(), std::memory_order_relaxed);
     for (size_t i = 0; i < (size_t) kNumEnv; ++i) {
         ui.envStage[i].store((int) m.env[i].stage(), std::memory_order_relaxed);
         ui.envProgress[i].store(m.env[i].stageProgress(), std::memory_order_relaxed);
