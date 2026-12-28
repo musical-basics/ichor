@@ -1,0 +1,115 @@
+ichor 1
+name = Weatherfront
+category = Bass
+author = Ichor Factory
+desc = Wide drum-and-bass reese: a unison saw wall kept out of the lows, a hollow square stack behind a slowly travelling stereo notch, wind in the gaps and a dead-centre sub. FRONT opens it up, SPREAD widens and detunes, SQUALL deepens the notch travel, GRIT dirties it. Wheel brings up the wind.
+
+osc1.table = Analog Saw
+osc1.pos = 0.15
+osc1.unison = 7
+osc1.detune = 0.2
+osc1.blend = 0.8
+osc1.width = 0.9
+osc1.level = 0.85
+osc1.filter = On
+osc1.ftype = HP 12
+osc1.cutoff = 260
+osc1.fkey = 0.5
+osc1.res = 0
+
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.5
+osc2.octave = 1
+osc2.unison = 4
+osc2.detune = 0.14
+osc2.width = 0.7
+osc2.level = 0.7
+osc2.filter = On
+osc2.ftype = Notch
+osc2.cutoff = 1000
+osc2.res = 0.1
+osc2.var = 0.5
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.5
+sub.route = FX
+
+noise.on = On
+noise.type = Wind
+noise.level = 0.05
+noise.tone = 0.65
+noise.width = 1
+noise.route = FX
+
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 1900
+filter.res = 0.12
+filter.drive = 0.25
+filter.key = 0.25
+
+env1.attack = 0.008
+env1.release = 0.14
+env2.attack = 0.35
+env2.acurve = -0.3
+env2.decay = 2
+env2.sustain = 0.6
+env2.release = 0.3
+
+lfo1.div = 2/1
+lfo1.mode = Free
+lfo1.shape = triangle
+lfo2.div = 1/1
+lfo2.mode = Free
+lfo2.phase = 0.3
+lfo2.shape = 0,0.2,0.4; 0.35,1,-0.4; 0.6,0.45,0.2; 1,0.2,0
+
+macro1 = 0.4
+macro1.name = FRONT
+macro2 = 0.45
+macro2.name = SPREAD
+macro3 = 0.55
+macro3.name = SQUALL
+macro4 = 0.3
+macro4.name = GRIT
+
+mod = macro1 -> filter.cutoff : 0.34 bi
+mod = env2 -> filter.cutoff : 0.13
+mod = lfo2 -> filter.cutoff : 0.07
+mod = velocity -> filter.cutoff : 0.07
+mod = macro2 -> osc1.detune : 0.18 bi
+mod = macro2 -> osc2.detune : 0.18 bi
+mod = macro2 -> fx.hyper.dimmix : 0.7
+mod = lfo1 -> osc2.cutoff : 0.45 bi aux=macro3
+mod = macro3 -> osc2.pos : 0.35
+mod = macro4 -> fx.dist.drive : 0.55
+mod = modwheel -> noise.level : 0.4
+mod = modwheel -> filter.cutoff : 0.08
+
+global.mode = Mono
+global.glide = 0.05
+global.glidemode = Legato Only
+global.velsens = 0.4
+global.volume = 0.4
+
+fx.order = dist, hyper, eq, util
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.12
+fx.hyper.on = On
+fx.hyper.mix = 0.16
+fx.hyper.voices = 2
+fx.hyper.rate = 0.4
+fx.hyper.detune = 0.25
+fx.hyper.dimsize = 0.35
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 260
+fx.eq.lowgain = -2
+fx.eq.highgain = 3
+fx.util.on = On
+fx.util.bassmono = 160
+mod = macro4 -> fx.dist.out : -0.07

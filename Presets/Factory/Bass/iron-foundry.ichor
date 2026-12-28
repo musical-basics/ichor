@@ -1,0 +1,108 @@
+ichor 1
+name = Iron Foundry
+category = Bass
+author = Ichor Factory
+desc = Big three-oscillator analog mono: a saw that holds the note while a drooping square and an octave saw wander around it, poured into an overdriven ladder with a slow-closing punch. CUTOFF opens it, PUNCH is the filter hit, SLOP how badly it is tuned, HEAT the ladder drive. Always glides a little. Mod wheel is vibrato.
+
+osc1.table = Analog Saw
+osc1.pos = 0.55
+osc1.level = 0.9
+osc1.phase = 0
+osc1.rand = 0
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.6
+osc2.fine = 6
+osc2.level = 0.45
+osc2.phase = 0
+osc2.rand = 0.12
+osc3.on = On
+osc3.table = Analog Saw
+osc3.pos = 0.4
+osc3.octave = 1
+osc3.fine = -5
+osc3.level = 0.5
+osc3.phase = 0
+osc3.rand = 0.12
+
+sub.on = On
+sub.shape = Round Tri
+sub.octave = 0
+sub.level = 0.25
+sub.route = Main Filter
+
+noise.on = On
+noise.type = Pink
+noise.level = 0.03
+noise.tone = 0.4
+noise.width = 0
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 290
+filter.res = 0.28
+filter.drive = 0.4
+filter.var = 0.6
+filter.key = 0.4
+
+env1.attack = 0.003
+env1.decay = 1.2
+env1.sustain = 0.7
+env1.release = 0.07
+env2.attack = 0.004
+env2.decay = 0.75
+env2.dcurve = -0.5
+env2.sustain = 0.22
+env2.release = 0.12
+
+lfo1.sync = Off
+lfo1.rate = 0.17
+lfo1.mode = Free
+lfo1.shape = random16
+lfo1.smooth = 0.85
+lfo2.sync = Off
+lfo2.rate = 0.23
+lfo2.mode = Free
+lfo2.shape = random8
+lfo2.smooth = 0.9
+lfo3.sync = Off
+lfo3.rate = 5.4
+lfo3.shape = triangle
+lfo3.delay = 0.08
+lfo3.rise = 0.3
+
+macro1 = 0.4
+macro1.name = CUTOFF
+macro2 = 0.5
+macro2.name = PUNCH
+macro3 = 0.35
+macro3.name = SLOP
+macro4 = 0.4
+macro4.name = HEAT
+
+mod = macro1 -> filter.cutoff : 0.28
+mod = env2 -> filter.cutoff : 0.14
+mod = env2 -> filter.cutoff : 0.28 aux=macro2
+mod = velocity -> filter.cutoff : 0.08
+mod = lfo2 -> osc1.pos : 0.3 bi aux=macro3
+mod = lfo2 -> osc2.fine : 0.22 bi aux=macro3
+mod = lfo1 -> osc3.fine : -0.22 bi aux=macro3
+mod = macro3 -> osc2.fine : 0.03
+mod = macro3 -> osc3.fine : -0.03
+mod = macro4 -> filter.drive : 0.5
+mod = macro4 -> fx.dist.drive : 0.3
+mod = lfo3 -> global.tune : 0.13 bi aux=modwheel
+
+global.mode = Mono
+global.glide = 0.05
+global.glidemode = Always
+global.velsens = 0.45
+global.volume = 1.5
+
+fx.order = dist, eq
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.15
+fx.eq.on = On
+fx.eq.midfreq = 2200
+fx.eq.midgain = 2

@@ -1,0 +1,105 @@
+ichor 1
+name = Piston
+category = FX
+author = Ichor Factory
+desc = Synth kick in tune with the keyboard: C4 is a 65 Hz kick, G3 goes deep, C5 up are toms. PUNCH how snappy the two-octave drop is, CLICK the beater, DRIVE the saturation, LENGTH from tight to a long boom. Velocity hits the click and drive; the wheel adds a room.
+
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.octave = -1
+osc1.semi = -12
+osc1.level = 0.95
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = Fold
+osc1.warp1amt = 0
+# beater: a very short FM tick
+osc2.on = On
+osc2.table = FM 3-1
+osc2.pos = 0.5
+osc2.octave = 2
+osc2.level = 0
+osc2.rand = 0
+osc2.filter = On
+osc2.ftype = BP 12
+osc2.cutoff = 2800
+osc2.res = 0.15
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.4
+noise.width = 0
+
+env1.attack = 0
+env1.hold = 0.03
+env1.decay = 0.42
+env1.dcurve = -0.32
+env1.sustain = 0
+env1.release = 0.42
+env1.rcurve = -0.32
+env2.attack = 0
+env2.decay = 0.016
+env2.dcurve = -0.35
+env2.release = 0.012
+env3.attack = 0
+env3.decay = 0.09
+env3.release = 0.09
+
+# drop as a one-shot LFO, lfo2 fills in between its semitones
+lfo1.shape = 0,1,-0.62; 1,0,0
+lfo1.mode = One-Shot
+lfo1.sync = Off
+lfo1.rate = 3
+lfo2.shape = 0,0.5,0; 0.004225,0,0; 0.004225,1,0; 0.012925,0,0; 0.012925,1,0; 0.022025,0,0; 0.022025,1,0; 0.031525,0,0; 0.031525,1,0; 0.041525,0,0; 0.041525,1,0; 0.052075,0,0; 0.052075,1,0; 0.063175,0,0; 0.063175,1,0; 0.074925,0,0; 0.074925,1,0; 0.087375,0,0; 0.087375,1,0; 0.10068,0,0; 0.10068,1,0; 0.11492,0,0; 0.11492,1,0; 0.13023,0,0; 0.13023,1,0; 0.14677,0,0; 0.14677,1,0; 0.16487,0,0; 0.16487,1,0; 0.18473,0,0; 0.18473,1,0; 0.20672,0,0; 0.20672,1,0; 0.21907,0.48428,0; 0.23142,0,0; 0.23142,1,0; 0.2455,0.48266,0; 0.25958,0,0; 0.25958,1,0; 0.27595,0.48007,0; 0.29233,0,0; 0.29233,1,0; 0.3119,0.47573,0; 0.33148,0,0; 0.33148,1,0; 0.35575,0.47,0; 0.38003,0,0; 0.38003,1,0; 0.4121,0.46063,0; 0.44417,0,0; 0.44417,1,0; 0.46784,0.7046,0; 0.4915,0.4417,0; 0.53882,0,0; 0.53882,1,0; 0.58488,0.65908,0; 0.63092,0.38779,0; 0.67697,0.17189,0; 0.72303,0,0; 0.72303,1,0; 0.79227,0.80544,0; 0.86151,0.66739,0; 1,0.5,0
+lfo2.mode = One-Shot
+lfo2.sync = Off
+lfo2.rate = 3
+
+mod = lfo1 -> osc1.semi : 1
+mod = lfo2 -> osc1.fine : 0.25 bi
+mod = env2 -> osc1.octave : 0.12
+mod = env2 -> osc2.level : 1 aux=macro2
+mod = env2 -> noise.level : 1 aux=macro2
+mod = macro2 -> fx.eq.highgain : 0.12
+mod = env3 -> osc1.warp1amt : 0.26 aux=velocity
+mod = velocity -> osc2.cutoff : 0.12
+mod = velocity -> fx.dist.drive : 0.12
+mod = macro1 -> lfo1.rate : 0.1945
+mod = macro1 -> lfo2.rate : 0.1945
+mod = macro3 -> fx.dist.drive : 0.6
+mod = macro3 -> fx.dist.out : -0.1
+mod = velocity -> global.volume : 0.0833
+mod = macro4 -> env1.decay : 0.1952
+mod = macro4 -> env1.release : 0.1952
+mod = modwheel -> fx.reverb.mix : 0.4
+macro1 = 0.4
+macro1.name = PUNCH
+macro2 = 0.5
+macro2.name = CLICK
+macro3 = 0.25
+macro3.name = DRIVE
+macro4 = 0.15
+macro4.name = LENGTH
+
+fx.order = dist, eq, comp, reverb, util
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.08
+fx.eq.on = On
+fx.eq.lowfreq = 60
+fx.eq.lowgain = 1.5
+fx.eq.midfreq = 330
+fx.eq.midgain = -3
+fx.eq.highfreq = 2500
+fx.eq.highgain = 7
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.3
+fx.reverb.decay = 0.5
+fx.reverb.mix = 0
+fx.reverb.lowcut = 200
+fx.util.on = On
+fx.util.bassmono = 200
+global.velsens = 0.6
+global.polyphony = 4
+global.volume = -3.6

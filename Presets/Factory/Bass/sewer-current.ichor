@@ -1,0 +1,91 @@
+ichor 1
+name = Sewer Current
+category = Bass
+author = Ichor Factory
+desc = Resonant drum-and-bass roller: hold one note and the filter plays a 3-3-2 pattern in sixteenths, sweeping a ringing low-pass down through a resonant square and a folded triangle. CURRENT is how far it sweeps, PEAK the ring, SILT the dirt, RUSH steps the pattern up to double time. Mod wheel lifts the sweep and brings up the folded top.
+
+osc1.table = Res Square
+osc1.pos = 0.3
+osc1.level = 0.8
+osc1.phase = 10
+osc1.rand = 0
+osc2.on = On
+osc2.table = Tri Fold
+osc2.pos = 0.42
+osc2.octave = 1
+osc2.level = 0.45
+osc2.phase = 0
+osc2.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.4
+sub.route = Direct Out
+
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 260
+filter.res = 0.42
+filter.drive = 0.35
+filter.key = 0.3
+
+env1.attack = 0.002
+env1.release = 0.055
+
+lfo1.div = 1/2
+lfo1.mode = Trigger
+lfo1.shape = 0,1,-0.35; 0.35,0.06,0; 0.375,0.9,-0.35; 0.72,0.04,0; 0.75,1,-0.25; 1,0.1,0
+lfo1.smooth = 0.05
+lfo2.div = 2/1
+lfo2.mode = Free
+lfo2.shape = triangle
+
+macro1 = 0.6
+macro1.name = CURRENT
+macro2 = 0.5
+macro2.name = PEAK
+macro3 = 0.35
+macro3.name = SILT
+macro4 = 0
+macro4.name = RUSH
+
+mod = lfo1 -> filter.cutoff : 0.14
+mod = lfo1 -> filter.cutoff : 0.38 aux=macro1
+mod = lfo1 -> osc1.pos : 0.4
+mod = lfo2 -> osc2.pos : 0.25 bi
+mod = lfo2 -> filter.cutoff : 0.05 bi
+mod = macro2 -> filter.res : 0.42
+mod = macro3 -> fx.dist.drive : 0.65
+mod = macro3 -> fx.dist.out : -0.06
+mod = macro4 -> lfo1.div : 0.15
+mod = velocity -> filter.cutoff : 0.07
+mod = modwheel -> filter.cutoff : 0.08
+mod = modwheel -> osc2.level : 0.35
+mod = velocity -> global.volume : 0.055
+
+global.mode = Mono
+global.glide = 0.06
+global.glidemode = Legato Only
+global.velsens = 0.35
+global.volume = -4.3
+
+fx.order = dist, eq, flanger, util
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.18
+fx.dist.bias = 0.25
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 85
+fx.eq.highgain = 2
+fx.flanger.on = On
+fx.flanger.mix = 0.16
+fx.flanger.sync = On
+fx.flanger.div = 2/1
+fx.flanger.depth = 0.5
+fx.flanger.delay = 0.0025
+fx.flanger.feedback = -0.55
+fx.flanger.stereo = 0.35
+fx.util.on = On
+fx.util.bassmono = 180

@@ -1,0 +1,96 @@
+ichor 1
+name = Rubber Gasket
+category = Bass
+author = Ichor Factory
+desc = Funk bass with a touch-sensitive wah: the filter opens late like a mouth, so soft notes mumble and hard ones quack. QUACK is how far it opens, CHEW slows the opening from "wak" to "wow", GREASE adds resonance and drive, SWIRL the vintage phaser. Mod wheel holds the filter open for solos.
+
+osc1.table = PWM
+osc1.pos = 0.3
+osc1.level = 0.9
+osc1.phase = 0
+osc1.rand = 0
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0.3
+osc2.octave = 1
+osc2.fine = -4
+osc2.level = 0.4
+osc2.phase = 0
+osc2.rand = 0
+
+sub.on = On
+sub.shape = Round Tri
+sub.octave = 0
+sub.level = 0.16
+sub.route = FX
+
+filter.on = On
+filter.type = SVF Morph
+filter.cutoff = 600
+filter.res = 0.5
+filter.var = 0.2
+filter.drive = 0.42
+filter.key = 0.4
+
+env1.attack = 0.002
+env1.decay = 0.9
+env1.sustain = 0.45
+env1.release = 0.05
+env2.attack = 0.02
+env2.acurve = 0.2
+env2.decay = 0.3
+env2.dcurve = -0.35
+env2.sustain = 0.16
+env2.release = 0.1
+
+lfo1.sync = Off
+lfo1.rate = 0.4
+lfo1.mode = Free
+lfo1.shape = sine
+
+macro1 = 0.5
+macro1.name = QUACK
+macro2 = 0.35
+macro2.name = CHEW
+macro3 = 0.35
+macro3.name = GREASE
+macro4 = 0.4
+macro4.name = SWIRL
+
+mod = env2 -> filter.cutoff : 0.24 aux=macro1
+mod = env2 -> filter.cutoff : 0.2 aux=macro1
+mod = env2 -> filter.cutoff : 0.26 aux=velocity
+mod = macro2 -> env2.attack : 0.16
+mod = macro2 -> env2.decay : 0.08
+mod = macro3 -> filter.res : 0.3
+mod = macro3 -> filter.drive : 0.35
+mod = macro4 -> fx.phaser.mix : 0.6
+mod = lfo1 -> osc1.pos : 0.12 bi
+mod = modwheel -> filter.cutoff : 0.24
+
+global.mode = Mono
+global.glide = 0.035
+global.glidemode = Legato Only
+global.velsens = 0.5
+global.volume = 6.4
+
+fx.order = comp, phaser, eq
+fx.comp.on = On
+fx.comp.threshold = -20
+fx.comp.ratio = 3
+fx.comp.attack = 0.015
+fx.comp.release = 0.12
+fx.comp.gain = 3
+fx.phaser.on = On
+fx.phaser.stages = 4
+fx.phaser.rate = 0.45
+fx.phaser.depth = 0.55
+fx.phaser.freq = 850
+fx.phaser.feedback = 0.35
+fx.phaser.mix = 0
+fx.phaser.stereo = 0.1
+fx.eq.on = On
+fx.eq.lowfreq = 90
+fx.eq.lowgain = 0
+fx.eq.highgain = 4
+fx.eq.highfreq = 3000

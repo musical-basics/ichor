@@ -1,0 +1,88 @@
+ichor 1
+name = Black Ice
+category = Bass
+author = Ichor Factory
+desc = Classic reese: two saws, one locked to the note and one drifting a few cents sharp, beating slowly behind a driven ladder over a steady sine. CUTOFF opens it, BEAT sets how far the saws drift apart, DIRT adds saturation, SUB balances the floor. Mod wheel starts a slow filter swell.
+
+osc1.table = Analog Saw
+osc1.pos = 0.25
+osc1.level = 0.8
+osc1.phase = 0
+osc1.rand = 0
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0.4
+osc2.fine = 8
+osc2.level = 0.62
+osc2.phase = 35
+osc2.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.34
+sub.route = FX
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 800
+filter.res = 0.18
+filter.drive = 0.5
+filter.var = 0.5
+filter.key = 0.35
+
+env1.attack = 0.006
+env1.decay = 1
+env1.sustain = 1
+env1.release = 0.09
+env2.attack = 0.02
+env2.decay = 0.7
+env2.sustain = 0
+
+lfo1.sync = Off
+lfo1.rate = 0.13
+lfo1.mode = Free
+lfo1.shape = sine
+lfo2.div = 1/1
+lfo2.mode = Free
+lfo2.shape = triangle
+lfo2.smooth = 0.3
+
+macro1 = 0.35
+macro1.name = CUTOFF
+macro2 = 0.4
+macro2.name = BEAT
+macro3 = 0.35
+macro3.name = DIRT
+macro4 = 0.5
+macro4.name = SUB
+
+mod = macro1 -> filter.cutoff : 0.28
+mod = macro2 -> osc2.fine : 0.16
+mod = macro3 -> fx.dist.drive : 0.75
+mod = macro3 -> filter.drive : 0.25
+mod = macro4 -> sub.level : 0.35 bi
+mod = env2 -> filter.cutoff : 0.09
+mod = velocity -> filter.cutoff : 0.12
+mod = lfo1 -> filter.cutoff : 0.05 bi
+mod = lfo2 -> filter.cutoff : 0.22 aux=modwheel
+mod = lfo2 -> filter.res : 0.25 aux=modwheel
+mod = velocity -> global.volume : 0.04
+
+global.mode = Legato
+global.glide = 0.07
+global.glidemode = Legato Only
+global.velsens = 0.35
+global.volume = -2.2
+
+fx.order = dist, chorus, util
+fx.dist.on = On
+fx.dist.mode = Diode 1
+fx.dist.drive = 0.1
+fx.chorus.on = On
+fx.chorus.mix = 0.18
+fx.chorus.rate = 0.22
+fx.chorus.depth = 0.35
+fx.chorus.tone = 6000
+fx.util.on = On
+fx.util.bassmono = 180

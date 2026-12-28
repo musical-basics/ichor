@@ -1,0 +1,144 @@
+ichor 1
+name = Thunderhead
+category = FX
+author = Ichor Factory
+desc = Cinematic boom: a huge drum skin, a cracked transient and thunder that rolls away through a dark hall. IMPACT crack and drive, THUNDER the rolling tail, SKIN how clangorous the drum is, HALL the size of the storm. Harder playing opens it up; the wheel keeps thunder rolling.
+
+# drum: a sine skin struck by an inharmonic partner
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.octave = -2
+osc1.level = 0
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM B
+osc1.warp1amt = 0.05
+osc2.on = On
+osc2.table = Init Shapes
+osc2.pos = 0.1
+osc2.octave = -2
+osc2.semi = 10
+osc2.fine = 14
+osc2.level = 0
+osc2.rand = 0
+osc2.phase = 0
+osc3.on = On
+osc3.table = Noise Cycle
+osc3.pos = 0.2
+osc3.octave = -3
+osc3.level = 0
+osc3.unison = 5
+osc3.detune = 0.6
+osc3.filter = On
+osc3.ftype = LP 24
+osc3.cutoff = 900
+noise.on = On
+noise.type = Brown
+noise.level = 0
+noise.tone = 0.62
+noise.width = 1
+noise.route = FX
+filter.on = On
+filter.type = Grit LP
+filter.cutoff = 340
+filter.res = 0.12
+filter.drive = 0.25
+filter.key = 0.3
+
+env1.attack = 0.002
+env1.decay = 6.5
+env1.dcurve = -0.2
+env1.sustain = 0
+env1.release = 3.2
+env1.rcurve = -0.35
+env2.attack = 0
+env2.decay = 0.22
+env2.release = 0.22
+env2.dcurve = -0.6
+env3.attack = 0
+env3.hold = 0.02
+env3.decay = 0.7
+env3.release = 0.7
+env3.dcurve = -0.5
+env4.delay = 0.05
+env4.attack = 0.25
+env4.decay = 5
+env4.release = 3.5
+env4.dcurve = -0.3
+
+lfo1.shape = random16
+lfo1.sync = Off
+lfo1.rate = 0.55
+lfo1.smooth = 0.78
+lfo2.shape = random8
+lfo2.sync = Off
+lfo2.rate = 0.9
+lfo2.smooth = 0.7
+# drum decay
+lfo3.shape = 0,1,-0.42; 1,0,0
+lfo3.mode = One-Shot
+lfo3.sync = Off
+lfo3.rate = 0.4
+
+mod = lfo3 -> osc1.level : 0.95
+mod = env2 -> osc1.semi : 0.42
+mod = env2 -> osc2.semi : 0.17
+mod = env3 -> osc1.warp1amt : 0.22
+mod = env3 -> osc1.warp1amt : 0.45 aux=macro3
+mod = macro3 -> osc2.semi : -0.21
+mod = macro3 -> filter.cutoff : 0.12
+mod = env3 -> osc2.level : 0.5
+mod = env2 -> osc3.level : 0.9 aux=macro1
+mod = env2 -> osc3.pos : 0.6
+mod = env2 -> filter.cutoff : 0.4014
+mod = velocity -> filter.cutoff : 0.16
+mod = velocity -> osc1.warp1amt : 0.06
+mod = env4 -> noise.level : 1 aux=macro2
+mod = lfo1 -> noise.level : 0.3 aux=env4
+mod = lfo2 -> noise.tone : 0.25 bi
+mod = lfo1 -> noise.pan : 0.12 bi
+mod = env4 -> noise.level : 0.3 aux=modwheel
+mod = modwheel -> env4.sustain : 0.6
+mod = modwheel -> env1.sustain : 0.35
+mod = macro1 -> fx.dist.drive : 0.5
+mod = velocity -> global.volume : 0.0972
+mod = macro4 -> fx.reverb.mix : 0.6
+mod = macro4 -> fx.reverb.decay : 0.1759
+macro1 = 0.5
+macro1.name = IMPACT
+macro2 = 0.5
+macro2.name = THUNDER
+macro3 = 0.35
+macro3.name = SKIN
+macro4 = 0.5
+macro4.name = HALL
+
+fx.order = dist, reverb, comp, eq, util
+fx.dist.on = On
+fx.dist.mode = Soft Clip
+fx.dist.drive = 0.15
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.05
+fx.reverb.size = 0.95
+fx.reverb.decay = 2.2
+fx.reverb.predelay = 0.02
+fx.reverb.lowcut = 70
+fx.reverb.damp = 3500
+fx.comp.on = On
+fx.comp.threshold = -20
+fx.comp.ratio = 2.5
+fx.comp.attack = 0.03
+fx.comp.release = 0.35
+fx.comp.gain = 7
+fx.eq.on = On
+fx.eq.lowfreq = 70
+fx.eq.lowgain = 2
+fx.eq.midfreq = 320
+fx.eq.midgain = -2.5
+fx.eq.highfreq = 4000
+fx.eq.highgain = 2
+fx.util.on = On
+fx.util.bassmono = 90
+global.velsens = 0.6
+global.volume = -4.5

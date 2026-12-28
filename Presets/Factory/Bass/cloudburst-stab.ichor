@@ -1,0 +1,117 @@
+ichor 1
+name = Cloudburst Stab
+category = Bass
+author = Ichor Factory
+desc = Future-bass low stab for power chords and open fifths: stacked unison saws that swell for a moment, burst and tuck back in, wide on top and mono below. Low notes get their own sub. BURST is the brightness, SPREAD the detune and width, CHOP cuts it into eighth triplets, SKY adds the hall. Mod wheel closes the filter for builds.
+
+osc1.table = Analog Saw
+osc1.pos = 0
+osc1.unison = 7
+osc1.detune = 0.18
+osc1.blend = 0.8
+osc1.level = 0.9
+osc1.filter = On
+osc1.ftype = HP 12
+osc1.cutoff = 440
+osc1.fkey = 1
+osc1.res = 0
+osc2.on = On
+osc2.table = Octave Saws
+osc2.pos = 0.3
+osc2.unison = 5
+osc2.detune = 0.14
+osc2.level = 0.5
+osc2.filter = On
+osc2.ftype = HP 12
+osc2.cutoff = 320
+osc2.res = 0
+osc3.on = On
+osc3.table = Fifth Stack
+osc3.pos = 0.12
+osc3.octave = 1
+osc3.unison = 3
+osc3.detune = 0.1
+osc3.level = 0.38
+osc3.filter = On
+osc3.ftype = SVF Morph
+osc3.cutoff = 1400
+osc3.var = 0.5
+osc3.res = 0.15
+
+sub.on = On
+sub.shape = Triangle
+sub.octave = 0
+sub.level = 0.12
+sub.route = Direct Out
+
+filter.on = On
+filter.type = LP 24
+filter.cutoff = 2700
+filter.res = 0.1
+filter.var = 0.2
+filter.key = 0.3
+
+env1.attack = 0.006
+env1.decay = 0.55
+env1.sustain = 0.55
+env1.release = 0.16
+env2.attack = 0.045
+env2.acurve = 0.3
+env2.decay = 0.5
+env2.sustain = 0.3
+env2.release = 0.2
+
+macro1 = 0.45
+macro1.name = BURST
+macro2 = 0.45
+macro2.name = SPREAD
+macro3 = 0
+macro3.name = CHOP
+macro4 = 0.35
+macro4.name = SKY
+
+mod = macro1 -> filter.cutoff : 0.2 bi
+mod = env2 -> filter.cutoff : 0.16
+mod = env2 -> filter.cutoff : 0.08 aux=velocity
+mod = env2 -> osc3.level : 0.3
+mod = macro2 -> osc1.detune : 0.26 bi
+mod = macro2 -> osc2.detune : 0.26 bi
+mod = macro2 -> fx.hyper.mix : 0.35
+mod = macro3 -> fx.trem.depth : 0.85
+mod = macro4 -> fx.reverb.mix : 0.45
+mod = note -> sub.level : -0.9
+mod = modwheel -> filter.cutoff : -0.3
+
+global.mode = Poly
+global.polyphony = 8
+global.velsens = 0.7
+global.volume = -2.4
+
+fx.order = hyper, dist, comp, trem, reverb, util
+fx.hyper.on = On
+fx.hyper.mix = 0
+fx.hyper.voices = 4
+fx.hyper.rate = 0.9
+fx.hyper.detune = 0.3
+fx.dist.on = On
+fx.dist.mode = Diode 1
+fx.dist.drive = 0.35
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.5
+fx.comp.ratio = 3
+fx.comp.high = 2
+fx.trem.on = On
+fx.trem.mode = Tremolo
+fx.trem.div = 1/8T
+fx.trem.shape = 0.6
+fx.trem.depth = 0
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.size = 0.55
+fx.reverb.decay = 1.8
+fx.reverb.lowcut = 350
+fx.reverb.damp = 8000
+fx.reverb.mix = 0
+fx.util.on = On
+fx.util.bassmono = 190

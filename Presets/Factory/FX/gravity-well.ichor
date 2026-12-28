@@ -1,0 +1,123 @@
+ichor 1
+name = Gravity Well
+category = FX
+author = Ichor Factory
+desc = Sub drop with an impact on top: a clean mono sine falls two octaves in a bar while a metal strike and noise crack splash into a plate. IMPACT the strike, GRIT harmonics for small speakers, SPACE the plate, LENGTH two bars to half a bar. Wheel throbs the sub. Best C3 to C5.
+
+# clean sub, straight to the output
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.octave = -2
+osc1.semi = -12
+osc1.level = 0.9
+osc1.phase = 0
+osc1.rand = 0
+osc1.route = Direct Out
+# the same fall, folded, so the drop reads on small speakers
+osc2.on = On
+osc2.table = Tri Fold
+osc2.pos = 0.15
+osc2.octave = -1
+osc2.semi = -12
+osc2.level = 0.1
+osc2.phase = 0
+osc2.rand = 0
+osc2.unison = 2
+osc2.detune = 0.1
+osc2.filter = On
+osc2.ftype = Ladder 24
+osc2.cutoff = 900
+osc2.res = 0.2
+osc2.route = FX
+# metal strike
+osc3.on = On
+osc3.table = Bell Partials
+osc3.pos = 0.7
+osc3.octave = -1
+osc3.level = 0
+osc3.rand = 0.3
+osc3.warp1 = Bend +
+osc3.warp1amt = 0.15
+osc3.filter = On
+osc3.ftype = BP 12
+osc3.cutoff = 1400
+osc3.res = 0.2
+osc3.route = FX
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.3
+noise.route = Main Filter
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 500
+
+env1.attack = 0.001
+env1.hold = 0.5
+env1.decay = 3.2
+env1.dcurve = -0.25
+env1.sustain = 0
+env1.release = 1.4
+env2.attack = 0
+env2.decay = 0.35
+env2.release = 0.35
+env2.dcurve = -0.7
+env3.attack = 0
+env3.decay = 1.1
+env3.release = 1.1
+env3.dcurve = -0.6
+
+lfo1.shape = 0,1,-0.42; 1,0,0
+lfo1.mode = One-Shot
+lfo1.div = 2/1
+lfo2.shape = 0,0.5,0; 0.006025,0,0; 0.006025,1,0; 0.018525,0,0; 0.018525,1,0; 0.031525,0,0; 0.031525,1,0; 0.045175,0,0; 0.045175,1,0; 0.059425,0,0; 0.059425,1,0; 0.074425,0,0; 0.074425,1,0; 0.090175,0,0; 0.090175,1,0; 0.10687,0,0; 0.10687,1,0; 0.12452,0,0; 0.12452,1,0; 0.14327,0,0; 0.14327,1,0; 0.16332,0,0; 0.16332,1,0; 0.18477,0,0; 0.18477,1,0; 0.20792,0,0; 0.20792,1,0; 0.23303,0,0; 0.23303,1,0; 0.26043,0,0; 0.26043,1,0; 0.27553,0.48805,0; 0.29063,0,0; 0.29063,1,0; 0.30745,0.48598,0; 0.32427,0,0; 0.32427,1,0; 0.34323,0.48367,0; 0.36218,0,0; 0.36218,1,0; 0.38388,0.48182,0; 0.40558,0,0; 0.40558,1,0; 0.43102,0.47889,0; 0.45648,0,0; 0.45648,1,0; 0.48718,0.47434,0; 0.51788,0,0; 0.51788,1,0; 0.55663,0.46743,0; 0.59537,0,0; 0.59537,1,0; 0.62162,0.7158,0; 0.64787,0.45582,0; 0.70037,0,0; 0.70037,1,0; 0.7413,0.69622,0; 0.78222,0.43158,0; 0.82315,0.20094,0; 0.86407,0,0; 0.86407,1,0; 0.93204,0.72155,0; 1,0.5,0
+lfo2.mode = One-Shot
+lfo2.div = 2/1
+lfo3.shape = sine
+lfo3.div = 1/8
+lfo3.phase = 0.5
+
+mod = lfo1 -> osc1.semi : 1
+mod = lfo2 -> osc1.fine : 0.25 bi
+mod = lfo1 -> osc2.semi : 1
+mod = lfo2 -> osc2.fine : 0.25 bi
+mod = lfo1 -> osc2.pos : 0.35
+mod = env2 -> noise.level : 1 aux=macro1
+mod = env2 -> filter.cutoff : 0.4184
+mod = env3 -> osc3.level : 1 aux=macro1
+mod = env3 -> osc3.pos : 0.25
+mod = velocity -> osc3.cutoff : 0.15
+mod = velocity -> filter.cutoff : 0.12
+mod = macro2 -> osc2.level : 0.6
+mod = macro2 -> osc2.pos : 0.25
+mod = macro3 -> fx.reverb.mix : 0.7
+mod = macro3 -> fx.reverb.decay : 0.1606
+mod = macro4 -> lfo1.div : 0.2
+mod = macro4 -> lfo2.div : 0.2
+mod = macro4 -> env1.decay : -0.2196
+mod = lfo3 -> osc1.level : -0.7 aux=modwheel
+macro1 = 0.6
+macro1.name = IMPACT
+macro2 = 0.35
+macro2.name = GRIT
+macro3 = 0.45
+macro3.name = SPACE
+macro4 = 0.25
+macro4.name = LENGTH
+
+fx.order = dist, reverb, util
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.35
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.size = 0.8
+fx.reverb.decay = 1.4
+fx.reverb.mix = 0
+fx.reverb.lowcut = 280
+fx.reverb.damp = 5000
+fx.util.on = On
+fx.util.bassmono = 150
+fx.util.gain = 9
+global.velsens = 0.55
+global.volume = 0.5

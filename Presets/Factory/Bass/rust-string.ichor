@@ -1,0 +1,124 @@
+ichor 1
+name = Rust String
+category = Bass
+author = Ichor Factory
+desc = Finger-style electric bass with old strings: a bowed-string table plucked and decaying, natural harmonics that shift from note to note, a little skin noise, and a resonant wooden body. PICK goes from fingertip to plectrum, TONE is the passive knob, DAMP the palm, AMP a small tube cabinet. Mod wheel is vibrato.
+
+osc1.table = String Bow
+osc1.pos = 0.28
+osc1.level = 0.85
+osc1.phase = 120
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 900
+osc1.fkey = 0.4
+osc1.res = 0.06
+
+osc2.on = On
+osc2.table = Plucked Harm
+osc2.pos = 0
+osc2.level = 0.4
+osc2.filter = On
+osc2.ftype = LP 6
+osc2.cutoff = 1200
+osc2.fkey = 0.4
+osc2.phase = 40
+osc2.rand = 0
+
+osc3.on = On
+osc3.table = Phase Grit
+osc3.pos = 0.35
+osc3.octave = 1
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+osc3.filter = On
+osc3.ftype = BP 12
+osc3.cutoff = 1700
+osc3.res = 0.15
+
+noise.on = On
+noise.type = Pink
+noise.level = 0
+noise.tone = 0.5
+noise.width = 0
+
+filter.on = On
+filter.type = Peak
+filter.cutoff = 210
+filter.res = 0.18
+
+env1.attack = 0.003
+env1.decay = 3.6
+env1.sustain = 0
+env1.dcurve = -0.45
+env1.release = 0.09
+env2.attack = 0
+env2.decay = 0.7
+env2.dcurve = -0.5
+env3.attack = 0
+env3.decay = 0.045
+
+lfo1.sync = Off
+lfo1.rate = 5
+lfo1.shape = sine
+lfo1.delay = 0.15
+lfo1.rise = 0.3
+
+macro1 = 0.35
+macro1.name = PICK
+macro2 = 0.5
+macro2.name = TONE
+macro3 = 0.2
+macro3.name = DAMP
+macro4 = 0.35
+macro4.name = AMP
+
+mod = velocity -> osc1.pos : 0.25
+mod = env2 -> osc1.cutoff : 0.12
+mod = env2 -> osc1.cutoff : 0.14 aux=velocity
+mod = macro2 -> osc1.cutoff : 0.24 bi
+mod = macro2 -> osc2.cutoff : 0.34 bi
+mod = random -> osc2.pos : 0.14
+mod = env2 -> osc2.level : 0.25
+mod = env3 -> noise.level : 0.2 aux=velocity
+mod = env3 -> osc3.level : 1 aux=macro1
+mod = env3 -> noise.level : 0.45 aux=macro1
+mod = macro1 -> osc1.pos : 0.15
+mod = macro1 -> env1.attack : -0.05
+mod = macro3 -> env1.decay : -0.18
+mod = macro3 -> env2.decay : -0.18
+mod = macro4 -> fx.dist.drive : 0.6
+mod = macro4 -> fx.dist.out : -0.15
+mod = lfo1 -> global.tune : 0.1 bi aux=modwheel
+
+global.mode = Poly
+global.polyphony = 6
+global.velsens = 0.85
+global.volume = 0.8
+
+fx.order = comp, dist, eq, reverb, util
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.14
+fx.dist.bias = 0.2
+fx.comp.on = On
+fx.comp.threshold = -24
+fx.comp.ratio = 2.5
+fx.comp.attack = 0.007
+fx.comp.release = 0.18
+fx.comp.gain = 4
+fx.eq.on = On
+fx.eq.midfreq = 750
+fx.eq.midgain = 2.5
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 6000
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.3
+fx.reverb.decay = 0.45
+fx.reverb.lowcut = 300
+fx.reverb.mix = 0.11
+fx.util.on = On
+fx.util.bassmono = 160

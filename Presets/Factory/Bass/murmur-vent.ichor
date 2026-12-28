@@ -1,0 +1,106 @@
+ichor 1
+name = Murmur Vent
+category = Bass
+author = Ichor Factory
+desc = Soft hummed bass: breath and a dark choir voice through a two-formant mouth that opens from "oo" towards "ah" as each note settles; harder notes open further. VOWEL moves the resting mouth shape, SIZE changes the singer, BREATH lets air through, HAZE adds chorus. Mod wheel is slow vibrato. Made for long legato lines.
+
+osc1.table = Analog Saw
+osc1.pos = 0.7
+osc1.level = 0.8
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM Noise
+osc1.warp1amt = 0
+
+osc2.on = On
+osc2.table = Choir Ahh
+osc2.pos = 0.4
+osc2.octave = 1
+osc2.level = 0.45
+osc2.unison = 2
+osc2.detune = 0.035
+osc2.width = 0.8
+
+sub.on = On
+sub.shape = Triangle
+sub.octave = 0
+sub.level = 0.5
+sub.route = FX
+
+noise.on = On
+noise.type = Tape Hiss
+noise.level = 0.01
+noise.tone = 0.6
+noise.width = 0.7
+noise.route = FX
+
+filter.on = On
+filter.type = Talkbox
+filter.cutoff = 950
+filter.res = 0.22
+filter.var = 0.03
+filter.drive = 0.4
+filter.mix = 0.85
+
+env1.attack = 0.018
+env1.decay = 1.5
+env1.sustain = 0.85
+env1.release = 0.16
+env2.attack = 0.16
+env2.acurve = 0.2
+env2.decay = 1.4
+env2.sustain = 0.45
+env2.release = 0.3
+
+lfo1.sync = Off
+lfo1.rate = 4.8
+lfo1.shape = sine
+lfo1.delay = 0.12
+lfo1.rise = 0.4
+lfo2.sync = Off
+lfo2.rate = 0.19
+lfo2.mode = Free
+lfo2.shape = sine
+
+macro1 = 0.3
+macro1.name = VOWEL
+macro2 = 0.5
+macro2.name = SIZE
+macro3 = 0.25
+macro3.name = BREATH
+macro4 = 0.35
+macro4.name = HAZE
+
+mod = env2 -> filter.var : 0.16
+mod = env2 -> filter.var : 0.26 aux=velocity
+mod = macro1 -> filter.var : 0.4
+mod = env2 -> osc2.pos : 0.25
+mod = macro2 -> filter.cutoff : -0.14 bi
+mod = random -> filter.cutoff : 0.015 bi
+mod = macro3 -> osc1.warp1amt : 0.1
+mod = macro3 -> noise.level : 0.16
+mod = macro4 -> fx.chorus.mix : 0.5
+mod = lfo1 -> global.tune : 0.13 bi aux=modwheel
+mod = lfo2 -> osc2.pos : 0.08 bi
+
+global.mode = Legato
+global.glide = 0.12
+global.glidemode = Legato Only
+global.velsens = 0.4
+global.volume = 2.3
+
+fx.order = chorus, reverb, util
+fx.chorus.on = On
+fx.chorus.mix = 0
+fx.chorus.rate = 0.35
+fx.chorus.depth = 0.5
+fx.chorus.tone = 5000
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.decay = 1.1
+fx.reverb.size = 0.4
+fx.reverb.lowcut = 320
+fx.reverb.damp = 4500
+fx.reverb.mix = 0.12
+fx.util.on = On
+fx.util.bassmono = 180

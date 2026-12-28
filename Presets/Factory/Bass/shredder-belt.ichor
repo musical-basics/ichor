@@ -1,0 +1,125 @@
+ichor 1
+name = Shredder Belt
+category = Bass
+author = Ichor Factory
+desc = Tearing bass with teeth: hard-synced saw and a screech table jumping between sixteen fixed positions a bar, chewed by a fold stage and a tuned comb. TEAR opens the sync sweep, JAWS sets how far the steps jump, RATTLE lowers the sample rate, BODY balances the clean sub. Mod wheel leans on the comb.
+
+osc1.table = Hard Sync Saw
+osc1.pos = 0.06
+osc1.level = 0.85
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = Sync
+osc1.warp1amt = 0.06
+osc1.warp2 = FM C
+osc1.warp2amt = 0.1
+
+osc2.on = On
+osc2.table = Screech
+osc2.pos = 0.18
+osc2.level = 0.55
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = Flip
+osc2.warp1amt = 0.1
+osc2.filter = On
+osc2.ftype = Grit HP
+osc2.cutoff = 260
+osc2.res = 0.2
+osc2.drive = 0.4
+
+osc3.on = On
+osc3.table = Tri Fold
+osc3.pos = 0.2
+osc3.octave = -1
+osc3.level = 0
+osc3.rand = 0
+osc3.phase = 0
+
+sub.on = On
+sub.shape = Round Tri
+sub.octave = 0
+sub.level = 0.3
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Comb +
+filter.cutoff = 523.25
+filter.key = 1
+filter.res = 0.45
+filter.var = 0.35
+filter.mix = 0.35
+
+env1.attack = 0.0015
+env1.release = 0.05
+env2.attack = 0
+env2.decay = 0.22
+
+lfo1.div = 1/1
+lfo1.mode = Free
+lfo1.shape = random16
+lfo1.smooth = 0.06
+lfo2.div = 1/8
+lfo2.mode = Trigger
+lfo2.shape = sawdown
+lfo2.smooth = 0.05
+
+macro1 = 0.4
+macro1.name = TEAR
+macro2 = 0.6
+macro2.name = JAWS
+macro3 = 0.2
+macro3.name = RATTLE
+macro4 = 0.5
+macro4.name = BODY
+
+mod = lfo1 -> osc1.pos : 0.9 aux=macro2
+mod = lfo1 -> osc2.pos : 0.75 aux=macro2
+mod = lfo1 -> fx.dist.freq : 0.36 aux=macro2
+mod = lfo1 -> fx.dist.drive : 0.3 aux=macro2
+mod = lfo1 -> filter.cutoff : 0.1 aux=macro2
+mod = env2 -> osc1.warp1amt : 0.25
+mod = macro1 -> osc1.warp1amt : 0.24
+mod = macro1 -> osc1.warp2amt : 0.35
+mod = macro1 -> fx.dist.freq : 0.12
+mod = lfo2 -> osc1.warp2amt : 0.2 aux=macro1
+mod = lfo2 -> osc2.warp1amt : 0.3
+mod = macro3 -> fx.crush.rate : -0.32
+mod = macro3 -> fx.crush.mix : 0.6
+mod = macro4 -> sub.level : 0.4
+mod = modwheel -> filter.mix : 0.35
+mod = modwheel -> filter.res : 0.3
+mod = velocity -> fx.dist.drive : 0.15
+mod = velocity -> global.volume : 0.045
+
+global.mode = Mono
+global.glide = 0.03
+global.glidemode = Always
+global.velsens = 0.2
+global.volume = -2.5
+
+fx.order = eq, dist, crush, comp, util
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 100
+fx.eq.hightype = High Shelf
+fx.eq.highfreq = 5000
+fx.eq.highgain = -3
+fx.dist.on = On
+fx.dist.mode = Linear Fold
+fx.dist.drive = 0.18
+fx.dist.filter = Post
+fx.dist.freq = 2200
+fx.dist.morph = 0
+fx.crush.on = On
+fx.crush.mix = 0
+fx.crush.bits = 9
+fx.crush.rate = 18000
+fx.comp.on = On
+fx.comp.threshold = -16
+fx.comp.ratio = 4
+fx.comp.attack = 0.004
+fx.comp.release = 0.06
+fx.comp.gain = 3
+fx.util.on = On
+fx.util.bassmono = 180

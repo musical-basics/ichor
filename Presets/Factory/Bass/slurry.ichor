@@ -1,0 +1,112 @@
+ichor 1
+name = Slurry
+category = Bass
+author = Ichor Factory
+desc = Reese that never stands still: a looping beat-pattern wavetable pushed through a pair of notches and a liquid phaser, both moving in time. FLOW picks the speed of the notch cycle, DEPTH how far it swings, SLUDGE thickens it with tape, OPEN lifts the lid. Mod wheel adds resonance.
+
+osc1.table = Reese Motion
+osc1.pos = 0
+osc1.level = 0.8
+osc1.phase = 20
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = Grit LP
+osc1.cutoff = 3600
+osc1.res = 0.15
+osc1.drive = 0.35
+osc1.var = 0.2
+osc1.fkey = 0.3
+
+osc2.on = On
+osc2.table = Reese Motion
+osc2.pos = 0.5
+osc2.octave = 1
+osc2.fine = 4
+osc2.level = 0.6
+osc2.rand = 0
+osc2.filter = On
+osc2.ftype = HP 12
+osc2.cutoff = 350
+osc2.res = 0
+
+sub.on = On
+sub.shape = Round Tri
+sub.octave = 0
+sub.level = 0.26
+sub.route = FX
+
+filter.on = On
+filter.type = Dual Notch
+filter.cutoff = 900
+filter.res = 0.05
+filter.var = 0.3
+filter.key = 0.2
+
+env1.attack = 0.006
+env1.release = 0.1
+
+lfo1.sync = Off
+lfo1.rate = 0.55
+lfo1.mode = Free
+lfo1.shape = sawup
+lfo2.div = 1/2
+lfo2.mode = Trigger
+lfo2.shape = 0,0.15,0.5; 0.3,1,-0.5; 0.55,0.35,0.3; 0.72,0.75,0; 1,0.15,0
+lfo3.sync = Off
+lfo3.rate = 0.37
+lfo3.mode = Free
+lfo3.shape = sawup
+
+macro1 = 0.35
+macro1.name = FLOW
+macro2 = 0.6
+macro2.name = DEPTH
+macro3 = 0.35
+macro3.name = SLUDGE
+macro4 = 0.4
+macro4.name = OPEN
+
+mod = lfo1 -> osc1.pos : 1
+mod = lfo3 -> osc2.pos : 0.5
+mod = macro1 -> lfo2.div : 0.4
+mod = lfo2 -> filter.cutoff : 0.36 bi aux=macro2
+mod = lfo2 -> fx.filter.cutoff : 0.34 bi aux=macro2
+mod = macro3 -> fx.dist.drive : 0.75
+mod = macro3 -> osc1.drive : 0.3
+mod = macro4 -> fx.filter.cutoff : 0.24 bi
+mod = velocity -> osc1.cutoff : 0.08
+mod = velocity -> fx.filter.cutoff : 0.06
+mod = modwheel -> fx.filter.res : 0.35
+mod = modwheel -> fx.phaser.feedback : 0.15
+mod = velocity -> global.volume : 0.05
+
+global.mode = Mono
+global.glide = 0.09
+global.glidemode = Legato Only
+global.velsens = 0.45
+global.volume = -6.1
+
+fx.order = dist, filter, phaser, comp, util
+fx.filter.on = On
+fx.filter.type = LP 12
+fx.filter.cutoff = 1700
+fx.filter.res = 0.2
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.2
+fx.phaser.on = On
+fx.phaser.stages = 12
+fx.phaser.sync = On
+fx.phaser.div = 2/1
+fx.phaser.depth = 0.45
+fx.phaser.freq = 900
+fx.phaser.feedback = 0.45
+fx.phaser.mix = 0.3
+fx.phaser.stereo = 0.25
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.45
+fx.comp.ratio = 3
+fx.util.on = On
+fx.util.bassmono = 170
+fx.comp.high = 4

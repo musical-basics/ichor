@@ -1,0 +1,97 @@
+ichor 1
+name = Ion Lance
+category = FX
+author = Ichor Factory
+desc = Laser zap from a screaming filter that dives about five octaves and lands on the note you play. CHARGE how high it starts, BURN how long it falls, OVERLOAD distortion and sync grit, RICOCHET ping-pong echoes. Velocity adds charge; hold the wheel up for automatic fire in 16ths.
+
+osc1.table = Soft Sync Sine
+osc1.pos = 0.25
+osc1.level = 0.3
+osc1.rand = 0
+osc1.phase = 0
+osc1.warp1 = Sync
+osc1.warp1amt = 0
+osc1.filter = On
+osc1.ftype = HP 12
+osc1.cutoff = 200
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.5
+noise.width = 0.4
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 261.6
+filter.key = 1
+filter.res = 0.97
+filter.drive = 0.25
+filter.var = 0.2
+
+env1.attack = 0
+env1.hold = 0.03
+env1.decay = 0.36
+env1.dcurve = -0.35
+env1.sustain = 0
+env1.release = 0.3
+env2.attack = 0
+env2.decay = 0.24
+env2.dcurve = -0.55
+env2.release = 0.24
+env3.attack = 0
+env3.decay = 0.05
+env3.release = 0.05
+
+lfo1.shape = 0,1,-0.55; 1,0,0
+lfo1.div = 1/16
+
+mod = env2 -> filter.cutoff : 0.233
+mod = env2 -> filter.cutoff : 0.233 aux=velocity
+mod = env2 -> filter.cutoff : 0.233 aux=macro1
+mod = env3 -> noise.level : 0.8
+mod = env2 -> osc1.warp1amt : 0.5
+mod = macro2 -> env2.decay : 0.1533
+mod = macro2 -> env1.decay : 0.1386
+mod = macro2 -> env2.release : 0.1533
+mod = macro2 -> env1.release : 0.155
+mod = macro3 -> fx.dist.drive : 0.7
+mod = macro3 -> osc1.level : 0.35
+mod = macro3 -> fx.dist.out : -0.22
+mod = macro4 -> fx.delay.mix : 0.5
+mod = macro4 -> fx.delay.feedback : 0.4
+mod = modwheel -> env1.sustain : 0.8
+mod = lfo1 -> filter.cutoff : 0.42 aux=modwheel
+mod = modwheel -> fx.trem.depth : 0.9
+macro1 = 0.4
+macro1.name = CHARGE
+macro2 = 0.25
+macro2.name = BURN
+macro3 = 0.3
+macro3.name = OVERLOAD
+macro4 = 0.35
+macro4.name = RICOCHET
+
+fx.order = dist, trem, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.1
+fx.dist.bias = 0.15
+fx.trem.on = On
+fx.trem.div = 1/16
+fx.trem.depth = 0
+fx.trem.shape = 0.35
+fx.delay.on = On
+fx.delay.mode = Ping-Pong
+fx.delay.divl = 1/16.
+fx.delay.divr = 1/8
+fx.delay.feedback = 0.2
+fx.delay.lowcut = 350
+fx.delay.highcut = 6000
+fx.delay.mix = 0
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.45
+fx.reverb.decay = 0.6
+fx.reverb.mix = 0.12
+fx.reverb.lowcut = 300
+global.velsens = 0.5
+global.volume = 7

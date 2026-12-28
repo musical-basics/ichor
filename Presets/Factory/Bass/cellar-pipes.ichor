@@ -1,0 +1,92 @@
+ichor 1
+name = Cellar Pipes
+category = Bass
+author = Ichor Factory
+desc = Percussive organ bass for house lines: three low drawbars, a bright ping that dies in a blink, and key click. Play short and bouncy. DRAWBARS pulls out more stops, PING sets the percussion, ROTARY fades in the spinning speaker, DRIVE warms the amp. Mod wheel takes the rotary from slow to fast.
+
+osc1.table = Drawbar Organ
+osc1.pos = 0.2
+osc1.level = 1
+osc1.phase = 16
+osc1.rand = 0
+
+osc2.on = On
+osc2.table = Init Shapes
+osc2.pos = 0.04
+osc2.octave = 2
+osc2.semi = 7
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.4
+noise.width = 0
+noise.route = FX
+
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 2400
+filter.res = 0.08
+filter.key = 0.4
+
+env1.attack = 0.001
+env1.decay = 0.7
+env1.sustain = 0.5
+env1.release = 0.06
+env2.attack = 0
+env2.decay = 0.16
+env2.dcurve = -0.4
+env3.attack = 0
+env3.decay = 0.007
+
+macro1 = 0.3
+macro1.name = DRAWBARS
+macro2 = 0.55
+macro2.name = PING
+macro3 = 0.35
+macro3.name = ROTARY
+macro4 = 0.3
+macro4.name = DRIVE
+
+mod = macro1 -> osc1.pos : 0.55
+mod = macro1 -> filter.cutoff : 0.12
+mod = env2 -> osc2.level : 0.95 aux=macro2
+mod = env2 -> filter.cutoff : 0.1
+mod = env2 -> filter.cutoff : 0.12 aux=velocity
+mod = env3 -> noise.level : 0.3 aux=velocity
+mod = velocity -> env2.decay : 0.04
+mod = macro3 -> fx.chorus.mix : 0.6
+mod = modwheel -> fx.chorus.rate : 0.27
+mod = modwheel -> fx.chorus.mix : 0.12
+mod = macro4 -> fx.dist.drive : 0.45
+
+global.mode = Poly
+global.polyphony = 6
+global.velsens = 0.65
+global.volume = 1.2
+
+fx.order = dist, chorus, reverb, util
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.34
+fx.chorus.on = On
+fx.chorus.mix = 0
+fx.chorus.rate = 0.75
+fx.chorus.depth = 0.3
+fx.chorus.delay1 = 0.004
+fx.chorus.delay2 = 0.007
+fx.chorus.tone = 6500
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.3
+fx.reverb.decay = 0.4
+fx.reverb.lowcut = 300
+fx.reverb.mix = 0.12
+fx.util.on = On
+fx.util.bassmono = 180
+mod = macro4 -> fx.dist.out : -0.13
+fx.dist.bias = 0.15
+fx.dist.out = -1

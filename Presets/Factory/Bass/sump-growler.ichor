@@ -1,0 +1,111 @@
+ichor 1
+name = Sump Growler
+category = Bass
+author = Ichor Factory
+desc = Dubstep growl: two formant tables torn by FM from the sub, chewed by a tempo-locked mouth shape, with the clean sub running underneath untouched. RATE steps the growl from quarters to sixteenths, GROWL is the FM depth, MOUTH shifts the formants, CRUSH squeezes the bands. Mod wheel adds a triplet snarl.
+
+osc1.table = Growl 1
+osc1.pos = 0.05
+osc1.level = 0.9
+osc1.phase = 0
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = Ladder 12
+osc1.cutoff = 420
+osc1.res = 0.35
+osc1.var = 0.5
+osc1.drive = 0.3
+osc1.fkey = 0.3
+osc1.warp1 = FM Sub
+osc1.warp1amt = 0.12
+osc1.warp2 = Asym +/-
+osc1.warp2amt = 0.5
+
+osc2.on = On
+osc2.table = Growl 2
+osc2.pos = 0.2
+osc2.level = 0.3
+osc2.phase = 90
+osc2.rand = 0
+osc2.unison = 3
+osc2.detune = 0.12
+osc2.width = 0.8
+osc2.filter = On
+osc2.ftype = Vowel
+osc2.cutoff = 1100
+osc2.res = 0.35
+osc2.var = 0.2
+osc2.drive = 0.3
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.42
+sub.route = Direct Out
+
+filter.on = On
+filter.type = HP 12
+filter.cutoff = 110
+filter.res = 0.05
+filter.key = 0.4
+
+env1.attack = 0.002
+env1.release = 0.06
+
+lfo1.div = 1/4
+lfo1.shape = 0,0.1,-0.4; 0.22,0.9,0.3; 0.4,0.45,-0.3; 0.55,1,0.5; 1,0.1,0
+lfo1.smooth = 0.1
+lfo2.div = 1/8T
+lfo2.shape = sawdown
+lfo2.smooth = 0.12
+
+macro1 = 0.5
+macro1.name = RATE
+macro2 = 0.45
+macro2.name = GROWL
+macro3 = 0.4
+macro3.name = MOUTH
+macro4 = 0.4
+macro4.name = CRUSH
+
+mod = macro1 -> lfo1.div : 0.3
+mod = lfo1 -> osc1.pos : 0.68
+mod = lfo1 -> osc1.cutoff : 0.42
+mod = lfo1 -> osc2.level : 0.35
+mod = lfo1 -> osc2.pos : 0.55
+mod = lfo1 -> osc2.var : 0.35
+mod = lfo1 -> osc1.warp1amt : 0.32 aux=macro2
+mod = macro2 -> osc1.warp1amt : 0.12
+mod = lfo2 -> osc1.warp2amt : 0.3 bi aux=modwheel
+mod = lfo2 -> osc2.pos : 0.25 bi aux=modwheel
+mod = macro3 -> osc2.cutoff : 0.1 bi
+mod = macro3 -> osc2.var : 0.3 bi
+mod = macro3 -> osc1.pos : 0.14 bi
+mod = velocity -> fx.dist.drive : 0.12
+mod = macro4 -> fx.comp.mix : 0.6
+mod = macro4 -> fx.comp.gain : -0.05
+mod = velocity -> global.volume : 0.055
+
+global.mode = Mono
+global.glide = 0.06
+global.glidemode = Legato Only
+global.velsens = 0.25
+global.volume = -5.9
+
+fx.order = dist, filter, comp, eq, util
+fx.dist.on = On
+fx.dist.mode = Diode 1
+fx.dist.drive = 0.35
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0
+fx.comp.ratio = 4
+fx.comp.high = -1
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 330
+fx.eq.lowgain = -2.5
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 8000
+fx.util.on = On
+fx.util.bassmono = 200

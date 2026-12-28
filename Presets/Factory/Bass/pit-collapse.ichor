@@ -1,0 +1,72 @@
+ichor 1
+name = Pit Collapse
+category = Bass
+author = Ichor Factory
+desc = Long 808-style boom: a sine that falls into pitch, sags for a moment, then rings out for seconds. DROP sets how far the pitch falls, DECAY runs from a short thud to a long tail, DIRT pushes the tube, SLIDE sets the glide: overlap notes to slide without a new hit. Mod wheel adds a slow tremble.
+
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.octave = 1
+osc1.semi = -12
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = Sine Remap
+osc1.warp1amt = 0.05
+
+env1.attack = 0.001
+env1.hold = 0.03
+env1.decay = 2.6
+env1.sustain = 0
+env1.dcurve = -0.35
+env1.release = 0.28
+env2.attack = 0
+env2.decay = 0.06
+env2.dcurve = -0.55
+env3.attack = 0
+env3.decay = 0.45
+env3.dcurve = -0.4
+
+lfo1.sync = Off
+lfo1.rate = 5.5
+lfo1.shape = sine
+
+macro1 = 0.45
+macro1.name = DROP
+macro2 = 0.5
+macro2.name = DECAY
+macro3 = 0.4
+macro3.name = DIRT
+macro4 = 0.6
+macro4.name = SLIDE
+
+mod = env2 -> osc1.semi : 0.2
+mod = env2 -> osc1.semi : 0.55 aux=macro1
+mod = env2 -> osc1.semi : 0.12 aux=velocity
+mod = env3 -> osc1.fine : 0.18
+mod = env3 -> osc1.warp1amt : 0.12 aux=velocity
+mod = macro2 -> env1.decay : 0.17 bi
+mod = macro3 -> fx.dist.drive : 0.65
+mod = macro3 -> osc1.warp1amt : 0.12
+mod = macro3 -> fx.dist.out : -0.06
+mod = velocity -> fx.dist.drive : 0.12
+mod = macro4 -> global.glide : 0.45
+mod = lfo1 -> osc1.level : -0.45 aux=modwheel
+mod = velocity -> global.volume : 0.045
+
+global.mode = Legato
+global.glidemode = Legato Only
+global.velsens = 0.6
+global.volume = -5
+
+fx.order = dist, eq
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.22
+fx.dist.bias = 0.1
+fx.eq.on = On
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 4500
+fx.eq.midfreq = 900
+fx.eq.midgain = 4
+fx.eq.midq = 0.2

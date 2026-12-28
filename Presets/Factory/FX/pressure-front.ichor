@@ -1,0 +1,84 @@
+ichor 1
+name = Pressure Front
+category = FX
+author = Ichor Factory
+desc = Two-bar uplifter made only of noise, forced through a comb tuned to your note that climbs over two octaves and shuts on the downbeat. SWEEP how far it climbs, TUNED noise to pitch, JET flanger, SPACE reverb, LENGTH 4, 2 or 1 bars. Wheel sharpens the comb.
+
+osc1.on = Off
+noise.on = On
+noise.type = White
+noise.level = 0.05
+noise.tone = 0.45
+noise.width = 0.8
+filter.on = On
+filter.type = Comb +
+filter.cutoff = 261.6
+filter.key = 1
+filter.res = 0.72
+filter.var = 0.35
+filter.mix = 0.45
+
+env1.attack = 0.02
+env1.release = 0.12
+
+# sweep, then a level ramp that shuts at the end of the same phrase
+lfo1.shape = 0,0,0.12; 1,1,0
+lfo1.mode = One-Shot
+lfo1.div = 4/1
+lfo2.shape = 0,0.12,0.12; 0.996,1,0; 1,0,0
+lfo2.mode = One-Shot
+lfo2.div = 4/1
+
+mod = lfo1 -> filter.cutoff : 0.2007
+mod = lfo1 -> filter.cutoff : 0.1003 aux=macro1
+mod = lfo2 -> noise.level : 0.75
+mod = lfo1 -> noise.tone : 0.25
+mod = lfo1 -> fx.filter.cutoff : 0.3333
+mod = lfo1 -> fx.filter.cutoff : 0.159 aux=macro1
+mod = lfo1 -> fx.flanger.delay : -0.5
+mod = lfo1 -> fx.util.width : 0.2
+mod = macro2 -> filter.mix : 0.5
+mod = macro2 -> filter.res : 0.2
+mod = macro3 -> fx.flanger.mix : 0.5
+mod = macro4 -> fx.reverb.mix : 0.5
+mod = macro5 -> lfo1.div : 0.1
+mod = macro5 -> lfo2.div : 0.1
+mod = modwheel -> filter.res : 0.14
+mod = modwheel -> filter.var : -0.35
+mod = modwheel -> filter.mix : 0.45
+mod = velocity -> noise.tone : 0.12
+mod = note -> global.volume : -0.09
+macro1 = 0.5
+macro1.name = SWEEP
+macro2 = 0.45
+macro2.name = TUNED
+macro3 = 0.45
+macro3.name = JET
+macro4 = 0.35
+macro4.name = SPACE
+macro5 = 0.5
+macro5.name = LENGTH
+
+fx.order = filter, flanger, reverb, util
+fx.filter.on = On
+fx.filter.type = BP 12
+fx.filter.cutoff = 260
+fx.filter.res = 0.18
+fx.flanger.on = On
+fx.flanger.mix = 0
+fx.flanger.rate = 0.1
+fx.flanger.depth = 0
+fx.flanger.delay = 0.009
+fx.flanger.feedback = 0.7
+fx.flanger.stereo = 0.25
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.mix = 0
+fx.reverb.size = 0.6
+fx.reverb.decay = 2.2
+fx.reverb.lowcut = 250
+fx.util.on = On
+fx.util.width = 0.6
+fx.util.gain = 12
+global.velsens = 0.4
+global.volume = 5.5

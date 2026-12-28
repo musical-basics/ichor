@@ -1,0 +1,79 @@
+ichor 1
+name = Caustic Drip
+category = Bass
+author = Ichor Factory
+desc = Acid line machine: saw into a squelching diode filter with a short snap. Overlap notes to slide without re-plucking; play hard for the accent, which opens, rings and shortens the filter hit. CUTOFF, SQUELCH (resonance and depth) and DECAY are the classic three, BURN is the distortion. Mod wheel swaps the saw for a square.
+
+osc1.table = Analog Saw
+osc1.pos = 0.2
+osc1.level = 0.85
+osc1.phase = 0
+osc1.rand = 0
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.35
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+
+filter.on = On
+filter.type = Diode Acid
+filter.cutoff = 300
+filter.res = 0.6
+filter.drive = 0.35
+filter.var = 0.45
+filter.key = 0.35
+
+env1.attack = 0.002
+env1.decay = 1.6
+env1.sustain = 0.35
+env1.release = 0.035
+env2.attack = 0.001
+env2.decay = 0.2
+env2.dcurve = -0.45
+env2.sustain = 0
+
+macro1 = 0.4
+macro1.name = CUTOFF
+macro2 = 0.55
+macro2.name = SQUELCH
+macro3 = 0.4
+macro3.name = DECAY
+macro4 = 0.35
+macro4.name = BURN
+
+mod = macro1 -> filter.cutoff : 0.3
+mod = macro2 -> filter.res : 0.36
+mod = macro2 -> amt7 : 0.11
+mod = macro3 -> env2.decay : 0.18
+mod = velocity -> filter.res : 0.09 aux=velocity
+mod = velocity -> env2.decay : -0.07 aux=velocity
+mod = env2 -> filter.cutoff : 0.2
+mod = env2 -> filter.cutoff : 0.32 aux=velocity
+mod = macro4 -> fx.dist.drive : 0.7
+mod = macro4 -> fx.dist.out : -0.05
+mod = modwheel -> osc1.level : -0.85
+mod = modwheel -> osc2.level : 0.75
+
+global.mode = Legato
+global.glide = 0.06
+global.glidemode = Legato Only
+global.velsens = 0.55
+global.volume = -2.2
+
+fx.order = dist, eq, delay
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.12
+fx.eq.on = On
+fx.eq.lowfreq = 100
+fx.eq.lowgain = 2
+fx.delay.on = On
+fx.delay.mode = Ping-Pong
+fx.delay.divl = 1/8.
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.25
+fx.delay.lowcut = 500
+fx.delay.highcut = 4500
+fx.delay.duck = 0.5
+fx.delay.mix = 0.07

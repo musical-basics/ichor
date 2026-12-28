@@ -1,0 +1,85 @@
+ichor 1
+name = Concrete Mixer
+category = Bass
+author = Ichor Factory
+desc = Heavy tempo-locked wobble: saws and a square rolling through a growling ladder while the sub stays put. SPEED steps the wobble from quarters through triplets to sixteenths, DEPTH sets the swing, DIRT adds clipping, BITE adds resonance. Mod wheel pushes the wobble faster while you play.
+
+osc1.table = Analog Saw
+osc1.pos = 0.3
+osc1.unison = 3
+osc1.detune = 0.1
+osc1.width = 0.35
+osc1.level = 0.8
+osc1.rand = 0.2
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.4
+osc2.fine = 5
+osc2.level = 0.7
+osc2.phase = 0
+osc2.rand = 0
+
+sub.on = On
+sub.shape = Round Tri
+sub.octave = 0
+sub.level = 0.24
+sub.route = FX
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 170
+filter.res = 0.25
+filter.drive = 0.45
+filter.var = 0.7
+filter.key = 0.3
+
+env1.attack = 0.003
+env1.release = 0.07
+
+lfo1.div = 1/4
+lfo1.mode = Trigger
+lfo1.shape = 0,0.35,-0.2; 0.28,1,0.25; 0.72,0.05,-0.2; 1,0.35,0
+lfo1.smooth = 0.12
+
+macro1 = 0.5
+macro1.name = SPEED
+macro2 = 0.75
+macro2.name = DEPTH
+macro3 = 0.35
+macro3.name = DIRT
+macro4 = 0.35
+macro4.name = BITE
+
+mod = macro1 -> lfo1.div : 0.3
+mod = modwheel -> lfo1.div : 0.15
+mod = lfo1 -> filter.cutoff : 0.68 aux=macro2
+mod = lfo1 -> osc2.pos : 0.4
+mod = lfo1 -> osc1.warp1amt : 0.25 aux=macro2
+mod = macro3 -> fx.dist.drive : 0.7
+mod = macro3 -> fx.dist.out : -0.05
+mod = macro4 -> filter.res : 0.5
+mod = macro4 -> filter.cutoff : 0.05
+mod = velocity -> filter.cutoff : 0.08
+mod = lfo1 -> sub.level : -0.12 aux=macro2
+mod = velocity -> global.volume : 0.04
+
+global.mode = Mono
+global.glide = 0.045
+global.glidemode = Legato Only
+global.velsens = 0.4
+global.volume = -5.9
+
+osc1.warp1 = Sine Remap
+
+fx.order = dist, eq, util
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.08
+fx.dist.bias = 0.1
+fx.eq.on = On
+fx.eq.midfreq = 1400
+fx.eq.midgain = 3
+fx.eq.midq = 0.3
+fx.util.on = On
+fx.util.bassmono = 150
+osc1.phase = 0

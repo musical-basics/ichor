@@ -1,0 +1,94 @@
+ichor 1
+name = Oil Drum Donk
+category = Bass
+author = Ichor Factory
+desc = Hollow, bouncing donk: an odd-harmonic FM hit that falls into pitch inside a tuned steel barrel. Short by nature, so write busy lines. DONK is the size of the FM hit, BARREL the resonance around it, RING how long it lasts, KICK the pitch drop. Velocity hits harder, mod wheel adds the lid (a metal clang).
+
+osc1.table = FM 2-1
+osc1.pos = 0.1
+osc1.level = 0.95
+osc1.phase = 0
+osc1.rand = 0
+
+osc2.on = On
+osc2.table = Bell Partials
+osc2.pos = 0.35
+osc2.octave = 1
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+osc2.filter = On
+osc2.ftype = BP 12
+osc2.cutoff = 1500
+osc2.fkey = 0.5
+osc2.res = 0.3
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.18
+sub.route = FX
+
+filter.on = On
+filter.type = Comb +
+filter.cutoff = 261.6256
+filter.key = 1
+filter.res = 0.55
+filter.var = 0.55
+filter.mix = 0.1
+
+env1.attack = 0.0008
+env1.hold = 0.012
+env1.decay = 0.8
+env1.dcurve = -0.45
+env1.sustain = 0
+env1.release = 0.08
+env2.attack = 0
+env2.decay = 0.3
+env2.dcurve = -0.45
+env3.attack = 0
+env3.decay = 0.09
+env4.attack = 0
+env4.decay = 0.032
+
+macro1 = 0.5
+macro1.name = DONK
+macro2 = 0.35
+macro2.name = BARREL
+macro3 = 0.5
+macro3.name = RING
+macro4 = 0.5
+macro4.name = KICK
+
+mod = env2 -> osc1.pos : 0.7 aux=macro1
+mod = env2 -> osc1.pos : 0.2 aux=velocity
+mod = alternate -> osc1.pos : 0.025
+mod = env3 -> osc2.level : 0.3 aux=velocity
+mod = env3 -> osc2.level : 0.6 aux=modwheel
+mod = macro2 -> filter.mix : 0.45
+mod = macro2 -> filter.res : 0.25
+mod = macro3 -> env1.decay : 0.1 bi
+mod = macro3 -> env2.decay : 0.08 bi
+mod = env4 -> osc1.semi : 0.75 aux=macro4
+mod = env4 -> sub.semi : 0.75 aux=macro4
+mod = velocity -> global.volume : 0.055
+
+global.mode = Mono
+global.glide = 0
+global.velsens = 0.5
+global.volume = -2.9
+
+fx.order = comp, dist, eq
+fx.comp.on = On
+fx.comp.threshold = -20
+fx.comp.ratio = 3.5
+fx.comp.attack = 0.018
+fx.comp.release = 0.09
+fx.comp.gain = 4
+fx.dist.on = On
+fx.dist.mode = Soft Clip
+fx.dist.drive = 0.3
+fx.eq.on = On
+fx.eq.midfreq = 480
+fx.eq.midgain = 2.5
+fx.eq.midq = 0.45

@@ -1,0 +1,121 @@
+ichor 1
+name = Turbine Fault
+category = Bass
+author = Ichor Factory
+desc = Neuro bass built on FM: a sine an octave down tears a folded sine and a stack of overtones while a phaser-like filter spins on its own cycle, so the two only line up now and then. TWIST is the FM depth, SPIN steps the main cycle, SHEAR folds it harder, VANE moves the notches. Mod wheel stalls the fast cycle into a slow grind.
+
+osc1.table = Sine Fold
+osc1.pos = 0.3
+osc1.level = 0.85
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.18
+osc1.warp2 = Bend +/-
+osc1.warp2amt = 0.5
+
+osc2.on = On
+osc2.table = Harmonic Series
+osc2.pos = 0.2
+osc2.level = 0.4
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.28
+osc2.warp2 = Fold
+osc2.warp2amt = 0.18
+osc2.unison = 2
+osc2.detune = 0.08
+osc2.width = 0.9
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0.05
+osc3.octave = -1
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.4
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Phaser 8
+filter.cutoff = 500
+filter.res = 0.45
+filter.var = 0.35
+filter.drive = 0.3
+filter.key = 0.2
+
+env1.attack = 0.002
+env1.release = 0.05
+
+lfo1.div = 1/2
+lfo1.shape = 0,0.2,-0.5; 0.12,1,0.4; 0.3,0.3,0; 0.45,0.7,-0.3; 0.5,0.1,0.5; 0.8,0.9,-0.6; 1,0.2,0
+lfo1.smooth = 0.08
+lfo2.div = 1/4.
+lfo2.mode = Trigger
+lfo2.shape = triangle
+lfo3.div = 1/1
+lfo3.mode = Free
+lfo3.shape = random8
+lfo3.smooth = 0.35
+
+macro1 = 0.5
+macro1.name = TWIST
+macro2 = 0.4
+macro2.name = SPIN
+macro3 = 0.35
+macro3.name = SHEAR
+macro4 = 0.45
+macro4.name = VANE
+
+mod = lfo1 -> osc1.warp1amt : 0.6 aux=macro1
+mod = lfo1 -> osc2.warp1amt : 0.4 aux=macro1
+mod = lfo1 -> osc2.pos : 0.45
+mod = lfo1 -> osc1.pos : 0.3
+mod = macro2 -> lfo1.div : 0.375
+mod = lfo2 -> filter.cutoff : 0.4 bi
+mod = macro4 -> filter.cutoff : 0.24 bi
+mod = lfo3 -> osc1.warp2amt : 0.35 bi
+mod = lfo3 -> filter.var : 0.2 bi
+mod = macro3 -> fx.dist.drive : 0.6
+mod = macro3 -> osc2.warp2amt : 0.2
+mod = modwheel -> amt1 : -0.29
+mod = modwheel -> amt2 : -0.19
+mod = modwheel -> amt3 : -0.22
+mod = modwheel -> amt4 : -0.14
+mod = modwheel -> amt6 : -0.19
+mod = modwheel -> osc1.warp1amt : 0.12
+mod = velocity -> osc1.warp1amt : 0.06
+mod = velocity -> global.volume : 0.06
+
+global.mode = Mono
+global.glide = 0.04
+global.glidemode = Legato Only
+global.velsens = 0.25
+global.volume = -7
+
+fx.order = eq, dist, comp, filter, util
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 95
+fx.eq.midfreq = 700
+fx.eq.midgain = 3
+fx.dist.on = On
+fx.dist.mode = Sine Fold
+fx.dist.drive = 0.12
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.4
+fx.comp.ratio = 4
+fx.comp.high = -1
+fx.filter.on = On
+fx.filter.type = LP 12
+fx.filter.cutoff = 9500
+fx.filter.res = 0.05
+fx.util.on = On
+fx.util.bassmono = 180

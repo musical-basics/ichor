@@ -1,0 +1,117 @@
+ichor 1
+name = Substation Hum
+category = Bass
+author = Ichor Factory
+desc = Techno rumble that leaves room for the kick: pitched rumble and brown noise smeared by a mono sixteenth-note tape echo, then ducked on every beat in time with the song. RUMBLE is the echo, PUMP the depth of the duck, SOOT the distortion, HATCH opens the low-pass. Mod wheel lets mains hum and hiss through. Hold long notes.
+
+osc1.table = Noise Cycle
+osc1.pos = 0.1
+osc1.level = 0.7
+osc1.phase = 0
+osc1.rand = 0
+
+osc2.on = On
+osc2.table = Reed
+osc2.pos = 0.2
+osc2.octave = 1
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+osc2.filter = On
+osc2.ftype = BP 24
+osc2.cutoff = 900
+osc2.res = 0.35
+osc2.route = FX
+
+sub.on = On
+sub.shape = Round Tri
+sub.octave = 0
+sub.level = 0.55
+sub.route = Main Filter
+
+noise.on = On
+noise.type = Brown
+noise.level = 0.3
+noise.tone = 0.5
+noise.width = 0
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 210
+filter.res = 0.3
+filter.drive = 0.4
+filter.var = 0.7
+filter.key = 0.3
+
+env1.attack = 0.012
+env1.decay = 0.5
+env1.sustain = 0.8
+env1.release = 0.12
+
+lfo1.div = 1/4
+lfo1.mode = Free
+lfo1.shape = 0,1,0; 0.1,1,0.3; 0.5,0.12,-0.2; 0.75,0,0; 0.96,0,0.3; 1,1,0
+lfo1.smooth = 0.08
+lfo2.div = 1/16
+lfo2.mode = Free
+lfo2.shape = sawdown
+lfo2.smooth = 0.08
+lfo3.div = 4/1
+lfo3.mode = Free
+lfo3.shape = triangle
+
+macro1 = 0.5
+macro1.name = RUMBLE
+macro2 = 0.65
+macro2.name = PUMP
+macro3 = 0.4
+macro3.name = SOOT
+macro4 = 0.35
+macro4.name = HATCH
+
+mod = lfo1 -> fx.util.gain : -0.46 aux=macro2
+mod = lfo2 -> filter.cutoff : 0.12
+mod = lfo2 -> osc1.level : 0.2 bi
+mod = lfo3 -> osc1.pos : 0.12
+mod = lfo3 -> fx.filter.cutoff : 0.05 bi
+mod = macro1 -> fx.delay.mix : 0.6
+mod = macro1 -> fx.delay.feedback : 0.35
+mod = macro3 -> fx.dist.drive : 0.6
+mod = macro4 -> filter.cutoff : 0.2
+mod = macro4 -> fx.filter.cutoff : 0.28
+mod = velocity -> filter.cutoff : 0.06
+mod = modwheel -> osc2.level : 0.4
+mod = modwheel -> fx.filter.cutoff : 0.12
+mod = velocity -> global.volume : 0.05
+
+global.mode = Legato
+global.glide = 0.15
+global.glidemode = Legato Only
+global.velsens = 0.3
+global.volume = 2.6
+
+fx.order = delay, dist, filter, eq, util
+fx.delay.on = On
+fx.delay.mode = Tape
+fx.delay.divl = 1/16
+fx.delay.divr = 1/16
+fx.delay.feedback = 0.2
+fx.delay.lowcut = 40
+fx.delay.highcut = 900
+fx.delay.width = 0
+fx.delay.mix = 0
+fx.dist.on = On
+fx.dist.mode = Fuzz
+fx.dist.drive = 0.05
+fx.dist.mix = 0.3
+fx.filter.on = On
+fx.filter.type = LP 12
+fx.filter.cutoff = 520
+fx.filter.res = 0.12
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 30
+fx.eq.midfreq = 160
+fx.eq.midgain = 1.5
+fx.util.on = On
+fx.util.width = 0

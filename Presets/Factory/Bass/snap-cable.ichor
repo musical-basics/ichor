@@ -1,0 +1,120 @@
+ichor 1
+name = Snap Cable
+category = Bass
+author = Ichor Factory
+desc = Slap bass from a wound cable: a bright string that dulls as it rings, heard through a pickup notch that follows the note, with a burst of thumb noise and a metallic pop when you hit hard. SNAP sets the pop, WIRE the string's brightness and noise, MUTE shortens it towards palm-muted, AMP drives the cabinet. Mod wheel is chorus. Two-note chords work.
+
+osc1.table = Spectral Tilt
+osc1.pos = 0.6
+osc1.level = 0.95
+osc1.phase = 0
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 5200
+osc1.fkey = 0.4
+osc1.res = 0.05
+
+osc2.on = On
+osc2.table = Hard Sync Saw
+osc2.pos = 0.6
+osc2.octave = 2
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+osc2.route = FX
+osc2.filter = On
+osc2.ftype = HP 12
+osc2.cutoff = 1000
+osc2.res = 0.15
+
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.45
+noise.width = 0
+noise.route = Main Filter
+
+filter.on = On
+filter.type = Flange
+filter.cutoff = 1308
+filter.key = 1
+filter.res = 0.3
+filter.var = 0.3
+filter.mix = 0.6
+
+env1.attack = 0.0005
+env1.decay = 3.4
+env1.sustain = 0
+env1.dcurve = -0.4
+env1.release = 0.07
+env2.attack = 0
+env2.decay = 0.9
+env2.dcurve = -0.5
+env3.attack = 0
+env3.hold = 0.004
+env3.decay = 0.02
+env4.attack = 0
+env4.decay = 0.11
+env4.dcurve = -0.4
+
+macro1 = 0.5
+macro1.name = SNAP
+macro2 = 0.5
+macro2.name = WIRE
+macro3 = 0.25
+macro3.name = MUTE
+macro4 = 0.3
+macro4.name = AMP
+
+mod = env3 -> noise.level : 0.2
+mod = env3 -> noise.level : 0.4 aux=macro2
+mod = velocity -> amt4 : 0.46 aux=macro1
+mod = env4 -> osc2.level : 0.08 aux=velocity
+mod = env2 -> osc1.pos : 0.06
+mod = env2 -> osc1.pos : 0.16 aux=velocity
+mod = env2 -> osc1.cutoff : 0.16
+mod = macro2 -> osc1.pos : 0.16 bi
+mod = macro3 -> env1.decay : -0.13
+mod = macro3 -> env2.decay : -0.12
+mod = macro3 -> osc1.cutoff : -0.14
+mod = env4 -> osc1.fine : 0.14 aux=velocity
+mod = velocity -> osc1.cutoff : 0.06
+mod = macro4 -> fx.dist.drive : 0.6
+mod = macro4 -> fx.dist.out : -0.13
+mod = modwheel -> fx.chorus.mix : 0.22
+
+global.mode = Poly
+global.polyphony = 5
+global.velsens = 0.85
+global.volume = 4.4
+
+fx.order = comp, dist, eq, chorus, reverb, util
+fx.comp.on = On
+fx.comp.threshold = -22
+fx.comp.ratio = 2.5
+fx.comp.attack = 0.012
+fx.comp.release = 0.14
+fx.comp.gain = 3
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.08
+fx.eq.on = On
+fx.eq.lowfreq = 95
+fx.eq.lowgain = 1
+fx.eq.midfreq = 520
+fx.eq.midgain = -3
+fx.eq.highfreq = 2800
+fx.eq.highgain = 4
+fx.chorus.on = On
+fx.chorus.mix = 0
+fx.chorus.rate = 0.9
+fx.chorus.depth = 0.3
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.size = 0.25
+fx.reverb.decay = 0.35
+fx.reverb.lowcut = 350
+fx.reverb.mix = 0.09
+fx.util.on = On
+fx.util.bassmono = 160
