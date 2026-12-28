@@ -1,12 +1,19 @@
 #pragma once
 #include "Filter.h"
 #include "ModBank.h"
+#include "Probe.h"
 #include "SubNoise.h"
 #include "WavetableOsc.h"
 
 namespace ichor {
 
-struct VoiceBuses { float *fxL, *fxR, *dirL, *dirR; };
+// Copies of a block's signals on their way through the voices, for the probe. Added up, at a fully open amp's level.
+struct VoiceTaps {
+    alignas(64) float l[TapMainOut + 1][kCtl] {}, r[TapMainOut + 1][kCtl] {};
+    bool used[TapMainOut + 1] {};
+    void add(int tap, const float* L, const float* R, int n);
+};
+struct VoiceBuses { float *fxL, *fxR, *dirL, *dirR; VoiceTaps* taps = nullptr; };
 
 class Voice {
 public:
@@ -21,10 +28,13 @@ public:
 
     bool active() const { return on; }
     float currentPitch() const { return pitch; }
+    float velocity() const { return vel; }
+    float gain() const { return mods.env[0].value() * velGain * fadeGain; }     // what the amp does to the sound right now
 
     int note = 60;
     bool gate = false, pedal = false, fading = false;
     uint64_t age = 0;
+    uint32_t serial = 0;                 // set by the engine: which of all notes so far it is playing
     ModBank mods;
 
 private:

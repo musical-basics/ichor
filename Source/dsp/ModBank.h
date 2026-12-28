@@ -41,6 +41,7 @@ public:
     std::array<int, kNumModSlots> dest {};
     std::array<float, kNumModSlots> offset {};
     int numDest = 0;
+    std::array<float, kNumModSlots> routed {};   // what each matrix slot adds, normalised units
 
 private:
     std::array<float, kNumLfo> lfoDepth {};      // bipolar LFO routes fade in around the centre, not up from -1

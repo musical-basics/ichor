@@ -2,6 +2,7 @@
 //   --params                         list every parameter id, range, default, unit
 //   --render patch out.wav [opts]    --notes 60,64,67  --hold 2.0  --tail 2.0  --bpm 120  --vel 0.8  --wheel 0.0  --macro 1=0.8 (repeatable)
 //                                    --seq 36@0:0.4,48@0.5:0.4:1.0   timed notes instead of a chord: note@start:length[:velocity], in seconds
+//   --watch file-or-dir ...         renders each patch with and without the visualisation probe: must be bit-identical; prints the cost
 //   --check file-or-dir ...          render each patch's category phrase, print measurements, flag problems
 #include "dsp/Engine.h"
 #include <chrono>
@@ -26,9 +27,10 @@ static bool load(const fs::path& f, Patch& p, std::string& err) {
     return p.fromText(s.str(), &err);
 }
 
-static Audio render(const Patch& p, const std::vector<TimedNote>& notes, double length, double bpm, float wheel = 0) {
+static Audio render(const Patch& p, const std::vector<TimedNote>& notes, double length, double bpm, float wheel = 0, bool watched = false) {
     auto e = std::make_unique<Engine>();
     e->prepare(kSr); e->loadPatch(p);
+    if (watched) e->watch();
     Audio a; const int total = (int) (length * kSr), block = 256;
     a.l.assign((size_t) total, 0); a.r = a.l; a.seconds = length;
     struct Ev { int t; NoteEvent e; };
@@ -149,7 +151,7 @@ static Report analyse(const fs::path& f) {
 
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
-    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] | --check paths..."); return 2; }
+    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] | --check paths... | --watch paths..."); return 2; }
     if (args[0] == "--params") {
         for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i);
             std::printf("%-22s %-26s %s..%s  default %s%s", d.id.c_str(), d.name.c_str(), d.choices ? "" : formatValue(i, d.min).c_str(), d.choices ? "" : formatValue(i, d.max).c_str(), formatValue(i, d.def).c_str(), d.modulatable ? "" : "  [no mod]");
@@ -172,10 +174,26 @@ int main(int argc, char** argv) {
         std::printf("%s: %.1f%% of realtime, limiter %.1f dB\n", args[2].c_str(), a.cpu * 100, gainToDb(a.minLimiter));
         return 0;
     }
-    if (args[0] == "--check") {
-        std::vector<fs::path> files;
+    std::vector<fs::path> files;
+    if (args[0] == "--check" || args[0] == "--watch") {
         for (size_t i = 1; i < args.size(); ++i) { if (fs::is_directory(args[i])) { for (auto& e : fs::recursive_directory_iterator(args[i])) if (e.path().extension() == ".ichor") files.push_back(e.path()); } else files.push_back(args[i]); }
         std::sort(files.begin(), files.end());
+    }
+    if (args[0] == "--watch") {
+        int differ = 0; double off = 0, on = 0;
+        for (auto& f : files) {
+            Patch p; std::string err; if (! load(f, p, err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
+            const std::vector<TimedNote> n { { 0, 1.0, 48, 0.8f }, { 0.25, 1.2, 55, 0.6f }, { 0.5, 1.4, 63, 1.f } };
+            double best[2] { 1e9, 1e9 }; Audio a[2];
+            for (int k = 0; k < 6; ++k) { a[k % 2] = render(p, n, 2.4, 120, 0.3f, k % 2 == 1); best[k % 2] = std::min(best[k % 2], a[k % 2].cpu); }
+            const bool same = a[0].l == a[1].l && a[0].r == a[1].r;
+            differ += ! same; off += best[0]; on += best[1];
+            if (! same || files.size() < 10) std::printf("%-28s %5.2f%% -> %5.2f%%  %s\n", p.name.c_str(), best[0] * 100, best[1] * 100, same ? "identical" : "DIFFERENT");
+        }
+        std::printf("%zu patches, %d differ; cpu without %.3f%%, with probe %.3f%%\n", files.size(), differ, 100 * off / (double) files.size(), 100 * on / (double) files.size());
+        return differ != 0;
+    }
+    if (args[0] == "--check") {
         std::vector<Report> r(files.size()); std::atomic<size_t> next { 0 }; std::vector<std::thread> pool;
         for (unsigned i = 0; i < std::max(1u, std::thread::hardware_concurrency() / 2); ++i) pool.emplace_back([&] { for (size_t k; (k = next++) < files.size();) r[k] = analyse(files[k]); });
         for (auto& t : pool) t.join();

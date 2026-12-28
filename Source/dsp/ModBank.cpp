@@ -61,9 +61,10 @@ void ModBank::evaluate(const ModContext& c) {
             const auto& r = c.st->routes[(size_t) s];
             if (! r.active() || ! wantsDest(r.dest)) continue;
             const float amount = val[(size_t) P::amt(s)];
-            if (skipIdle && amount == 0.f) continue;
+            if (skipIdle && amount == 0.f) { routed[(size_t) s] = 0; continue; }
             float o = amount * sourceValue(r.source, r.bipolar);
             if (r.aux != SrcNone) o *= sourceValue(r.aux, false);
+            routed[(size_t) s] = o;
             int k = first;
             while (k < numDest && dest[(size_t) k] != r.dest) ++k;
             if (k == numDest) { dest[(size_t) k] = r.dest; offset[(size_t) k] = 0; ++numDest; }

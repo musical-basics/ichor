@@ -1,6 +1,7 @@
 #include "Engine.h"
 #include <cfenv>
 #include <cstring>
+#include <optional>
 
 namespace ichor {
 namespace {
@@ -44,6 +45,11 @@ void Engine::reset() {
     volume = -1; limEnv = 0; dcL = dcR = dcxL = dcxR = 0;
     ctx.bend = bendTarget;
     snap = true;
+}
+
+void Engine::watch() {
+    if (probeOwner == nullptr) { probeOwner = std::make_unique<Probe>(); probePtr.store(probeOwner.get(), std::memory_order_release); }
+    watchers.fetch_add(1);
 }
 
 void Engine::setStructure(const Patch& p) {
@@ -123,6 +129,7 @@ void Engine::noteOn(int note, float velocity) {
         if (cur != nullptr) {
             const bool retrigger = mode == VmMono || ! overlapping;
             cur->change(ctx, note, velocity, glide, retrigger, noteCount, alternate);
+            cur->serial = ++serials;
             lastPitch = (float) note;
             return;
         }
@@ -131,6 +138,7 @@ void Engine::noteOn(int note, float velocity) {
     if (newest >= 0 && voices[(size_t) newest].active()) from = voices[(size_t) newest].currentPitch();
     Voice& v = allocate();
     v.start(ctx, note, velocity, from, glide, noteCount, alternate, ++age);
+    v.serial = ++serials;
     newest = (int) (&v - voices.data());
     lastPitch = (float) note;
 }
@@ -144,8 +152,10 @@ void Engine::noteOff(int note) {
         if (! wasTop) return;
         const auto back = held[(size_t) numHeld - 1];         // fall back to the previous held key
         const bool glide = plain[(size_t) P::glo(P::GloGlide)] > 1e-3f;
-        for (auto& v : voices) if (v.active() && ! v.fading && v.gate)
+        for (auto& v : voices) if (v.active() && ! v.fading && v.gate) {
             v.change(ctx, back.note, back.vel, glide, asInt(plain[(size_t) P::glo(P::GloVoiceMode)]) == VmMono, noteCount, alternate);
+            v.serial = ++serials;
+        }
         lastPitch = (float) back.note;
         return;
     }
@@ -234,13 +244,23 @@ void Engine::renderBlock(float* L, float* R, int n) {
         else if (tables[(size_t) i] == nullptr) tables[(size_t) i] = WavetableBank::instance().get(2);
     }
 
+    Probe* const watching = watchers.load(std::memory_order_relaxed) > 0 ? probePtr.load(std::memory_order_acquire) : nullptr;
+    std::optional<VoiceTaps> taps;
+    if (watching != nullptr) {
+        if (! watched) { watching->start(sr); seen.fill({}); lastFrame = 0; }
+        taps.emplace();
+        noteEvents(*watching, watching->now());
+    }
+    watched = watching != nullptr;
+
     alignas(64) float fxL[kCtl] {}, fxR[kCtl] {}, dirL[kCtl] {}, dirR[kCtl] {};
-    const VoiceBuses buses { fxL, fxR, dirL, dirR };
+    const VoiceBuses buses { fxL, fxR, dirL, dirR, watching != nullptr ? &*taps : nullptr };
     global.process(ctx, nullptr, n);
     for (auto& v : voices) if (v.active()) v.render(ctx, tables, buses, n);
 
     const float* g = global.val.data();
-    fx.process(fxL, fxR, n, g, st.fxOrder, ctx.t);
+    if (watching != nullptr) { watching->write(TapFxIn, fxL, fxR, n); watching->write(TapDirect, dirL, dirR, n); }
+    fx.process(fxL, fxR, n, g, st.fxOrder, ctx.t, watching);
 
     const float target = g[P::glo(P::GloVolume)] <= -59.9f ? 0.f : dbToGain(g[P::glo(P::GloVolume)]);
     if (volume < 0) volume = target;
@@ -270,6 +290,7 @@ void Engine::renderBlock(float* L, float* R, int n) {
     }
     volume = target;
     lowestGain = std::min(lowestGain, minGain);
+    if (watching != nullptr) { watching->write(TapOut, L, R, n); observe(*watching, n, *taps); }
 
     uint32_t w = ui.scopeWrite.load(std::memory_order_relaxed);
     float pL = 0, pR = 0;
@@ -282,6 +303,59 @@ void Engine::renderBlock(float* L, float* R, int n) {
     const float decay = std::exp(-(float) n / (float) (0.25 * sr));
     ui.peakL.store(std::max(pL, ui.peakL.load(std::memory_order_relaxed) * decay), std::memory_order_relaxed);
     ui.peakR.store(std::max(pR, ui.peakR.load(std::memory_order_relaxed) * decay), std::memory_order_relaxed);
+}
+
+// Notes only ever start and stop between two blocks, so comparing the voices with what they were gives the exact sample.
+void Engine::noteEvents(Probe& p, uint64_t at) {
+    for (size_t i = 0; i < voices.size(); ++i) {
+        const Voice& v = voices[i];
+        Seen& s = seen[i];
+        const bool sounding = v.active() && ! v.fading, down = sounding && (v.gate || v.pedal);
+        const bool taken = s.note != 0 && sounding && v.serial != s.note;
+        if (s.held && (! down || taken)) p.events.push({ at, Probe::Event::Off, s.note, s.key, 0, 0, 0 });
+        if (s.note != 0 && (! sounding || taken)) { p.events.push({ at, Probe::Event::End, s.note, s.key, 0, 0, 0 }); s = {}; }
+        if (sounding && s.note == 0) p.events.push({ at, Probe::Event::On, v.serial, v.note, v.velocity(), taken, 0 });
+        if (sounding) s = { v.serial, down, v.note };
+    }
+}
+
+void Engine::observe(Probe& p, int n, const VoiceTaps& taps) {
+    for (int t = 0; t <= TapMainOut; ++t) if (taps.used[t]) p.write(t, taps.l[t], taps.r[t], n);
+    const uint64_t end = p.now() + (uint64_t) n;
+    if (lastFrame == 0 || (double) (end - lastFrame) * 1500.0 >= sr) {
+        lastFrame = end;
+        Probe::Frame f;
+        f.end = end; f.bpm = (float) ctx.t.bpm; f.limiter = limEnv > 0.92f && asBool(global.val[(size_t) P::glo(P::GloLimiter)]) ? 0.92f / limEnv : 1.f;
+        std::array<const Voice*, Probe::kVoices> newestFirst {};
+        for (const auto& v : voices) {
+            if (! v.active() || v.fading) continue;
+            ++f.numVoices;
+            const Voice* put = &v;
+            for (auto& slot : newestFirst) if (slot == nullptr || put->age > slot->age) { std::swap(slot, put); if (put == nullptr) break; }
+        }
+        for (size_t i = 0; i < newestFirst.size() && newestFirst[i] != nullptr; ++i) {
+            const Voice& v = *newestFirst[i];
+            f.voices[i] = { v.serial, v.note, (int32_t) v.mods.env[0].stage(), v.currentPitch(), v.gain() };
+        }
+        const Voice* lead = newestFirst[0];
+        const ModBank& m = lead != nullptr ? lead->mods : global;
+        if (lead != nullptr) { f.note = lead->serial; f.velocity = lead->velocity(); }
+        f.src = m.src; f.fxSrc = global.src;
+        for (int i = 0; i < kNumMacro; ++i) { f.src[(size_t) (SrcMacro1 + i)] = m.val[(size_t) P::macro(i)]; f.fxSrc[(size_t) (SrcMacro1 + i)] = global.val[(size_t) P::macro(i)]; }
+        f.routed = m.routed; f.fxRouted = global.routed;
+        for (int i = 0; i < kNumModSlots; ++i) if (! st.routes[(size_t) i].active()) f.routed[(size_t) i] = f.fxRouted[(size_t) i] = 0;
+        for (size_t i = 0; i < (size_t) kNumLfo; ++i) { f.lfoPhase[i] = m.lfo[i].phase(); f.lfoDepth[i] = m.lfo[i].depth(); }
+        for (size_t i = 0; i < (size_t) kNumEnv; ++i) { f.envStage[i] = (int32_t) m.env[i].stage(); f.envProgress[i] = m.env[i].stageProgress(); }
+        for (int k = 0; k < m.numDest; ++k) {
+            const int d = m.dest[(size_t) k];
+            const auto at = (size_t) f.numDest++;
+            f.dest[at] = d; f.base[at] = norm[(size_t) d]; f.offset[at] = m.offset[(size_t) k];
+            if (! perVoice(d)) for (int q = 0; q < global.numDest; ++q) if (global.dest[(size_t) q] == d) f.offset[at] = global.offset[(size_t) q];
+        }
+        p.frames.push(f);
+    }
+    p.advance(n);
+    noteEvents(p, p.now());                          // voices that fell silent in this block
 }
 
 void Engine::publish() {

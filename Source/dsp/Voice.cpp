@@ -2,6 +2,13 @@
 
 namespace ichor {
 
+constexpr float kVoiceGain = 0.5f;
+
+void VoiceTaps::add(int tap, const float* L, const float* R, int n) {
+    for (int i = 0; i < n; ++i) { l[tap][i] += L[i] * kVoiceGain; r[tap][i] += R[i] * kVoiceGain; }
+    used[tap] = true;
+}
+
 void Voice::prepare(double sampleRate) {
     sr = sampleRate;
     mods.prepare(sr);
@@ -71,6 +78,7 @@ void Voice::render(const ModContext& c, const std::array<const Wavetable*, kNumO
     auto tracked = [&](float cutoff, float key) { return std::clamp(cutoff * std::exp2(key * (semis - 60.f) / 12.f), 20.f, 20000.f); };
 
     alignas(64) float filL[kCtl] {}, filR[kCtl] {}, fxL[kCtl] {}, fxR[kCtl] {}, dirL[kCtl] {}, dirR[kCtl] {}, tL[kCtl], tR[kCtl];
+    auto tap = [&](int which) { if (out.taps != nullptr) out.taps->add(which, tL, tR, n); };
     auto send = [&](float route) {
         float* dL = route < 0.5f ? filL : (route < 1.5f ? fxL : dirL);
         float* dR = route < 0.5f ? filR : (route < 1.5f ? fxR : dirR);
@@ -88,13 +96,13 @@ void Voice::render(const ModContext& c, const std::array<const Wavetable*, kNumO
     float* np = v + P::noise(0);
     if (gateSource(asBool(np[P::NoiOn]), noiseOn, np[P::NoiLevel], [&] { noise.noteOn(np, (uint32_t) age * 7919u + 13u); })) {
         noise.render(np, hz, tL, tR, noiseMono.data(), n);
-        send(np[P::NoiRoute]);
+        tap(TapNoise); send(np[P::NoiRoute]);
         if (! noiseOn) noiseMono.fill(0);
     }
     float* sp = v + P::sub(0);
     if (gateSource(asBool(sp[P::SubOn]), subOn, sp[P::SubLevel], [&] { sub.noteOn(sp); })) {
         sub.render(sp, hz, tL, tR, subMono.data(), n);
-        send(sp[P::SubRoute]);
+        tap(TapSub); send(sp[P::SubRoute]);
         if (! subOn) subMono.fill(0);
     }
 
@@ -108,18 +116,21 @@ void Voice::render(const ModContext& c, const std::array<const Wavetable*, kNumO
         osc[k].render(p, hz, fm, *tables[k], tL, tR, mono, n);
         std::copy(mono, mono + n, oscMono[k].data());
         if (! slot[k].on) oscMono[k].fill(0);
+        tap(TapOsc + i);
         runFilter(oscFilter[k], asBool(p[P::OscFiltOn]), slot[k].filterOn,
                   { asInt(p[P::OscFiltType]), tracked(p[P::OscCutoff], p[P::OscFiltKey]), p[P::OscRes], p[P::OscDrive], p[P::OscVar], p[P::OscFiltMix] }, tL, tR, n);
-        send(p[P::OscRoute]);
+        tap(TapOscOut + i); send(p[P::OscRoute]);
     }
 
     const float* f = v + P::filt(0);
+    if (out.taps != nullptr) out.taps->add(TapMainIn, filL, filR, n);
     runFilter(mainFilter, asBool(f[P::FltOn]), mainOn,
               { asInt(f[P::FltType]), tracked(f[P::FltCutoff], f[P::FltKey]), f[P::FltRes], f[P::FltDrive], f[P::FltVar], f[P::FltMix] }, filL, filR, n);
 
+    if (out.taps != nullptr) out.taps->add(TapMainOut, filL, filR, n);
+
     const float targetVel = lerp(1.f, vel, v[P::glo(P::GloVelSens)]), velStep = (targetVel - velGain) / (float) n;
     const float fadeStep = fading ? (float) (1.0 / (0.004 * sr)) : 0.f;
-    constexpr float kVoiceGain = 0.5f;
     for (int i = 0; i < n; ++i) {
         velGain += velStep;
         fadeGain = std::max(0.f, fadeGain - fadeStep);

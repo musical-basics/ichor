@@ -18,7 +18,7 @@ FxChain::FxChain() { for (int i = 0; i < P::kNumFx; ++i) { units[(size_t) i] = m
 void FxChain::prepare(double s) { sr = s; for (auto& u : units) u->prepare(s); reset(); }
 void FxChain::reset() { for (auto& u : units) u->reset(); fade.fill(0); dip = 1; started = false; }
 
-void FxChain::process(float* L, float* R, int n, const float* vals, const std::array<int, P::kNumFx>& order, const Transport& t) {
+void FxChain::process(float* L, float* R, int n, const float* vals, const std::array<int, P::kNumFx>& order, const Transport& t, Probe* probe) {
     const float step = (float) (1.0 / (0.008 * sr));
     if (! started) { current = order; for (int u = 0; u < P::kNumFx; ++u) fade[(size_t) u] = vals[P::fx(u, P::FxOn)] >= 0.5f ? 1.f : 0.f; started = true; }
 
@@ -41,6 +41,7 @@ void FxChain::process(float* L, float* R, int n, const float* vals, const std::a
             for (int i = 0; i < n; ++i) { g += inc; L[i] = dL[i] + (L[i] - dL[i]) * g; R[i] = dR[i] + (R[i] - dR[i]) * g; }
         }
         f = target;
+        if (probe != nullptr) probe->write(TapFx + u, L, R, n);
         if (f <= 0.f) units[(size_t) u]->reset();
     }
     if (dipStart < 1.f || dip < 1.f) {

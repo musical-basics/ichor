@@ -3,6 +3,7 @@
 #pragma once
 #include "Arp.h"
 #include "Voice.h"
+#include "Probe.h"
 #include "fx/FxChain.h"
 #include <atomic>
 #include <memory>
@@ -41,6 +42,12 @@ public:
     };
     Telemetry ui;
 
+    // ---- the full picture, for visualisations (message thread) ----
+    // Between watch() and unwatch() the audio thread fills probe(). Calls may nest. Nothing is spent on it otherwise.
+    void watch();
+    void unwatch() { watchers.fetch_sub(1); }
+    const Probe* probe() const { return probeOwner.get(); }                 // null until the first watch()
+
 private:
     void renderBlock(float* L, float* R, int n);
     void handle(const NoteEvent&);
@@ -51,6 +58,8 @@ private:
     void pullStructure();
     Voice& allocate();
     void publish();
+    void observe(Probe&, int n, const VoiceTaps&);
+    void noteEvents(Probe&, uint64_t at);
 
     static constexpr int kPool = kMaxVoices + 12;      // spare voices let stolen notes fade instead of clicking
     double sr = 44100;
@@ -76,10 +85,15 @@ private:
     std::array<Held, 128> held {}; int numHeld = 0;
     bool sustain = false, alternate = false;
     float lastPitch = 60, bendTarget = 0;
-    uint64_t age = 0; uint32_t noteCount = 0;
+    uint64_t age = 0; uint32_t noteCount = 0, serials = 0;
     int newest = -1;
     float volume = -1, limEnv = 0, lowestGain = 1;
     float dcL = 0, dcR = 0, dcxL = 0, dcxR = 0;
+
+    std::unique_ptr<Probe> probeOwner; std::atomic<Probe*> probePtr { nullptr }; std::atomic<int> watchers { 0 };
+    bool watched = false; uint64_t lastFrame = 0;
+    struct Seen { uint32_t note = 0; bool held = false; int key = 0; };
+    std::array<Seen, kPool> seen {};                                        // the voices as the last note events left them
 };
 
 } // namespace ichor

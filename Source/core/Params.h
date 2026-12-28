@@ -103,6 +103,11 @@ constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
 } // namespace P
 
 constexpr int kNumParams = P::fxBase(P::kNumFx);
+// Modulated separately in every voice. The others (effects, arp, most global parameters) have one value for the whole synth.
+constexpr bool perVoice(int p) {
+    return p < P::ArpBase || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
+        || p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch);
+}
 
 const std::vector<ParamDef>& paramDefs();              // size() == kNumParams
 inline const ParamDef& paramDef(int i) { return paramDefs()[(size_t) i]; }
