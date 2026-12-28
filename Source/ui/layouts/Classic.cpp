@@ -162,6 +162,8 @@ public:
         if (s.modulated && s.enabled) { g.setColour(text); g.fillEllipse(Rect(5, 5).withCentre({ pos(s.live), y })); }
     }
 
+    float faderTravel(Rect r, bool vertical) const override { return vertical ? Theme::faderTravel(r, vertical) : r.getWidth() - 8; }
+
     void paintToggle(Graphics& g, Rect r, const String& label, bool on, bool hover, Colour tint) const override {
         if (label.isEmpty()) {                    // a node on the signal rail
             const float d = juce::jmin(r.getWidth(), r.getHeight(), 20.f);
@@ -306,7 +308,6 @@ private:
             for (auto* m : s.members) {
                 if (auto* p = dynamic_cast<ParamWidget*>(m)) p->setDimmed(! on);
                 else if (auto* r = dynamic_cast<RateKnob*>(m)) r->setDimmed(! on);
-                else if (dynamic_cast<ArpView*>(m) != nullptr) m->setAlpha(on ? 1.f : 0.32f);       // the other graphs dim themselves
             }
         }
         if (changed) repaint();
@@ -481,6 +482,7 @@ public:
         }
         panel.setBounds(r);
     }
+    void setMaxDial(float d) { panel.setMaxDial(d); }
 private:
     FxPanel panel; std::unique_ptr<juce::Component> view;
 };
@@ -544,6 +546,7 @@ private:
         int at = 0;
         for (const int u : list) {
             const int span = n == 1 ? 2 : 1;               // a single unit takes the whole top row
+            units[(size_t) u]->setMaxDial(rows == 2 ? 62.f : (rows == 3 ? 42.f : 34.f));
             units[(size_t) u]->setBounds(cell(at, span));
             if (u == ctx.selection.fxUnit()) marker = cell(at, span).withHeight(2);
             at += span;
@@ -716,7 +719,7 @@ private:
         if (s >= SrcEnv1 && s <= SrcEnv4) {
             env = s - SrcEnv1;
             envView.setEnv(env);
-            for (int k = 0; k < 6; ++k) envKnobs[(size_t) k]->setParam(P::env(env, P::EnvDelay + k));
+            for (int k = 0; k < 6; ++k) { envKnobs[(size_t) k]->setParam(P::env(env, P::EnvDelay + k)); envKnobs[(size_t) k]->setTint(theme.sourceColour(s)); }
         }
         if (s >= SrcLfo1 && s <= SrcLfo8) {
             lfo = s - SrcLfo1;
@@ -726,6 +729,9 @@ private:
             mode->setParam(P::lfo(lfo, P::LfoModeP));
             const int row[] { P::LfoPhase, P::LfoDelay, P::LfoRise, P::LfoSmooth };
             for (int k = 0; k < 4; ++k) lfoKnobs[(size_t) k]->setParam(P::lfo(lfo, row[k]));
+            const Colour hue = theme.sourceColour(s);
+            rate->setTint(hue); sync->setTint(hue); mode->setTint(hue);
+            for (auto* k : lfoKnobs) k->setTint(hue);
         }
         repaint();
     }

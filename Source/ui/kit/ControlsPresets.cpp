@@ -286,7 +286,14 @@ struct PresetBrowser::Impl final : public juce::ListBoxModel, public juce::KeyLi
     }
     void showCurrent() {
         const int row = rowOf(pm().current());
-        if (row != lastRow) { lastRow = row; if (row >= 0) list.scrollToEnsureRowIsOnscreen(row); }
+        if (row != lastRow) { lastRow = row; if (row >= 0) reveal(row); }
+    }
+    // Leaves the list alone if the row can be seen with some neighbours, else centres it.
+    void reveal(int row) {
+        auto* v = list.getViewport();
+        const int h = list.getRowHeight(), view = v->getHeight(), top = v->getViewPositionY(), y = row * h;
+        if (y >= top + 2 * h && y + h <= top + view - 2 * h) return;
+        v->setViewPosition(0, juce::jlimit(0, juce::jmax(0, (int) shown.size() * h - view), y + h / 2 - view / 2));
     }
     void audition(int row, bool evenIfCurrent) {
         const int p = presetAt(row);

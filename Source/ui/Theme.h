@@ -17,7 +17,8 @@ struct KnobState {
     bool bipolar = false;         // draw the value arc from the centre
     bool hover = false, dragging = false, enabled = true;
     bool dropTarget = false;      // a mod source is being dragged over it
-    juce::Colour colour;          // tint chosen by the owner (osc / filter / fx ...)
+    juce::Colour colour;          // tint chosen by the owner (osc / filter / fx ...); the source's colour while dropTarget
+    juce::Colour own;             // the owner's tint in every state
     std::vector<ModArc> arcs;     // one per matrix route into this parameter
 };
 
@@ -34,7 +35,7 @@ public:
     juce::Colour env { 0xfff0c75e }, lfo { 0xff5ed0a8 }, macro { 0xffe77fb3 }, other { 0xffa9b0bc };   // modulation sources
     float corner = 5.f, stroke = 1.f;
 
-    juce::Colour sourceColour(int modSource) const;                    // env/lfo/macro/other, slightly varied per index
+    virtual juce::Colour sourceColour(int modSource) const;            // env/lfo/macro/other, slightly varied per index
 
     // type
     virtual juce::Font font(float size, Weight = Weight::Regular) const;       // labels and headings
@@ -48,10 +49,13 @@ public:
     // controls
     virtual void paintKnob(juce::Graphics&, juce::Rectangle<float>, const KnobState&) const;
     virtual void paintFader(juce::Graphics&, juce::Rectangle<float>, const KnobState&, bool vertical) const;
+    // Pixels the cap travels along `track`, so that it stays under the pointer. Override together with paintFader.
+    virtual float faderTravel(juce::Rectangle<float> track, bool vertical) const;
     virtual void paintToggle(juce::Graphics&, juce::Rectangle<float>, const juce::String& text, bool on, bool hover, juce::Colour tint) const;
     virtual void paintButton(juce::Graphics&, juce::Rectangle<float>, const juce::String& text, bool active, bool hover, juce::Colour tint) const;
     virtual void paintChoice(juce::Graphics&, juce::Rectangle<float>, const juce::String& text, bool hover, juce::Colour tint) const;
     virtual void paintTab(juce::Graphics&, juce::Rectangle<float>, const juce::String& text, bool selected, bool hover) const;
+    virtual void paintFxItem(juce::Graphics&, juce::Rectangle<float>, bool on, bool selected, bool hover) const;      // plate behind one entry of the FX order
     virtual void paintChip(juce::Graphics&, juce::Rectangle<float>, const juce::String& text, bool selected, bool hover, float level01, int routes, juce::Colour) const;
 };
 

@@ -146,13 +146,14 @@ public:
     ~RateKnob() override;
     void setParams(int hzParam, int divParam, int syncParam);
     void setDimmed(bool);
+    void setTint(juce::Colour);
     void resized() override;
 private:
     void frame() override;
     Ctx& ctx; Knob hz, div; int sync;
 };
 
-// Draggable modulation source. Click selects (Selection::setSource). Shows live level and route count.
+// Draggable modulation source. Click selects (Selection::setSource). Shows live level and route count, "scale by" uses included.
 class ModChip : public juce::Component, public juce::SettableTooltipClient, private FrameClock::Listener, private juce::ChangeListener {
 public:
     ModChip(Ctx&, int modSource);
@@ -203,6 +204,8 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
     int unitIndex() const { return unit; }
+    // Largest dial to use. Give panels that stand side by side the same limit, or units with few dials get far larger ones.
+    void setMaxDial(float pixels);
 private:
     Ctx& ctx; int unit; bool header; struct Impl; std::unique_ptr<Impl> impl;
 };

@@ -12,14 +12,20 @@ public:
     int layoutIndex() const { return current; }
     ui::Layout* layout() { return view.get(); }
     void tick() { clock.tick(); }          // for offline rendering
+    ui::Selection& selected() { return selection; }
 
 private:
-    void timerCallback() override { if (isShowing()) clock.tick(); }
+    void timerCallback() override {
+        const bool showing = isShowing();
+        if (showing && ! wasShowing && view != nullptr) view->repaint();       // moves made while hidden were not recorded
+        wasShowing = showing;
+        if (showing) clock.tick();
+    }
     IchorProcessor& proc;
     juce::SharedResourcePointer<Settings> settings;
     ui::FrameClock clock;
     ui::Selection selection;
-    int current = -1;
+    int current = -1; bool wasShowing = false;
     std::unique_ptr<ui::Theme> theme;
     std::unique_ptr<ui::Ctx> ctx;
     std::unique_ptr<juce::LookAndFeel_V4> menus;      // popup menus, tooltips and text editors in theme colours

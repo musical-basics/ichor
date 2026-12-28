@@ -19,6 +19,10 @@ struct ModRoute {
     bool operator==(const ModRoute&) const = default;
 };
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wfloat-equal"      // exact comparison is what "same patch" means
+#endif
 // Breakpoint LFO shape. x ascending 0..1, first x == 0, last x == 1. y 0..1.
 // c bends the segment that STARTS at this point: -1..1, 0 = straight,
 // > 0 = slow start / fast finish, < 0 = fast start / slow finish.
@@ -53,6 +57,10 @@ struct ArpStep {
     int semis = 0;         // -24..24
     bool operator==(const ArpStep&) const = default;
 };
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 
 struct Patch {
     std::string name = "Init", category = "User", author, description;

@@ -48,7 +48,16 @@ String shortened(const String& s) {
         { "CUTOFF", "CUT" }, { "DETUNE", "DET" }, { "STEREO", "STER" }, { "DEPTH", "DEP" }, { "DELAY", "DLY" }, { "DELAY 1", "DLY 1" }, { "DELAY 2", "DLY 2" },
         { "DIM SIZE", "SIZE" }, { "DIM MIX", "DIM" }, { "BASS MONO", "MONO" }, { "LP-BP-HP", "MORPH" }, { "SPIN DEP", "DEP" }, { "LO CUT", "LOW" }, { "HI CUT", "HIGH" },
         { "UNISON", "UNI" }, { "VOICES", "VOI" }, { "VOLUME", "VOL" }, { "THRESH", "THR" }, { "AMOUNT", "AMT" }, { "WT POS", "POS" }, { "PATTERN", "PATT" }, { "LEVEL", "LVL" },
-        { "WIDTH", "WID" }, { "STAGES", "STG" }, { "JITTER", "JITT" }, { "WARP 1", "WRP 1" }, { "WARP 2", "WRP 2" } };
+        { "WIDTH", "WID" }, { "STAGES", "STG" }, { "JITTER", "JITT" }, { "WARP 1", "WRP 1" }, { "WARP 2", "WRP 2" },
+        // names of modes, for labels that show the current choice
+        { "SYNC SOFT", "SOFT" }, { "BEND +", "BEND+" }, { "BEND -", "BEND-" }, { "BEND +/-", String::fromUTF8("BEND\xc2\xb1") }, { "ASYM +", "ASYM+" }, { "ASYM -", "ASYM-" },
+        { "ASYM +/-", String::fromUTF8("ASYM\xc2\xb1") }, { "MIRROR", "MIRR" }, { "QUANTIZE", "QUANT" }, { "SINE REMAP", "REMAP" }, { "FM NOISE", "FM NOI" },
+        { "LADDER 12", "LAD 12" }, { "LADDER 24", "LAD 24" }, { "DIODE ACID", "ACID" }, { "SVF MORPH", "MORPH" }, { "DUAL NOTCH", "NOTCH 2" }, { "COMB +", "COMB+" }, { "COMB -", "COMB-" },
+        { "FLANGE", "FLNG" }, { "PHASER 8", "PHASE 8" }, { "TALKBOX", "TALK" }, { "DOWNSAMPLE", "SAMPLE" }, { "RING MOD", "RING" },
+        { "SOFT CLIP", "SOFT" }, { "HARD CLIP", "HARD" }, { "DIODE 1", "DIO 1" }, { "DIODE 2", "DIO 2" }, { "LINEAR FOLD", "LINEAR" }, { "SINE FOLD", "SINE F" }, { "ZERO-SQUARE", "ZERO SQ" },
+        { "RECTIFY", "RECT" }, { "SINE SHAPE", "SINE" }, { "EXCITER", "EXCITE" }, { "PING-PONG", "PING" }, { "SHIMMER", "SHIM" }, { "LOW SHELF", "LO SHELF" }, { "HIGH SHELF", "HI SHELF" },
+        { "HIGH PASS", "HI PASS" }, { "LOW PASS", "LO PASS" }, { "TREMOLO", "TREM" }, { "AUTO-PAN", "PAN" }, { "TRANCE GATE", "GATE" }, { "FREQ SHIFT", "SHIFT" },
+        { "BITCRUSHER", "CRUSH" }, { "DISTORTION", "DIST" }, { "COMPRESSOR", "COMP" }, { "EQUALIZER", "EQ" }, { "FREQ SHIFTER", "SHIFT" }, { "TREMOLO / GATE", "TREM" }, { "HYPER / DIMENSION", "HYPER" } };
     const auto it = m.find(s);
     return it != m.end() ? it->second : withoutVowels(s);
 }
@@ -126,6 +135,7 @@ KnobState ParamWidget::state() const {
     s.dragging = impl->drag != Impl::Drag::None;
     s.enabled = ! dimmed && isEnabled();
     s.dropTarget = impl->dropSource != SrcNone;
+    s.own = tint;
     s.colour = s.dropTarget ? ctx.theme.sourceColour(impl->dropSource) : tint;
     s.arcs.reserve(impl->routes.size());
     for (const auto& r : impl->routes) s.arcs.push_back({ ctx.proc.param(P::amt(r.slot)).plain(), ctx.theme.sourceColour(r.route.source), r.route.bipolar });
@@ -437,8 +447,8 @@ Rect Fader::track(Rect* labelArea, Rect* valueArea) const {
 }
 bool Fader::showsValue() const { Rect v; track(nullptr, &v); return v.getWidth() >= 34; }
 Pt Fader::dragScale() const {
-    const auto t = track();
-    return vertical ? Pt(0, 1.f / juce::jmax(20.f, t.getHeight() - 12)) : Pt(1.f / juce::jmax(20.f, t.getWidth() - 12), 0);
+    const float k = 1.f / juce::jmax(20.f, ctx.theme.faderTravel(track(), vertical));
+    return vertical ? Pt(0, k) : Pt(k, 0);
 }
 void Fader::paint(juce::Graphics& g) {
     Rect l, v;
@@ -560,6 +570,7 @@ void RateKnob::frame() {
     hz.setVisible(! synced); div.setVisible(synced);
 }
 void RateKnob::setDimmed(bool d) { hz.setDimmed(d); div.setDimmed(d); }
+void RateKnob::setTint(juce::Colour c) { hz.setTint(c); div.setTint(c); }
 
 // ================================================================ ModChip
 ModChip::ModChip(Ctx& c, int s) : ctx(c), source(s) {
@@ -572,6 +583,11 @@ ModChip::~ModChip() {
     ctx.proc.structureChanged.removeChangeListener(this);
     ctx.selection.removeChangeListener(this);
     ctx.clock.remove(this);
+}
+// What a route does, seen from one of its two sources: "Osc A Level", or "scales LFO 1 to Osc A Level".
+static String routeText(Ctx& ctx, int slot, int source) {
+    const auto r = ctx.proc.route(slot);
+    return r.source == source ? paramTitle(r.dest) : "scales " + sourceName(ctx, r.source) + " to " + paramTitle(r.dest);
 }
 static float level01(Ctx& ctx, int source) {
     const float v = ctx.proc.synth().ui.source[(size_t) source].load(std::memory_order_relaxed);
@@ -597,8 +613,10 @@ String ModChip::getTooltip() {
     String s = SettableTooltipClient::getTooltip();
     if (s.isNotEmpty()) s << "\n";
     s << sourceName(ctx, source) << ": drag onto a control to modulate it";
-    for (const int slot : ctx.proc.routesFrom(source))
-        s << String::fromUTF8("\n\xe2\x86\x92 ") << paramTitle(ctx.proc.route(slot).dest) << "  " << depthText(ctx.proc.param(P::amt(slot)).plain(), ctx.proc.route(slot).bipolar);
+    for (const int slot : ctx.proc.routesFrom(source)) {
+        const auto r = ctx.proc.route(slot);
+        s << String::fromUTF8("\n\xe2\x86\x92 ") << routeText(ctx, slot, source) << "  " << depthText(ctx.proc.param(P::amt(slot)).plain(), r.bipolar);
+    }
     return s;
 }
 void ModChip::mouseDrag(const juce::MouseEvent& e) { dragSource(ctx, *this, source, e); }
@@ -610,7 +628,7 @@ void ModChip::mouseUp(const juce::MouseEvent& e) {
         if (slots.empty()) m.addItem("Not used: drag it onto a control", false, false, [] {});
         for (const int slot : slots) {
             const auto r = ctx.proc.route(slot);
-            m.addSubMenu(paramTitle(r.dest) + "   " + depthText(ctx.proc.param(P::amt(slot)).plain(), r.bipolar), routeMenu(ctx, *this, slot, {}));
+            m.addSubMenu(routeText(ctx, slot, source) + "   " + depthText(ctx.proc.param(P::amt(slot)).plain(), r.bipolar), routeMenu(ctx, *this, slot, {}));
         }
         showMenu(m, *this);
         return;

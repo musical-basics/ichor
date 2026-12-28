@@ -135,7 +135,7 @@ std::vector<int> IchorProcessor::routesTo(int dest) const {
     std::vector<int> r; for (int i = 0; i < kNumModSlots; ++i) if (patch.routes[(size_t) i].active() && patch.routes[(size_t) i].dest == dest) r.push_back(i); return r;
 }
 std::vector<int> IchorProcessor::routesFrom(int source) const {
-    std::vector<int> r; for (int i = 0; i < kNumModSlots; ++i) if (patch.routes[(size_t) i].active() && patch.routes[(size_t) i].source == source) r.push_back(i); return r;
+    std::vector<int> r; for (int i = 0; i < kNumModSlots; ++i) if (const auto& q = patch.routes[(size_t) i]; q.active() && (q.source == source || q.aux == source)) r.push_back(i); return r;
 }
 void IchorProcessor::setLfoShape(int i, const LfoShape& s) { { const juce::ScopedLock l(patchLock); patch.lfoShapes[(size_t) i] = s; } structureEdited(); }
 void IchorProcessor::setMacroName(int i, const juce::String& n) { { const juce::ScopedLock l(patchLock); patch.macroNames[(size_t) i] = n.toStdString(); } structureEdited(); }

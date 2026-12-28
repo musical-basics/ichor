@@ -65,6 +65,14 @@ Colour Theme::sourceColour(int s) const {
     return other;
 }
 
+void Theme::paintFxItem(Graphics& g, Rect r, bool on, bool selected, bool hover) const {
+    const float c = juce::jmin(corner, r.getHeight() * 0.35f);
+    g.setColour(selected ? raised.interpolatedWith(fx, 0.22f) : (hover ? raised.brighter(0.08f) : raised.withMultipliedAlpha(on ? 1.f : 0.6f)));
+    g.fillRoundedRectangle(r, c);
+    g.setColour(selected ? fx : (on ? fx.withAlpha(0.35f) : line.withMultipliedAlpha(0.6f)));
+    g.drawRoundedRectangle(r.reduced(0.5f), c, 1);
+}
+
 // Sizes are em heights in pixels, like CSS.
 juce::Font Theme::font(float size, Weight w) const {
     const char* style = w == Weight::Light ? "Light" : (w == Weight::Medium ? "Medium" : (w == Weight::Bold ? "Bold" : "Regular"));
@@ -98,7 +106,7 @@ void Theme::paintKnob(Graphics& g, Rect r, const KnobState& s) const {
     const float rv = outer - band - 0.8f - t * 0.5f;
     const float body = rv - t * 0.5f - juce::jlimit(1.2f, 4.f, d * 0.05f);
     auto angle = [](float v) { return kArcStart + (kArcEnd - kArcStart) * juce::jlimit(0.f, 1.f, v); };
-    const Colour tint = s.enabled ? s.colour : muted(s.colour);
+    const Colour tint = s.enabled ? s.own : muted(s.own);
 
     if (s.dropTarget) {
         g.setColour(s.colour.withAlpha(0.22f)); g.fillEllipse(Rect(rv * 2 + t, rv * 2 + t).withCentre(c));
@@ -145,9 +153,11 @@ void Theme::paintKnob(Graphics& g, Rect r, const KnobState& s) const {
 }
 
 // ---- fader ----
+static float faderCap(Rect r, bool vertical) { return juce::jlimit(6.f, 11.f, (vertical ? r.getWidth() : r.getHeight()) * 0.42f); }
+float Theme::faderTravel(Rect r, bool vertical) const { return (vertical ? r.getHeight() : r.getWidth()) - faderCap(r, vertical) - 2; }
 void Theme::paintFader(Graphics& g, Rect r, const KnobState& s, bool vertical) const {
     const float across = vertical ? r.getWidth() : r.getHeight();
-    const float thumbLen = juce::jlimit(6.f, 11.f, across * 0.42f), thumbWide = juce::jlimit(8.f, 24.f, across * 0.82f);
+    const float thumbLen = faderCap(r, vertical), thumbWide = juce::jlimit(8.f, 24.f, across * 0.82f);
     const float t = juce::jlimit(3.f, 5.f, across * 0.2f);
     const Rect run = vertical ? r.reduced(0, thumbLen * 0.5f + 1) : r.reduced(thumbLen * 0.5f + 1, 0);
     const float mid = vertical ? r.getCentreX() : r.getCentreY();
@@ -156,7 +166,7 @@ void Theme::paintFader(Graphics& g, Rect r, const KnobState& s, bool vertical) c
         const float a = juce::jmin(pos(v0), pos(v1)), b = juce::jmax(pos(v0), pos(v1));
         return vertical ? Rect(centre - thick * 0.5f, a, thick, b - a) : Rect(a, centre - thick * 0.5f, b - a, thick);
     };
-    const Colour tint = s.enabled ? s.colour : muted(s.colour);
+    const Colour tint = s.enabled ? s.own : muted(s.own);
 
     if (s.dropTarget) {
         g.setColour(s.colour.withAlpha(0.18f)); g.fillRoundedRectangle(r, corner);

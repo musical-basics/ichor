@@ -810,6 +810,8 @@ void ArpView::paint(Graphics& g) {
     const Colour base = m.active ? t.accent : mix(t.accent, t.textDim, 0.45f);
     {
         const Screen clip(g, t, all);
+        const bool faint = ! m.active && m.drag == Impl::None;                  // the steps only play with the arp and its pattern on
+        if (faint) g.beginTransparencyLayer(0.42f);
         g.setFont(t.numberFont(jlimit(8.f, 11.f, o.w * 0.42f)));
         for (int i = 0; i < o.shown; ++i) {
             const auto& s = m.steps[(size_t) i];
@@ -844,8 +846,8 @@ void ArpView::paint(Graphics& g) {
             g.setColour(t.grid.withMultipliedAlpha(dim * 0.8f)); g.fillRoundedRectangle(semi, jmin(corner, 3.f));
             if (s.semis != 0) {
                 const float half = semi.getHeight() * 0.5f, h = half * (float) s.semis / 24.f;
-                g.setColour(c.withMultipliedAlpha(dim * (o.w >= 17.f ? 0.35f : 0.9f)));
-                g.fillRect(h > 0 ? Rect(semi.getX(), semi.getCentreY() - h, semi.getWidth(), h) : Rect(semi.getX(), semi.getCentreY(), semi.getWidth(), -h));
+                if (o.w >= 17.f) { g.setColour(c.withMultipliedAlpha(dim * 0.28f)); g.fillRoundedRectangle(semi, jmin(corner, 3.f)); }      // the number says how far
+                else { g.setColour(c.withMultipliedAlpha(dim * 0.9f)); g.fillRect(h > 0 ? Rect(semi.getX(), semi.getCentreY() - h, semi.getWidth(), h) : Rect(semi.getX(), semi.getCentreY(), semi.getWidth(), -h)); }
             }
             if (o.w >= 17.f) {
                 g.setColour((s.semis != 0 ? t.text : t.textDim.withMultipliedAlpha(0.7f)).withMultipliedAlpha(i < m.length ? 1.f : 0.4f));
@@ -856,6 +858,7 @@ void ArpView::paint(Graphics& g) {
             const auto end = Impl::cell(o, m.length - 1);
             g.setColour(t.textDim); g.fillRect(Rect(end.getRight() - 0.75f, end.getY(), 1.5f, end.getHeight()));
         }
+        if (faint) g.endTransparencyLayer();
     }
     if (m.drag != Impl::None && m.moved && m.step >= 0 && m.step < o.shown && m.drag != Impl::Tie) {
         const auto& s = m.steps[(size_t) m.step];

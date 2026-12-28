@@ -49,6 +49,9 @@ struct FlowTheme final : Theme {
     }
     Colour faded(Colour c) const { return mix(c.withMultipliedSaturation(0.35f), bg, 0.62f); }
 
+    // One colour for all macros: a different hue per macro would leave the palette.
+    Colour sourceColour(int s) const override { return s >= SrcMacro1 && s <= SrcMacro8 ? macro : Theme::sourceColour(s); }
+
     juce::Font font(float size, Weight w) const override {
         const char* style = w == Weight::Light ? "Regular" : (w == Weight::Regular ? "Medium" : (w == Weight::Medium ? "Demi Bold" : "Bold"));
         return juce::Font(juce::FontOptions("Avenir Next", style, size).withPointHeight(size));
@@ -693,7 +696,6 @@ private:
         bits = now;
         for (auto* k : play) k->setDimmed((now & 1) == 0);
         for (auto* k : pat) k->setDimmed(now != 3);
-        steps.setAlpha(now == 3 ? 1.f : 0.45f);
         mode.setDimmed((now & 1) == 0); latch.setDimmed((now & 1) == 0); pattern.setDimmed((now & 1) == 0);
     }
     Ctx& ctx; Shelf shelf; Toggle &on, &latch, &pattern; Choice& mode; ArpView& steps; std::vector<Knob*> play, pat; int bits = -1;
@@ -762,7 +764,7 @@ public:
         caption(g, t, unit == P::FxEq ? "Drag a band; wheel changes its width" : (unit == P::FxFilter ? "Drag for cutoff and resonance" : "Output spectrum; click for the waveform"), Rect((float) (getWidth() - kGraph), 0, (float) kGraph, 14), Just::centredLeft, 10.5f);
     }
 private:
-    static constexpr int kGraph = 300;                   // leaves 532 for the controls, where FxPanel's cells are whole pixels
+    static constexpr int kGraph = 300;
     Ctx& ctx; int unit = -1; std::unique_ptr<Toggle> power; std::unique_ptr<FxPanel> panel; std::unique_ptr<juce::Component> graph;
 };
 

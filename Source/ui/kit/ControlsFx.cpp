@@ -11,6 +11,9 @@ namespace {
 
 constexpr std::array<const char*, P::kNumFx> kShortNames { "HYPER", "DIST", "FLANGER", "PHASER", "CHORUS", "DELAY", "COMP", "REVERB", "EQ", "FILTER", "CRUSH", "TREM", "SHIFT", "UTILITY" };
 
+constexpr int kCaption = 20, kGroupGap = 14, kRowGap = 6;
+constexpr float kMaxDial = 84.f, kMaxCell = 118.f;
+
 enum class Show { Always, DistFilterOn, EqLowGain, EqHighGain };
 struct Ctl {
     enum Kind { Dial, Rate, Pick, Switch } kind; int p; int div = -1, sync = -1; const char* label = ""; Show show = Show::Always; bool multibandOnly = false; const char* tight = nullptr;   // tight: label or prefix when group captions are gone
@@ -53,6 +56,9 @@ std::vector<GroupSpec> specFor(int unit) {
 }
 
 } // namespace
+
+// Rounds the edges, not position and size, so that neighbours share an edge instead of overlapping by a pixel.
+static juce::Rectangle<int> wholePixels(Rect r) { return juce::Rectangle<int>::leftTopRightBottom(juce::roundToInt(r.getX()), juce::roundToInt(r.getY()), juce::roundToInt(r.getRight()), juce::roundToInt(r.getBottom())); }
 
 // ================================================================ FxPanel
 struct FxPanel::Impl final : private FrameClock::Listener {
@@ -108,7 +114,8 @@ struct FxPanel::Impl final : private FrameClock::Listener {
     void layout();
     void layoutGroups(juce::Rectangle<int>, const std::vector<int>& breaks);
     void layoutCompact(juce::Rectangle<int> body, juce::Rectangle<int> headerSpace);
-    static float compactDial(juce::Rectangle<int> body, int numDials, int& rows);
+    float dialFor(float cellW, float cellH) const { return juce::jmin(cellW - 4, (cellH - 13.f) / 0.92f, maxDial); }
+    float compactDial(juce::Rectangle<int> body, int numDials, int& rows) const;
     int selectorWidth(const Item& i) const {
         if (i.spec.kind != Ctl::Pick) return 46;
         const auto f = ctx.theme.font(10.f, Weight::Medium);
@@ -125,20 +132,15 @@ struct FxPanel::Impl final : private FrameClock::Listener {
     std::unique_ptr<Toggle> power;
     std::vector<Group> groups;
     int bits = -1; bool grouped = true;
+    float maxDial = kMaxDial;
     juce::Rectangle<int> title;
 };
 
-namespace {
-constexpr int kCaption = 20, kGroupGap = 14, kRowGap = 6;
-constexpr float kMaxDial = 84.f, kMaxCell = 118.f;
-float dialFor(float cellW, float cellH) { return juce::jmin(cellW - 4, (cellH - 13.f) / 0.92f, kMaxDial); }
-}
-
-float FxPanel::Impl::compactDial(juce::Rectangle<int> body, int n, int& rows) {
+float FxPanel::Impl::compactDial(juce::Rectangle<int> body, int n, int& rows) const {
     float best = -1;
     for (int r = 1; r <= juce::jmin(4, juce::jmax(1, n)); ++r) {
         const float cw = (float) body.getWidth() / (float) ((n + r - 1) / r);
-        const float d = juce::jmin(cw - 2, ((float) body.getHeight() / (float) r - 13) / 0.92f, kMaxDial) - juce::jmax(0.f, 30.f - cw);     // labels crowd below 30 px
+        const float d = juce::jmin(cw - 2, ((float) body.getHeight() / (float) r - 13) / 0.92f, maxDial) - juce::jmax(0.f, 30.f - cw);     // labels crowd below 30 px
         if (d > best) { best = d; rows = r; }
     }
     return best;
@@ -147,14 +149,6 @@ float FxPanel::Impl::compactDial(juce::Rectangle<int> body, int n, int& rows) {
 void FxPanel::Impl::layout() {
     bits = stateBits();
     const bool on = (bits & 1) != 0;
-    for (auto& g : groups)
-        for (auto* list : { &g.selectors, &g.dials })
-            for (auto& i : *list) {
-                const bool dim = ! on || (i.spec.multibandOnly && (bits & 2) == 0);
-                if (auto* p = dynamic_cast<ParamWidget*>(i.comp.get())) p->setDimmed(dim);
-                else if (auto* r = dynamic_cast<RateKnob*>(i.comp.get())) r->setDimmed(dim);
-                i.comp->setVisible(visible(i));
-            }
 
     auto r = owner.getLocalBounds();
     if (r.isEmpty()) return;
@@ -176,7 +170,7 @@ void FxPanel::Impl::layout() {
         ends.push_back(n);
         if (ends.size() > 3) continue;
         const float rowH = ((float) r.getHeight() - (float) (ends.size() - 1) * kRowGap) / (float) ends.size();
-        float d = kMaxDial; int first = 0;
+        float d = maxDial; int first = 0;
         for (const int end : ends) {
             float u = 0; for (int i = first; i < end; ++i) u += units(groups[(size_t) i]);
             d = juce::jmin(d, dialFor(((float) r.getWidth() - (float) (end - first - 1) * kGroupGap) / u, rowH - kCaption));
@@ -191,36 +185,47 @@ void FxPanel::Impl::layout() {
     grouped = best >= 26 && best >= plain * 0.8f;          // captions are worth slightly smaller dials, not tiny ones
     for (auto& g : groups) for (auto& i : g.dials) if (i.spec.tight != nullptr) static_cast<Knob*>(i.comp.get())->setLabel(grouped ? i.spec.label : i.spec.tight);
     for (auto& g : groups) for (auto& i : g.selectors) if (i.spec.tight != nullptr) static_cast<Choice*>(i.comp.get())->prefix = grouped ? "" : i.spec.tight;
+    // A dial that has no effect in the current mode is dimmed where it has a fixed place under a caption, and gives up its place in the plain grid.
+    for (auto& g : groups)
+        for (auto* list : { &g.selectors, &g.dials })
+            for (auto& i : *list) {
+                const bool dim = ! on || ! visible(i) || (i.spec.multibandOnly && (bits & 2) == 0);
+                if (auto* p = dynamic_cast<ParamWidget*>(i.comp.get())) p->setDimmed(dim);
+                else if (auto* k = dynamic_cast<RateKnob*>(i.comp.get())) k->setDimmed(dim);
+                i.comp->setVisible(grouped || visible(i));
+            }
     if (grouped) { title = head; layoutGroups(r, bestBreaks); }
     else layoutCompact(r, head);
 }
 
 void FxPanel::Impl::layoutGroups(juce::Rectangle<int> r, const std::vector<int>& ends) {
     const float rowH = ((float) r.getHeight() - (float) (ends.size() - 1) * kRowGap) / (float) ends.size();
-    // one dial size for the whole panel
-    float cellMin = kMaxCell; int first = 0;
-    std::vector<float> cells;
+    // one dial size and one cell width for the whole panel
+    float cell = kMaxCell; int first = 0;
     for (const int end : ends) {
         float u = 0; for (int i = first; i < end; ++i) u += units(groups[(size_t) i]);
-        cells.push_back(juce::jmin(kMaxCell, ((float) r.getWidth() - (float) (end - first - 1) * kGroupGap) / u));
-        cellMin = juce::jmin(cellMin, cells.back());
+        cell = juce::jmin(cell, ((float) r.getWidth() - (float) (end - first - 1) * kGroupGap) / u);
         first = end;
     }
-    const float d = dialFor(cellMin, rowH - kCaption);
+    float widest = 0; first = 0;
+    for (const int end : ends) {
+        float w = (float) (end - first - 1) * kGroupGap;
+        for (int i = first; i < end; ++i) w += units(groups[(size_t) i]) * cell;
+        widest = juce::jmax(widest, w);
+        first = end;
+    }
+    const float d = dialFor(cell, rowH - kCaption);
     const float used = juce::jmin(rowH, kCaption + 2 + d * 0.92f + 14);
     const float total = used * (float) ends.size() + (float) (ends.size() - 1) * kRowGap;
     float y = (float) r.getY() + juce::jmax(0.f, ((float) r.getHeight() - total) * 0.5f);
     first = 0;
     const auto cap = ctx.theme.font(10.f, Weight::Medium);
     for (size_t row = 0; row < ends.size(); ++row) {
-        const float cell = cells[row];
-        float width = (float) (ends[row] - first - 1) * kGroupGap;
-        for (int i = first; i < ends[row]; ++i) width += units(groups[(size_t) i]) * cell;
-        float x = (float) r.getX() + ((float) r.getWidth() - width) * 0.5f;
+        float x = (float) r.getX() + ((float) r.getWidth() - widest) * 0.5f;            // rows share their columns
         for (int gi = first; gi < ends[row]; ++gi) {
             auto& g = groups[(size_t) gi];
             const float gw = units(g) * cell;
-            g.area = Rect(x, y, gw, used).toNearestInt();
+            g.area = wholePixels({ x, y, gw, used });
             auto line = g.area.withHeight(kCaption).reduced(2, 1);
             // caption on the left, selectors after it; the caption gives way when it's tight
             int want = 0; for (auto& s : g.selectors) want += selectorWidth(s) + 4;
@@ -232,7 +237,7 @@ void FxPanel::Impl::layoutGroups(juce::Rectangle<int> r, const std::vector<int>&
             const float dw = gw / (float) juce::jmax<size_t>(1, g.dials.size());
             const float cw = juce::jmin(dw, juce::jmax(d + 16, 60.f));
             for (size_t k = 0; k < g.dials.size(); ++k)
-                g.dials[k].comp->setBounds(Rect(x + dw * ((float) k + 0.5f) - cw * 0.5f, y + kCaption + 2, cw, used - kCaption - 2).toNearestInt());
+                g.dials[k].comp->setBounds(wholePixels({ x + dw * ((float) k + 0.5f) - cw * 0.5f, y + kCaption + 2, cw, used - kCaption - 2 }));
             x += gw + kGroupGap;
         }
         first = ends[row];
@@ -254,8 +259,8 @@ void FxPanel::Impl::layoutCompact(juce::Rectangle<int> body, juce::Rectangle<int
         auto line = head;
         if (head.isEmpty()) { line = body.removeFromTop(18); body.removeFromTop(2); }
         else {
-            const int shortest = (int) std::ceil(textWidth(ctx.theme.font(head.getHeight() >= 23 ? 13.f : 11.f, Weight::Medium), kShortNames[(size_t) unit])) + 6;
-            title = line.removeFromLeft(juce::jmax(shortest, line.getWidth() - want));
+            const int shortest = (int) std::ceil(textWidth(ctx.theme.font(head.getHeight() >= 23 ? 13.f : 11.f, Weight::Medium), kShortNames[(size_t) unit])) + 9;
+            title = line.removeFromLeft(juce::jmax(shortest, line.getWidth() - want)).withTrimmedRight(8);
         }
         const float squeeze = juce::jmin(1.f, (float) line.getWidth() / (float) want);
         for (auto* s : selectors) s->comp->setBounds(line.removeFromLeft((int) ((float) (selectorWidth(*s) + 4) * squeeze)).withTrimmedRight(4).reduced(0, 1));
@@ -265,17 +270,27 @@ void FxPanel::Impl::layoutCompact(juce::Rectangle<int> body, juce::Rectangle<int
     const int n = juce::jmax(1, (int) dials.size());
     int rows = 1; compactDial(body, n, rows);
     const int cols = (n + rows - 1) / rows;
-    const float cw = juce::jmin(kMaxCell, (float) body.getWidth() / (float) cols), ch = (float) body.getHeight() / (float) rows;
+    const float cw = juce::jmin(kMaxCell, (float) body.getWidth() / (float) cols), full = (float) body.getHeight() / (float) rows;
+    const float want = maxDial < kMaxDial ? maxDial * 0.92f + 14 : full;
+    const float pitch = juce::jmin(full, want + 8), ch = juce::jmin(pitch, want);
     const float x0 = (float) body.getX() + ((float) body.getWidth() - cw * (float) cols) * 0.5f;
+    const float y0 = (float) body.getY() + (full - pitch) * (float) rows * 0.5f;
     for (int i = 0; i < (int) dials.size(); ++i) {
         const int cell = i == n - 1 ? cols * rows - 1 : i;
-        dials[(size_t) i]->comp->setBounds(Rect(x0 + cw * (float) (cell % cols), (float) body.getY() + ch * (float) (cell / cols), cw, ch).toNearestInt());
+        dials[(size_t) i]->comp->setBounds(wholePixels({ x0 + cw * (float) (cell % cols), y0 + pitch * (float) (cell / cols), cw, ch }));
     }
 }
 
 FxPanel::FxPanel(Ctx& c, int u, bool withHeader) : ctx(c), unit(u), header(withHeader), impl(std::make_unique<Impl>(*this)) {}
 FxPanel::~FxPanel() = default;
 void FxPanel::resized() { impl->layout(); }
+void FxPanel::setMaxDial(float pixels) {
+    pixels = juce::jlimit(26.f, kMaxDial, pixels);
+    if (juce::approximatelyEqual(pixels, impl->maxDial)) return;
+    impl->maxDial = pixels;
+    impl->layout();
+    repaint();
+}
 void FxPanel::paint(juce::Graphics& g) {
     const auto& t = ctx.theme;
     const bool on = (impl->bits & 1) != 0;
@@ -360,12 +375,7 @@ bool fullNamesFit(const Theme& t, Rect cell) {          // all or nothing, so on
 }
 
 void paintUnit(juce::Graphics& g, const Theme& t, Rect cell, int unit, bool fullName, bool on, bool selected, bool hover, bool hoverPower) {
-    const Rect r = cell.reduced(1.5f);
-    const float c = juce::jmin(t.corner, r.getHeight() * 0.35f);
-    g.setColour(selected ? t.raised.interpolatedWith(t.fx, 0.22f) : (hover ? t.raised.brighter(0.08f) : t.raised.withMultipliedAlpha(on ? 1.f : 0.6f)));
-    g.fillRoundedRectangle(r, c);
-    g.setColour(selected ? t.fx : (on ? t.fx.withAlpha(0.35f) : t.line.withMultipliedAlpha(0.6f)));
-    g.drawRoundedRectangle(r.reduced(0.5f), c, 1);
+    t.paintFxItem(g, cell.reduced(1.5f), on, selected, hover);
     const Rect p = powerArea(cell);
     const float s = juce::jmin(12.f, p.getHeight() * 0.62f, p.getWidth() * 0.8f);
     paintIcon(g, Icon::Power, p.withSizeKeepingCentre(s, s), on ? t.fx.brighter(hoverPower ? 0.3f : 0.f) : (hoverPower ? t.text : t.textDim.withMultipliedAlpha(0.8f)));

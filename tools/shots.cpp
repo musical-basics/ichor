@@ -1,8 +1,16 @@
 // ichor_shots: renders the real editor to PNG without a host.
-//   ichor_shots OUTDIR [--layout 0..4|all] [--page n|all] [--preset file.ichor] [--scale 1.5] [--seconds 1.2] [--notes 48,60,63,67]
+//   ichor_shots OUTDIR [--layout 0..4|all] [--page n|all] [--preset file.ichor] [--scale 1.5] [--seconds 1.2] [--notes 48,60,63,67] [--hover id=value]
 //   ichor_shots --selftest           plugin-level checks: presets, session state, odd buffers, layout switching
+//   ichor_shots --layouttest         every layout reaches every parameter; nothing overlaps or sticks out of its parent; partial redraws are complete
+//   ichor_shots --framecost [preset] milliseconds per frame while playing, per layout, drawn the way macOS asks for it
 #include "plugin/PluginEditor.h"
+#include "ui/kit/Controls.h"
+#include "ui/kit/Displays.h"
+#include "ui/BackingImage.h"
 #include <IchorPresets.h>
+#include <cxxabi.h>
+#include <map>
+#include <set>
 
 static int selfTest() {
     int fails = 0;
@@ -50,12 +58,185 @@ static int selfTest() {
     return fails != 0;
 }
 
+// ---- layouts ----
+static juce::String describe(juce::Component& c) {
+    int status; char* d = abi::__cxa_demangle(typeid(c).name(), nullptr, nullptr, &status);
+    const juce::String s = juce::String(d != nullptr ? d : typeid(c).name()).fromLastOccurrenceOf("::", false, false); std::free(d);
+    return s + (c.getTitle().isNotEmpty() ? " [" + c.getTitle() + "] " : " ") + c.getBounds().toString();
+}
+struct LayoutWalk {
+    std::set<int> reached; std::set<juce::String> problems; juce::String where;
+    void operator()(juce::Component& parent) {
+        std::vector<juce::Component*> kids;
+        for (auto* c : parent.getChildren()) if (c->isVisible() && ! dynamic_cast<ui::ParamWidget*>(&parent)) kids.push_back(c);
+        for (auto* c : kids) {
+            if (auto* w = dynamic_cast<ui::ParamWidget*>(c)) reached.insert(w->paramIndex());
+            const bool ownLayout = dynamic_cast<ui::MacroKnob*>(c) || dynamic_cast<ui::MatrixView*>(c) || dynamic_cast<ui::PresetBar*>(c) || dynamic_cast<ui::KeyboardStrip*>(c)
+                || dynamic_cast<ui::PresetBrowser*>(c) || dynamic_cast<juce::Viewport*>(c);
+            if (c->getLocalBounds().isEmpty()) problems.insert("EMPTY    " + where + describe(*c) + " in " + describe(parent));
+            if (! parent.getLocalBounds().contains(c->getBounds())) problems.insert("OUTSIDE  " + where + describe(*c) + " in " + describe(parent));
+            const auto covers = [&](juce::Component* x) { return x->getBounds() == parent.getLocalBounds(); };      // a sheet over everything, like the browser
+            for (auto* d : kids) if (c < d && ! covers(c) && ! covers(d) && c->getBounds().intersects(d->getBounds())) problems.insert("OVERLAP  " + where + describe(*c) + " x " + describe(*d) + " in " + describe(parent));
+            if (ownLayout) collect(*c); else (*this)(*c);
+        }
+    }
+    void collect(juce::Component& c) { if (auto* w = dynamic_cast<ui::ParamWidget*>(&c)) reached.insert(w->paramIndex()); for (auto* k : c.getChildren()) collect(*k); }
+};
+
+// JUCE only repaints around a component that moves or goes away while it is showing, and nothing is showing without a real window. This does it instead.
+class MoveWatcher final : private juce::ComponentListener {
+public:
+    explicit MoveWatcher(juce::Component& root) { attach(root); }
+    ~MoveWatcher() override { for (auto& [c, r] : last) c->removeComponentListener(this); }
+private:
+    void attach(juce::Component& c) { if (last.emplace(&c, c.getBounds()).second) c.addComponentListener(this); for (auto* k : c.getChildren()) attach(*k); }
+    void componentMovedOrResized(juce::Component& c, bool, bool) override {
+        auto& old = last[&c];
+        if (auto* p = c.getParentComponent(); p != nullptr && c.isVisible()) { p->repaint(old); c.repaint(); }
+        old = c.getBounds();
+    }
+    void componentChildrenChanged(juce::Component& c) override { for (auto* k : c.getChildren()) attach(*k); }
+    void componentBeingDeleted(juce::Component& c) override { if (auto* p = c.getParentComponent(); p != nullptr && c.isVisible()) p->repaint(c.getBounds()); last.erase(&c); }
+    std::map<juce::Component*, juce::Rectangle<int>> last;
+};
+
+// Stands in for the window: macOS paints one box around everything that was repainted since the last frame.
+class FakeWindow final : public juce::CachedComponentImage {
+public:
+    FakeWindow(IchorEditor& e, float s) : ed(e), scale(s) { ed.setVisible(true); ed.setCachedComponentImage(this); ed.repaint(); }
+    void paint(juce::Graphics&) override {}
+    bool invalidateAll() override { box = ed.getLocalBounds(); return true; }
+    bool invalidate(const juce::Rectangle<int>& r) override { box = box.isEmpty() ? r : box.getUnion(r); return true; }
+    void releaseResources() override {}
+    // Returns the share of the window that had to be painted.
+    float draw() {
+        const auto area = std::exchange(box, {}).getIntersection(ed.getLocalBounds());
+        const int w = juce::roundToInt((float) ed.getWidth() * scale), h = juce::roundToInt((float) ed.getHeight() * scale);
+        if (screen.getWidth() != w || screen.getHeight() != h) screen = juce::Image(juce::Image::RGB, w, h, true);
+        if (area.isEmpty()) return 0;
+        { juce::Graphics g(screen); g.addTransform(juce::AffineTransform::scale(scale)); g.reduceClipRegion(area); ed.paintEntireComponent(g, true); }
+        const juce::Image::BitmapData finish(screen, juce::Image::BitmapData::readOnly);
+        return (float) (area.getWidth() * area.getHeight()) / (float) (ed.getWidth() * ed.getHeight());
+    }
+    juce::Image screen;
+private:
+    IchorEditor& ed; float scale; juce::Rectangle<int> box;
+};
+
+static int frameCost(const juce::String& preset) {
+    IchorProcessor proc; proc.setRateAndBufferSizeDetails(48000, 256); proc.prepareToPlay(48000, 256);
+    if (preset.isNotEmpty()) { ichor::Patch p; std::string err; if (! p.fromText(juce::File::getCurrentWorkingDirectory().getChildFile(preset).loadFileAsString().toStdString(), &err)) std::fputs(err.c_str(), stderr); proc.apply(p); }
+    IchorEditor ed(proc);
+    juce::AudioBuffer<float> buf(2, 256); juce::MidiBuffer midi;
+    const auto now = [] { return juce::Time::getMillisecondCounterHiRes(); };
+    std::printf("%-9s %-14s %8s %8s %8s %8s   %8s %8s %8s\n", "layout", "page", "tick", "paint", "worst", "area %", "direct", "worst", "full");
+    for (int l = 0; l < ui::kNumLayouts; ++l) {
+        ed.setLayout(l);
+        const auto pages = ed.layout()->pages();
+        for (int page = 0; page < (l == 4 ? 1 : pages.size()); ++page) {
+            double tick = 0, sum[2] {}, worst[2] {}, area = 0, full = 0; constexpr int kFrames = 60, kWarm = 10;
+            for (const bool direct : { false, true }) {              // with the backing image, then without
+                ed.layout()->setCachedComponentImage(direct ? nullptr : new ui::BackingImage(*ed.layout()));
+                ed.layout()->showPage(page);
+                auto* window = new FakeWindow(ed, 2.f);              // owned by the editor
+                midi.addEvent(juce::MidiMessage::allNotesOff(1), 0);
+                for (int n : { 48, 60, 63, 67 }) midi.addEvent(juce::MidiMessage::noteOn(1, n, 0.8f), 1);
+                for (int f = 0; f < kFrames + kWarm; ++f) {
+                    for (int i = 0; i < 6; ++i) { proc.processBlock(buf, midi); midi.clear(); }
+                    juce::MessageManager::getInstance()->runDispatchLoopUntil(1);
+                    const double t0 = now(); ed.tick(); const double t1 = now(); const float a = window->draw(); const double t2 = now();
+                    if (f < kWarm) continue;
+                    sum[direct] += t2 - t1; worst[direct] = juce::jmax(worst[direct], t2 - t1);
+                    if (! direct) { tick += t1 - t0; area += a; }
+                }
+                if (! direct) { for (int i = 0; i < 4; ++i) { ed.repaint(); ed.layout()->repaint(); const double t = now(); window->draw(); if (i > 0) full += (now() - t) / 3; } }
+                ed.setCachedComponentImage(nullptr);
+            }
+            std::printf("%-9s %-14s %8.2f %8.2f %8.2f %8.0f   %8.2f %8.2f %8.2f\n", ui::layouts()[(size_t) l].name, pages[page].toRawUTF8(), tick / kFrames, sum[0] / kFrames, worst[0], 100 * area / kFrames, sum[1] / kFrames, worst[1], full);
+        }
+    }
+    return 0;
+}
+
+// Plays and edits through the window path, then compares the picture with one drawn from scratch.
+static int staleParts(IchorProcessor& proc, IchorEditor& ed, const juce::String& name) {
+    auto* window = new FakeWindow(ed, 1.5f);
+    const MoveWatcher watcher(*ed.layout());
+    juce::AudioBuffer<float> buf(2, 256); juce::MidiBuffer midi;
+    juce::Random rnd(7); int bad = 0;
+    for (int page = 0; page < ed.layout()->pages().size(); ++page) {
+        ed.layout()->showPage(page);
+        for (int f = 0; f < 12; ++f) {
+            midi.addEvent(juce::MidiMessage::noteOn(1, 40 + rnd.nextInt(40), 0.8f), 0);
+            proc.processBlock(buf, midi); midi.clear();
+            if (f % 3 == 0) proc.param(rnd.nextInt(ichor::kNumParams)).setValueNotifyingHost(rnd.nextFloat());
+            if (f % 5 == 0) ed.selected().setSource(ichor::SrcEnv1 + rnd.nextInt(12));
+            juce::MessageManager::getInstance()->runDispatchLoopUntil(3);
+            ed.tick(); window->draw();
+        }
+        const auto shown = window->screen.createCopy();
+        ed.layout()->repaint(); ed.repaint(); window->draw();
+        const juce::Image::BitmapData a(shown, juce::Image::BitmapData::readOnly), b(window->screen, juce::Image::BitmapData::readOnly);
+        int off = 0; juce::Rectangle<int> where;
+        for (int y = 0; y < a.height; ++y) for (int x = 0; x < a.width; ++x) {
+            const auto p = a.getPixelColour(x, y), q = b.getPixelColour(x, y);
+            if (std::abs(p.getRed() - q.getRed()) + std::abs(p.getGreen() - q.getGreen()) + std::abs(p.getBlue() - q.getBlue()) > 40) { ++off; where = where.isEmpty() ? juce::Rectangle<int>(x, y, 1, 1) : where.getUnion({ x, y, 1, 1 }); }
+        }
+        if (off > 0) { ++bad; std::printf("STALE    %s/%s: %d pixels in %s\n", name.toRawUTF8(), ed.layout()->pages()[page].toRawUTF8(), off, (where.toFloat() / 1.5f).getSmallestIntegerContainer().toString().toRawUTF8()); }
+    }
+    ed.setCachedComponentImage(nullptr);
+    return bad;
+}
+
+static int layoutTest() {
+    using namespace ichor;
+    int fails = 0;
+    IchorProcessor proc; proc.setRateAndBufferSizeDetails(48000, 256); proc.prepareToPlay(48000, 256);
+    IchorEditor ed(proc);
+    juce::AudioBuffer<float> buf(2, 256); juce::MidiBuffer none;
+    auto settle = [&] { for (int i = 0; i < 2; ++i) { proc.processBlock(buf, none); juce::MessageManager::getInstance()->runDispatchLoopUntil(4); ed.tick(); } };
+    for (int l = 0; l < ui::kNumLayouts; ++l) {
+        ed.setLayout(l);
+        LayoutWalk walk;
+        for (const char* sound : { "init", "all on, free", "all on, synced" }) {
+            const bool everythingOn = *sound == 'a', synced = juce::String(sound).endsWith("synced");
+            Patch p;
+            if (everythingOn) for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i); if (d.curve == Curve::Bool || i == P::fx(P::FxDist, P::DistFilt)) p.values[(size_t) i] = juce::String(d.id).endsWith(".sync") && ! synced ? 0.f : 1.f; }
+            if (everythingOn) for (int o = 0; o < kNumOsc; ++o) { p.values[(size_t) P::osc(o, P::OscWarp1)] = WarpSineRemap; p.values[(size_t) P::osc(o, P::OscWarp2)] = WarpFmNoise; p.values[(size_t) P::osc(o, P::OscUnison)] = 7; }
+            proc.apply(p); settle();
+            const auto pages = ed.layout()->pages();
+            for (int page = 0; page < pages.size(); ++page) {
+                ed.layout()->showPage(page); settle();
+                walk.where = juce::String(ui::layouts()[(size_t) l].name) + "/" + pages[page] + "/" + sound + ": ";
+                walk(*ed.layout());
+                for (int s = SrcEnv1; s <= SrcLfo8; ++s) { ed.selected().setSource(s); settle(); ed.layout()->showPage(page); walk(*ed.layout()); }
+                for (int u = 0; u < P::kNumFx; ++u) { ed.selected().setFxUnit(u); settle(); ed.layout()->showPage(page); walk(*ed.layout()); }
+            }
+        }
+        for (const auto& s : walk.problems) std::puts(s.toRawUTF8());
+        const int stale = staleParts(proc, ed, ui::layouts()[(size_t) l].name);
+        int missing = 0;
+        for (int i = 0; i < kNumParams; ++i) {
+            if (walk.reached.count(i)) continue;
+            const bool graphOnly = i >= P::EnvBase && i < P::LfoBase && (i - P::EnvBase) % P::kEnvCount >= P::EnvACurve;       // drawn in the envelope graph
+            if (graphOnly) continue;
+            ++missing; std::printf("MISSING  %s: %s\n", ui::layouts()[(size_t) l].name, paramDef(i).id.c_str());
+        }
+        std::printf("%-8s %d parameters missing, %d placement problems, %d pages with stale parts\n", ui::layouts()[(size_t) l].name, missing, (int) walk.problems.size(), stale);
+        fails += missing + (int) walk.problems.size() + stale;
+    }
+    return fails != 0;
+}
+
 int main(int argc, char** argv) {
     const juce::ScopedJuceInitialiser_GUI gui;
     juce::StringArray a(argv + 1, argc - 1);
     if (a.isEmpty()) { std::puts("usage: ichor_shots OUTDIR [--layout n|all] [--page n|all] [--preset f] [--scale s] [--seconds s] [--notes a,b]"); return 2; }
     auto opt = [&](const char* k, const juce::String& d) { const int i = a.indexOf(k); return i >= 0 && i + 1 < a.size() ? a[i + 1] : d; };
     if (a[0] == "--selftest") return selfTest();
+    if (a[0] == "--layouttest") return layoutTest();
+    if (a[0] == "--framecost") return frameCost(a.size() > 1 ? a[1] : juce::String());
+    if (a[0].startsWith("--")) { std::fprintf(stderr, "unknown option %s\n", a[0].toRawUTF8()); return 2; }
     const auto out = juce::File::getCurrentWorkingDirectory().getChildFile(a[0]); out.createDirectory();
 
     IchorProcessor proc;
@@ -85,6 +266,21 @@ int main(int argc, char** argv) {
             play(0.1);
             juce::MessageManager::getInstance()->runDispatchLoopUntil(30);
             ed.tick();
+            if (const auto hover = opt("--hover", {}); hover.isNotEmpty()) {          // point at every control of one parameter
+                const int index = ichor::paramIndex(hover.upToFirstOccurrenceOf("=", false, false).toStdString());
+                if (index < 0) { std::fprintf(stderr, "no parameter %s\n", hover.toRawUTF8()); return 2; }
+                proc.setParamPlain(index, hover.fromFirstOccurrenceOf("=", false, false).getFloatValue());
+                std::function<void(juce::Component&)> point = [&](juce::Component& c) {
+                    if (! c.isVisible()) return;
+                    if (auto* w = dynamic_cast<ui::ParamWidget*>(&c); w != nullptr && w->paramIndex() == index) {
+                        const auto at = c.getLocalBounds().getCentre().toFloat();
+                        w->mouseEnter({ juce::Desktop::getInstance().getMainMouseSource(), at, {}, 0, 0, 0, 0, 0, &c, &c, juce::Time(), at, juce::Time(), 1, false });
+                    }
+                    for (int k = 0; k < c.getNumChildComponents(); ++k) if (auto* child = c.getChildComponent(k)) point(*child);
+                };
+                point(*ed.layout());
+                for (int k = 0; k < 30; ++k) ed.tick();
+            }
             const auto img = ed.layout()->createComponentSnapshot(ed.layout()->getLocalBounds(), true, scale);
             const auto f = out.getChildFile(juce::String(l + 1) + "-" + juce::String(ui::layouts()[(size_t) l].name).toLowerCase() + "-" + pages[p].toLowerCase().replaceCharacter(' ', '-') + ".png");
             f.deleteFile(); juce::FileOutputStream s(f); juce::PNGImageFormat().writeImageToStream(img, s);

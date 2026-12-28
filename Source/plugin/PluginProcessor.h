@@ -43,7 +43,7 @@ public:
     int addRoute(int source, int dest, float amount, bool bipolar = false);
     void clearRoute(int slot);                                   // also zeroes its amount
     std::vector<int> routesTo(int dest) const;
-    std::vector<int> routesFrom(int source) const;
+    std::vector<int> routesFrom(int source) const;       // as source or as "scale by"
     const ichor::LfoShape& lfoShape(int i) const { return patch.lfoShapes[(size_t) i]; }
     void setLfoShape(int i, const ichor::LfoShape&);
     juce::String macroName(int i) const { return juce::String::fromUTF8(patch.macroNames[(size_t) i].c_str()); }

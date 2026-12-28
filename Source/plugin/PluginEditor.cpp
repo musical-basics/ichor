@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "ui/BackingImage.h"
 
 namespace {
 class MenuLook final : public juce::LookAndFeel_V4 {
@@ -66,6 +67,8 @@ void IchorEditor::setLayout(int index) {
     setLookAndFeel(menus.get());
     view = info.make(*ctx);
     view->setSize(info.width, info.height);
+    view->setOpaque(true);                      // every layout paints its whole background
+    view->setCachedComponentImage(new ui::BackingImage(*view));      // owned by the view
     addAndMakeVisible(*view);
     view->toBack();
 

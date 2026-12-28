@@ -378,9 +378,9 @@ public:
                     g.fillPath(p);
                     g.setColour(mix(face, dark, on ? 0.10f : 0.22f)); g.fillRect(Rect(k.getX() + 0.5f + corner * 0.5f, k.getBottom() - (on ? 1.f : 2.5f), k.getWidth() - 1.f - corner, on ? 1.f : 1.5f));
                     if (n % 12 == 0 && k.getWidth() >= 11.f && k.getHeight() >= 36.f) {
-                        g.setFont(t.numberFont(jlimit(8.f, 10.f, k.getWidth() * 0.55f)));
+                        g.setFont(t.numberFont(jlimit(9.5f, 10.5f, k.getWidth() * 0.55f)));
                         g.setColour(mix(face, dark, on ? 0.75f : 0.62f));
-                        g.drawText("C" + String(n / 12 - 2), k.withTop(k.getBottom() - 16.f).withHeight(12.f).expanded(3.f, 0), juce::Justification::centred, false);
+                        g.drawText("C" + String(n / 12 - 2), k.withTop(k.getBottom() - 16.f).withHeight(12.f).expanded(4.f, 0), juce::Justification::centred, false);
                     }
                 } else {
                     g.setColour(dark.withAlpha(0.35f)); g.fillRect(k.withTrimmedTop(2.f).translated(1.2f, 1.5f));

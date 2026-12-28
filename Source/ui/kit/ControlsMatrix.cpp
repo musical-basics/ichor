@@ -16,7 +16,7 @@ Columns columnsFor(juce::Rectangle<int> r) {
     const int w = r.getWidth(), gap = w < 620 ? 4 : 8;
     auto share = [w](float part, int lo, int hi) { return juce::jlimit(lo, hi, (int) ((float) w * part)); };
     Columns c;
-    c.num = r.removeFromLeft(w < 620 ? 16 : 22);
+    c.num = r.removeFromLeft(w < 620 ? 19 : 22);
     c.source = r.removeFromLeft(share(0.15f, 78, 140)); r.removeFromLeft(gap);
     c.remove = r.removeFromRight(20); r.removeFromRight(gap / 2);
     c.bipolar = r.removeFromRight(28); r.removeFromRight(gap);
@@ -42,7 +42,7 @@ struct MatrixView::Row final : public juce::Component, public juce::DragAndDropT
                 g.endTransparencyLayer();
             }
             else t.paintChip(g, r, getWidth() >= 110 ? sourceName(row.ctx, row.route.source) : String(modSourceInfo(row.route.source).shortName),
-                             row.ctx.selection.source() == row.route.source, isMouseOver(), row.level, 0, t.sourceColour(row.route.source));
+                             row.ctx.selection.source() == row.route.source, isMouseOver(), row.level, row.uses, t.sourceColour(row.route.source));
         }
         void mouseDrag(const juce::MouseEvent& e) override { dragSource(row.ctx, *this, row.route.source, e); }
         void mouseUp(const juce::MouseEvent& e) override {
@@ -107,6 +107,7 @@ struct MatrixView::Row final : public juce::Component, public juce::DragAndDropT
         bipolar.setTint(colour);
         bipolar.set("BI", route.bipolar, ! route.active());
         remove.setVisible(route.source != SrcNone || route.dest >= 0);
+        uses = route.source != SrcNone ? (int) ctx.proc.routesFrom(route.source).size() : 0;
         source.setTooltip(route.source != SrcNone ? sourceName(ctx, route.source) : String());
         repaint();
         source.repaint();
@@ -137,7 +138,7 @@ struct MatrixView::Row final : public juce::Component, public juce::DragAndDropT
         else if (route.active() && ctx.selection.source() == route.source) { g.setColour(t.sourceColour(route.source).withAlpha(0.07f)); g.fillRect(all); }
         g.setColour(t.line.withMultipliedAlpha(0.35f)); g.fillRect(all.withTop(all.getBottom() - 1));
         g.setColour(t.textDim.withMultipliedAlpha(route.active() ? 1.f : 0.55f)); g.setFont(t.numberFont(10.f));
-        g.drawText(String(slot + 1), c.num.withTrimmedRight(4), juce::Justification::centredRight, false);
+        drawFit(g, String(slot + 1), c.num.withTrimmedRight(4).toFloat(), t.numberFont(10.f), juce::Justification::centredRight);
         if (route.active()) {
             g.setColour(t.text);
             drawFit(g, depthText(ctx.proc.param(P::amt(slot)).plain(), route.bipolar), c.value.toFloat(), t.numberFont(11.f), juce::Justification::centredRight);
@@ -155,7 +156,7 @@ struct MatrixView::Row final : public juce::Component, public juce::DragAndDropT
     void itemDropped(const SourceDetails& d) override { drop = false; const int s = sourceOf(d); edit([s](ModRoute& r) { r.source = s; }); }
 
     Ctx& ctx; const int slot;
-    ModRoute route; float level = 0, shownAmount = -1; bool drop = false; int dropSource = SrcNone;
+    ModRoute route; float level = 0, shownAmount = -1; bool drop = false; int dropSource = SrcNone, uses = 0;
     SourceCell source; Fader amount; PushButton dest, aux, bipolar, remove;
 };
 

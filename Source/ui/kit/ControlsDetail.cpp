@@ -274,8 +274,9 @@ void Bubble::show(juce::Component& anchor, const String& t, juce::Colour c) {
 }
 void Bubble::paint(juce::Graphics& g) {
     const auto r = getLocalBounds().toFloat().reduced(0.5f);
-    g.setColour(theme.bg.interpolatedWith(theme.raised, 0.6f)); g.fillRoundedRectangle(r, 4);
-    g.setColour(theme.line.brighter(0.25f)); g.drawRoundedRectangle(r, 4, 1);
+    const float corner = juce::jmin(4.f, theme.corner);
+    g.setColour(theme.bg.interpolatedWith(theme.raised, 0.6f)); g.fillRoundedRectangle(r, corner);
+    g.setColour(theme.line.brighter(0.25f)); g.drawRoundedRectangle(r, corner, 1);
     g.setColour(colour); g.fillRoundedRectangle(r.getX() + 5, r.getY() + 5, 3, r.getHeight() - 10, 1.5f);
     g.setColour(theme.text); g.setFont(theme.numberFont(11.5f));
     const auto lines = juce::StringArray::fromLines(text);

@@ -57,6 +57,9 @@ public:
         corner = 0.f; stroke = 1.15f;
     }
 
+    // One colour for all macros: a different hue per macro would leave the palette.
+    Colour sourceColour(int s) const override { return s >= SrcMacro1 && s <= SrcMacro8 ? macro : Theme::sourceColour(s); }
+
     juce::Font font(float size, Weight w) const override {
         return Theme::font(size, w).withExtraKerningFactor(size >= 26.f ? -0.032f : (size >= 15.f ? -0.012f : 0.012f));
     }
@@ -977,7 +980,8 @@ private:
 // ================================================================ ARP
 class ArpPage final : public Page {
 public:
-    explicit ArpPage(Ctx& c) : Page(c), steps(add<ArpView>({ -8, 46, kWide + 16, 322 }, c)) {
+    explicit ArpPage(Ctx& c) : Page(c) {
+        add<ArpView>({ -8, 46, kWide + 16, 322 }, c);
         const int latch = toggleWidth(c.theme, "LATCH"), pattern = toggleWidth(c.theme, "PATTERN");
         auto& title = addTo<Words>(head, { 0, 0, 300, 48 }, c.theme, 40.f, 0.f);
         title.set({ { "Arpeggiator", false, {}, {} } }); title.shrink();
@@ -992,9 +996,6 @@ public:
         }
         gate({ { P::arp(P::ArpOn) } }, w);
     }
-private:
-    void tick() override { steps.setAlpha(passes({ P::arp(P::ArpOn) }) && passes({ P::arp(P::ArpPattern) }) ? 1.f : 0.38f); }       // the grid alone would still glow
-    ArpView& steps;
 };
 
 // ================================================================ GLOBAL

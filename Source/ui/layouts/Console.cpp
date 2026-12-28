@@ -125,14 +125,14 @@ public:
             }
         }
         // body
-        const Colour sk = Colour(0xff25211d), coloured = s.colour, neutral = raised.brighter(0.10f);
+        const Colour sk = Colour(0xff25211d), coloured = s.own, neutral = raised.brighter(0.10f);
         g.setColour(juce::Colours::black.withAlpha(0.30f * fade)); g.fillEllipse(disc(c.translated(0, juce::jmax(1.f, d * 0.03f)), skirt + 0.6f));
         g.setColour(s.enabled ? (s.hover || s.dragging ? sk.brighter(0.10f) : sk) : mix(sk, panel, 0.45f)); g.fillEllipse(disc(c, skirt));
         g.setColour(juce::Colours::white.withAlpha(0.13f * fade)); g.drawEllipse(disc(c, skirt - 0.5f), 1.f);
         // large knobs carry a coloured cap for their channel; the macros, which belong to none, get bone
         const bool channel = d >= 50 && std::find(cap.begin(), cap.end(), coloured) != cap.end(), pale = d >= 50 && ! channel && ! s.dropTarget && coloured != fx && coloured != amber;
         Colour face = channel ? mix(coloured, sk, 0.12f) : (pale ? bone.darker(0.06f) : neutral);
-        if (s.dropTarget) face = mix(coloured, sk, 0.25f);      // takes the colour of the source about to land on it
+        if (s.dropTarget) face = mix(s.colour, sk, 0.25f);      // takes the colour of the source about to land on it
         else if (! s.enabled) face = mix(face.withMultipliedSaturation(0.35f), panel, 0.55f);
         else if (s.hover || s.dragging) face = face.brighter(0.12f);
         g.setGradientFill(juce::ColourGradient::vertical(face.brighter(0.13f), c.y - top, face.darker(0.16f), c.y + top)); g.fillEllipse(disc(c, top));
@@ -155,6 +155,7 @@ public:
     static float capLength(Rect r) { return juce::jlimit(14.f, 34.f, r.getHeight() * 0.2f); }
     static Rect faderRun(Rect r) { return r.reduced(0, capLength(r) * 0.5f + 1); }          // where the cap's centre line travels
 
+    float faderTravel(Rect r, bool vertical) const override { return vertical ? faderRun(r).getHeight() : Theme::faderTravel(r, vertical); }
     void paintFader(Graphics& g, Rect r, const KnobState& s, bool vertical) const override {
         if (s.dropTarget) {
             g.setColour(s.colour.withAlpha(0.2f)); g.fillRoundedRectangle(r, corner);
@@ -307,14 +308,6 @@ std::vector<Box> cells(Box r, int n, int gap) {
 }
 float plainOf(Ctx& c, int p) { return c.proc.param(p).plain(); }
 bool isOn(Ctx& c, int p) { return plainOf(c, p) >= 0.5f; }
-
-// The cap follows the pointer exactly.
-class ChannelFader final : public Fader {
-public:
-    ChannelFader(Ctx& c, int p, Colour t) : Fader(c, p, t, true) {}
-private:
-    Pt dragScale() const override { return { 0, 1.f / juce::jmax(20.f, ConsoleTheme::faderRun(getLocalBounds().toFloat()).getHeight()) }; }
-};
 
 // NumberBox as an amber read-out.
 class Readout final : public NumberBox {
@@ -552,7 +545,7 @@ protected:
         const Box at(x, row::fader, 34, row::faderH);
         slot = at.toFloat(); marks = std::move(scale); between = finePerMark;
         write(legend, { x - 4, row::caption, 42, 13 });
-        return make<ChannelFader>(at, p, tint());
+        return make<Fader>(at, p, tint(), true);
     }
     String name; ConsoleTheme::Channel channel; int on;
 private:
@@ -724,6 +717,7 @@ public:
     static constexpr int kGutter = 22;
     RackUnit(Ctx& c, int u) : ctx(c), unit(u), panel(c, u) {
         addAndMakeVisible(panel);
+        panel.setMaxDial(38);                       // the units stand in one rack, so their dials should match
         panel.addMouseListener(this, true);
         if (u == P::FxEq) view = std::make_unique<EqView>(c);
         if (u == P::FxFilter) view = std::make_unique<FilterView>(c, FilterView::Fx, look(c).amber);
@@ -815,7 +809,7 @@ public:
     }
 private:
     int state() const override { return (isOn(ctx, P::arp(P::ArpOn)) ? 1 : 0) | (isOn(ctx, P::arp(P::ArpPattern)) ? 2 : 0); }
-    void apply(int s) override { lit = s & 1; for (auto* p : widgets) p->setDimmed(! lit); for (auto* p : steps) p->setDimmed(s != 3); grid->setAlpha(s == 3 ? 1.f : 0.45f); }
+    void apply(int s) override { lit = s & 1; for (auto* p : widgets) p->setDimmed(! lit); for (auto* p : steps) p->setDimmed(s != 3); }
     std::vector<ParamWidget*> widgets, steps; ArpView* grid = nullptr;
 };
 
