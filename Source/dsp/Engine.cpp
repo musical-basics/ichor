@@ -198,14 +198,22 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
         const int d = global.dest[(size_t) k] - P::ArpBase;
         if (d >= 0 && d < P::kArpCount) arpVals[(size_t) d] = global.val[(size_t) (d + P::ArpBase)];
     }
+    // With the host stopped the arp's clock starts at the first key. Synced Free LFOs start with it, so patterns built
+    // on the two staying in step sound the same as when the song is playing.
+    int alignAt = -1;
+    if (numSamples > 0 && ! t.playing && asBool(arpVals[P::ArpOn]) && arp.currentStep() < 0)
+        for (int i = 0; i < midi.n && alignAt < 0; ++i) if (midi.e[(size_t) i].type == NoteEvent::On) alignAt = std::clamp(midi.e[(size_t) i].offset, 0, numSamples - 1);
     events.clear();
     arp.process(midi, numSamples, arpVals.data(), st.arp, t, events);
 
     int pos = 0, next = 0;
     while (pos < numSamples) {
+        if (pos == alignAt)
+            for (int i = 0; i < kNumLfo; ++i) if (asBool(global.val[(size_t) P::lfo(i, P::LfoSync)])) { freeLfo[(size_t) i].restart(); ctx.freePhase[(size_t) i] = 0; }
         while (next < events.n && events.e[(size_t) next].offset <= pos) handle(events.e[(size_t) next++]);
         int n = std::min(kCtl, numSamples - pos);
         if (next < events.n) n = std::min(n, events.e[(size_t) next].offset - pos);
+        if (alignAt > pos) n = std::min(n, alignAt - pos);
         ctx.t.ppq = t.ppq + (double) pos * t.bpm / (60.0 * sr);
         renderBlock(L + pos, R + pos, n);
         pos += n;

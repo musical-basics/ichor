@@ -45,6 +45,10 @@ int main() {
     { Rig r; r.ev->push({ 0, NoteEvent::Sustain, 0, 1 }); r.note(60).run(0.2); r.off(60).run(0.5); CHECK(r.peak() > 0.05f, "sustain pedal"); r.ev->push({ 0, NoteEvent::Sustain, 0, 0 }); r.run(0.5); r.run(0.1); CHECK(r.peak() < 1e-4f, "pedal up"); }
     { Rig r; Patch p; set(p, "arp.on", 1); set(p, "arp.gate", 0.3f); r.e->loadPatch(p); r.run(0.05); r.ev->push({ 0, NoteEvent::Sustain, 0, 1 }); r.note(60).note(64).note(67).run(1.5);
       CHECK(r.e->ui.voices <= 2, "pedal piles up arp notes: %d voices", r.e->ui.voices.load()); r.off(60).off(64).off(67).run(0.4); r.run(0.1); CHECK(r.peak() < 1e-4f, "arp stuck under pedal"); }
+    { // Host stopped: a held arp chord must sound the same as from the top of a playing song, whenever the key is pressed.
+      auto phaseAfter = [](bool playing) { Rig r; Patch p; set(p, "arp.on", 1); set(p, "lfo1.mode", LfoFree); set(p, "lfo1.div", 3); r.e->loadPatch(p); r.t.playing = playing; if (! playing) r.run(0.733);
+          r.t.ppq = 0; r.note(60, 0.8f, playing ? 0 : 100).run(0.9); return r.e->ui.lfoPhase[0].load(); };
+      const float a = phaseAfter(true), b = phaseAfter(false); CHECK(std::abs(a - b) < 0.004f, "stopped arp: LFO phase %f, playing %f", b, a); }
     { Rig r; r.ev->push({ 0, NoteEvent::PitchBend, 0, 1 }); r.note(69).run(0.1); r.run(0.5); CHECK(std::abs(r.pitch() - 493.88) < 2, "bend %f", r.pitch()); }
 
     // Every continuous destination responds to a macro through the matrix.

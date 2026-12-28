@@ -53,6 +53,7 @@ class GlobalLfoPhase {
 public:
     void prepare(double sampleRate);
     float process(const float* p, const Transport& t, int n);
+    void restart() { ph = 0; }
 private:
     double sr = 44100, ph = 0;
     double lastPpq = -1e300;
