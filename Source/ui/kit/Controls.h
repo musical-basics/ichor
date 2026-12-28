@@ -1,4 +1,23 @@
 // Shared widgets, part 1: everything bound to a parameter, mod-source chips, matrix, FX rack, presets.
+//
+// Sizes in layout pixels, "comfortable (minimum)":
+//   Knob            48x62 and up (28x30). Width sets the dial; allow width + 13 for the label. Below 30 high the label goes
+//                   and the value shows in a bubble. Rows align when all knobs get the same size.
+//   Fader           vertical 26x100 (16x60), horizontal 140x20 (70x16); label on its own line from 26 high.
+//                   No label text = no label drawn (unlike Knob, which falls back to ParamDef::label).
+//   Toggle          power icon 20x20 (14x14), text 48x20 (34x16)
+//   Choice          110x22 (48x16); with arrows add 40 to the width (arrows need 56)
+//   NumberBox       label below 42x34 (32x30), label inside 80x20 (54x16), number only under 54 wide
+//   RateKnob        as Knob
+//   ModChip         76x24 (40x18); route count as a number from 46 wide, grip from 62, custom macro name from 64
+//   MacroKnob       stacked 70x90 (48x56, name hidden below 62 high), side by side 130x44 (100x32) when width >= 1.5 x height
+//   MatrixView      640 to 1000 wide (480); 20 header + 26 per row, scrolls
+//   FxPanel         380x144 and up shows group captions for most units (200x90; units with 8+ dials want 260x116)
+//   FxOrderList     vertical 150x340 (100x240; two columns if shorter and at least 120 wide),
+//                   horizontal 900x44 (660x24; two rows if narrower and at least 34 high)
+//   PresetBar       320x26 (180x20; INIT from about 250 wide)
+//   PresetBrowser   760x500 (390x300; the description moves below the list under 620 wide). Set onClose before setBounds.
+//   LayoutSwitcher  150x24 (80x18)     Tabs  70x26 per tab (44x20)
 #pragma once
 #include "ui/Context.h"
 
@@ -33,17 +52,29 @@ public:
     void mouseEnter(const juce::MouseEvent&) override;
     void mouseExit(const juce::MouseEvent&) override;
     void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+    juce::String getTooltip() override;          // text given to setTooltip() comes first, then name, value and sources
 
 protected:
     KnobState state() const;
     IchorParam& param() const { return ctx.proc.param(index); }
     void frame() override;
+    virtual bool showsValue() const { return false; }              // true: the widget prints its value itself, no bubble needed
+    virtual juce::Point<float> dragScale() const;                  // normalised change per pixel moved right / up
+    bool isHovered() const;
+    bool isAdjusting() const;                                      // value (not depth) drag in progress
+    void step(int delta);                                          // one position of a stepped parameter, wraps
+    void setValue(float norm);                                     // one complete host gesture
+    void paintRouteDots(juce::Graphics&, juce::Rectangle<float>) const;    // for widgets that can't draw modulation arcs
     Ctx& ctx; int index; juce::Colour tint; bool dimmed = false;
 
 private:
     void changeListenerCallback(juce::ChangeBroadcaster*) override;
     void parameterValueChanged(int, float) override;
     void parameterGestureChanged(int, bool) override {}
+    void refreshRoutes();
+    void updateBubble();
+    void showContextMenu();
+    void editText(int param);
     struct Impl; std::unique_ptr<Impl> impl;
 };
 
@@ -52,9 +83,12 @@ public:
     // label: empty = ParamDef::label. Shows the label under the knob; the value replaces it while hovering/dragging.
     Knob(Ctx&, int param, juce::Colour tint, const juce::String& label = {});
     void setParam(int) override;
+    void setLabel(const juce::String&);
     void paint(juce::Graphics&) override;
     bool showLabel = true;
 private:
+    bool showsValue() const override;
+    juce::Rectangle<float> dial() const;
     juce::String customLabel;
 };
 
@@ -63,6 +97,9 @@ public:
     Fader(Ctx&, int param, juce::Colour tint, bool vertical, const juce::String& label = {});
     void paint(juce::Graphics&) override;
 private:
+    bool showsValue() const override;
+    juce::Point<float> dragScale() const override;
+    juce::Rectangle<float> track(juce::Rectangle<float>* labelArea = nullptr, juce::Rectangle<float>* valueArea = nullptr) const;
     bool vertical; juce::String label;
 };
 
@@ -74,17 +111,22 @@ public:
     void mouseDrag(const juce::MouseEvent&) override {}
     void mouseDoubleClick(const juce::MouseEvent&) override {}
 private:
+    bool showsValue() const override { return true; }
     juce::String text;
 };
 
 class Choice : public ParamWidget {          // popup list; optional < > arrows; long lists get submenus/columns
 public:
     Choice(Ctx&, int param, juce::Colour tint, bool arrows = false);
+    juce::String prefix;                     // drawn before the value, e.g. "Filter: "
     void paint(juce::Graphics&) override;
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override {}
     void mouseDoubleClick(const juce::MouseEvent&) override {}
+    void mouseMove(const juce::MouseEvent&) override { if (arrows) repaint(); }
 private:
+    bool showsValue() const override { return true; }
+    int arrowWidth() const;
     bool arrows;
 };
 
@@ -93,6 +135,7 @@ public:
     NumberBox(Ctx&, int param, juce::Colour tint, const juce::String& label = {});
     void paint(juce::Graphics&) override;
 private:
+    bool showsValue() const override { return true; }
     juce::String label;
 };
 
@@ -102,6 +145,7 @@ public:
     RateKnob(Ctx&, int hzParam, int divParam, int syncParam, juce::Colour tint, const juce::String& label = {});
     ~RateKnob() override;
     void setParams(int hzParam, int divParam, int syncParam);
+    void setDimmed(bool);
     void resized() override;
 private:
     void frame() override;
@@ -114,11 +158,13 @@ public:
     ModChip(Ctx&, int modSource);
     ~ModChip() override;
     std::function<void()> onClick;
+    bool shortName = false;                                        // "M1" even if the macro has a name and there is room for it
     void paint(juce::Graphics&) override;
     void mouseUp(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
     void mouseEnter(const juce::MouseEvent&) override { repaint(); }
     void mouseExit(const juce::MouseEvent&) override { repaint(); }
+    juce::String getTooltip() override;
     static constexpr const char* kDragPrefix = "ichor-mod:";      // drag description is this + source index
 private:
     void frame() override;
@@ -171,6 +217,8 @@ public:
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
     void mouseUp(const juce::MouseEvent&) override;
+    void mouseMove(const juce::MouseEvent&) override;
+    void mouseExit(const juce::MouseEvent&) override;
 private:
     void changeListenerCallback(juce::ChangeBroadcaster*) override;
     void frame() override;
@@ -201,6 +249,8 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
     bool keyPressed(const juce::KeyPress&) override;
+    void parentHierarchyChanged() override;         // takes keyboard focus when it appears
+    void visibilityChanged() override;
 private:
     void changeListenerCallback(juce::ChangeBroadcaster*) override;
     Ctx& ctx; struct Impl; std::unique_ptr<Impl> impl;
