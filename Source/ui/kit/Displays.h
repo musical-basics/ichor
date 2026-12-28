@@ -62,6 +62,7 @@ public:
     EnvView(Ctx&, int env);
     ~EnvView() override;
     void setEnv(int);
+    void setDimmed(bool);                          // for envelopes that shape nothing yet
     void paint(juce::Graphics&) override;
     void mouseMove(const juce::MouseEvent&) override;
     void mouseExit(const juce::MouseEvent&) override;
@@ -71,7 +72,7 @@ public:
     void mouseDoubleClick(const juce::MouseEvent&) override;
 private:
     void frame() override;
-    Ctx& ctx; int env; struct Impl; std::unique_ptr<Impl> impl;
+    Ctx& ctx; int env; bool dim = false; struct Impl; std::unique_ptr<Impl> impl;
 };
 
 // Breakpoint editor: double-click adds/removes, drag moves (snaps to grid, shift = free), drag a segment to bend it,

@@ -139,7 +139,7 @@ std::optional<float> parseTyped(int p, String t, float currentPlain) {
 float textWidth(const juce::Font& f, const String& t) { return juce::GlyphArrangement::getStringWidth(f, t); }
 
 void drawFit(juce::Graphics& g, const String& t, Rect r, juce::Font f, juce::Justification j, float minScale) {
-    if (t.isEmpty() || r.getWidth() < 2) return;
+    if (t.isEmpty() || r.getWidth() < 2 || ! g.clipRegionIntersects(r.expanded(3.f).getSmallestIntegerContainer())) return;      // laying out text costs more than most drawing
     const float full = juce::GlyphArrangement::getStringWidth(f, t), room = r.getWidth();
     if (full > room) {
         f.setHorizontalScale(juce::jmax(minScale, room / full));
@@ -447,6 +447,15 @@ void Overlay::mouseUp(const juce::MouseEvent&) { close(); }
 bool Overlay::keyPressed(const juce::KeyPress& k) {
     if (k != juce::KeyPress::escapeKey) return false;
     close(); return true;
+}
+
+bool behindPanel(const juce::Component& c) {
+    for (const juce::Component *p = &c, *parent = c.getParentComponent(); parent != nullptr; p = parent, parent = parent->getParentComponent()) {
+        auto* top = parent->getChildComponent(parent->getNumChildComponents() - 1);        // overlays stay in front
+        if (top == p || top == nullptr || ! top->isVisible()) continue;
+        if (auto* o = dynamic_cast<Overlay*>(top)) return parent->getLocalArea(&o->panel(), o->panel().getLocalBounds()).contains(parent->getLocalArea(&c, c.getLocalBounds()));
+    }
+    return false;
 }
 
 } // namespace ui::detail

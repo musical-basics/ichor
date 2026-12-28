@@ -122,4 +122,7 @@ private:
     const Theme& theme; std::unique_ptr<juce::Component> content; juce::Point<int> preferred; std::function<void()> close;
 };
 
+// True if a pop-up panel hides the component completely, so that there is no point in animating it.
+bool behindPanel(const juce::Component&);
+
 } // namespace ui::detail

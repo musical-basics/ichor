@@ -158,20 +158,21 @@ void ParamWidget::refreshRoutes() {
 
 void ParamWidget::frame() {
     auto& i = *impl;
-    bool changed = i.dirty.exchange(false, std::memory_order_acquire);
+    bool changed = i.dirty.exchange(false, std::memory_order_acquire), moved = false;
     if (! i.routes.empty()) {
         for (auto& r : i.routes) {
             const float a = ctx.proc.param(P::amt(r.slot)).getValue();
             if (std::abs(a - r.amount) > 1e-5f) { r.amount = a; changed = true; }
         }
         const float live = ctx.proc.synth().ui.modOffset[(size_t) index].load(std::memory_order_relaxed);
-        if (std::abs(live - i.live) > 0.003f) { i.live = live; changed = true; }
+        if (std::abs(live - i.live) > 0.003f) { i.live = live; moved = true; }
     }
     if (i.wheelFrames > 0 && --i.wheelFrames == 0 && i.drag == Impl::Drag::None) i.gesture.end();
-    bool bubble = changed;
+    bool bubble = changed || moved;
     if (i.hover && i.hoverFrames < 12) bubble = ++i.hoverFrames == 12 || bubble;
     if (i.messageFrames > 0 && --i.messageFrames == 0) { i.message.clear(); bubble = true; }
     if (changed) repaint();
+    else if (moved) repaint(liveArea());
     if (bubble) updateBubble();
 }
 
@@ -408,12 +409,19 @@ bool Knob::showsValue() const {
     const auto forms = valueForms(valueText(index, param().getValue()));
     return textWidth(ctx.theme.numberFont(labelSize(dial().getWidth())), forms[forms.size() - 1]) * 0.78f <= (float) getWidth();
 }
+// Modulation moves the dial only; the label starts two pixels into its area, so it needn't be laid out again.
+Rect Knob::labelArea() const { const auto d = dial(); return { 0, d.getY() + d.getHeight() * (1 - kLabelOverlap), (float) getWidth(), kLabelHeight }; }
+juce::Rectangle<int> Knob::liveArea() const {
+    const auto r = dial().expanded(2.f).getSmallestIntegerContainer();
+    return ! showLabel || (float) getHeight() < kMinLabelledHeight ? r : r.withBottom(juce::jmin(r.getBottom(), (int) std::floor(labelArea().getY() + 1.f)));
+}
 void Knob::paint(juce::Graphics& g) {
     const auto d = dial();
     const auto s = state();
     ctx.theme.paintKnob(g, d, s);
     if (! showLabel || (float) getHeight() < kMinLabelledHeight) return;
-    const Rect area(0, d.getY() + d.getHeight() * (1 - kLabelOverlap), (float) getWidth(), kLabelHeight);
+    const auto area = labelArea();
+    if (! g.clipRegionIntersects(area.withTrimmedTop(2).getSmallestIntegerContainer())) return;
     const float size = labelSize(d.getWidth());
     if ((s.hover || isAdjusting()) && showsValue()) {
         const auto f = ctx.theme.numberFont(size);

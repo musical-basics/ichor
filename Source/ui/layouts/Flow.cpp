@@ -824,7 +824,7 @@ public:
     void mouseUp(const juce::MouseEvent& e) override { if (e.eventComponent == &order && e.mouseWasClicked() && ! e.mods.isPopupMenu() && e.x > 26) tabs.select(Effect); }
 
 private:
-    struct Wire { Path path; Box bounds; std::vector<Box> parts; Colour hue; bool on = false; float level = 0; int lane = -1; };      // lane -1: the merged signal
+    struct Wire { Path path; std::vector<Box> parts; Colour hue; bool on = false; float level = 0; int lane = -1; };      // lane -1: the merged signal
 
     void setFocus(int lane) {
         if (lane == focus) return;
@@ -979,7 +979,7 @@ void FlowLayout::buildWires() {
     // `straight`: its straight parts, so that a level change repaints the cable and not the widgets it runs around
     auto wire = [&](Path p, const std::vector<std::pair<Pt, Pt>>& straight, Colour hue, bool on, int lane) {
         Wire w; w.path = std::move(p);
-        for (const auto& [a, b] : straight) w.parts.push_back(Rect(a, b).expanded(6).getSmallestIntegerContainer()); w.bounds = w.path.getBounds().expanded(5).getSmallestIntegerContainer(); w.hue = on ? hue : mix(t.faded(hue), t.textDim, 0.25f); w.on = on; w.lane = lane;
+        for (const auto& [a, b] : straight) w.parts.push_back(Rect(a, b).expanded(6).getSmallestIntegerContainer()); w.hue = on ? hue : mix(t.faded(hue), t.textDim, 0.25f); w.on = on; w.lane = lane;
         wires.push_back(std::move(w));
     };
     for (int i = 0; i < kLanes; ++i) {
@@ -1024,7 +1024,7 @@ void FlowLayout::buildWires() {
 }
 
 void FlowLayout::drawWire(Graphics& g, const Wire& w) const {
-    if (! g.clipRegionIntersects(w.bounds)) return;
+    if (std::none_of(w.parts.begin(), w.parts.end(), [&g](const Box& b) { return g.clipRegionIntersects(b); })) return;      // its bounds take in half the page
     const juce::PathStrokeType::JointStyle j = juce::PathStrokeType::curved;
     if (! w.on) { g.setColour(w.hue); g.strokePath(w.path, juce::PathStrokeType(1.4f, j)); return; }
     const float width = w.lane < 0 ? 7.f : 5.f;

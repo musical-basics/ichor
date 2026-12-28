@@ -59,6 +59,7 @@ protected:
     IchorParam& param() const { return ctx.proc.param(index); }
     void frame() override;
     virtual bool showsValue() const { return false; }              // true: the widget prints its value itself, no bubble needed
+    virtual juce::Rectangle<int> liveArea() const { return getLocalBounds(); }     // what live modulation changes
     virtual juce::Point<float> dragScale() const;                  // normalised change per pixel moved right / up
     bool isHovered() const;
     bool isAdjusting() const;                                      // value (not depth) drag in progress
@@ -88,7 +89,9 @@ public:
     bool showLabel = true;
 private:
     bool showsValue() const override;
+    juce::Rectangle<int> liveArea() const override;
     juce::Rectangle<float> dial() const;
+    juce::Rectangle<float> labelArea() const;
     juce::String customLabel;
 };
 

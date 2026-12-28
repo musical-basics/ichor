@@ -2,7 +2,7 @@
 //   ichor_shots OUTDIR [--layout 0..4|all] [--page n|all] [--preset file.ichor] [--scale 1.5] [--seconds 1.2] [--notes 48,60,63,67] [--hover id=value]
 //   ichor_shots --selftest           plugin-level checks: presets, session state, odd buffers, layout switching
 //   ichor_shots --layouttest         every layout reaches every parameter; nothing overlaps or sticks out of its parent; partial redraws are complete
-//   ichor_shots --framecost [preset] milliseconds per frame while playing, per layout, drawn the way macOS asks for it
+//   ichor_shots --framecost [--preset f] [--layout n] [--page n] [--frames 60]   milliseconds per frame while playing, per layout, drawn the way macOS asks for it
 #include "plugin/PluginEditor.h"
 #include "ui/kit/Controls.h"
 #include "ui/kit/Displays.h"
@@ -123,7 +123,7 @@ private:
     IchorEditor& ed; float scale; juce::Rectangle<int> box;
 };
 
-static int frameCost(const juce::String& preset) {
+static int frameCost(const juce::String& preset, int onlyLayout, int onlyPage, int kFrames) {
     IchorProcessor proc; proc.setRateAndBufferSizeDetails(48000, 256); proc.prepareToPlay(48000, 256);
     if (preset.isNotEmpty()) { ichor::Patch p; std::string err; if (! p.fromText(juce::File::getCurrentWorkingDirectory().getChildFile(preset).loadFileAsString().toStdString(), &err)) std::fputs(err.c_str(), stderr); proc.apply(p); }
     IchorEditor ed(proc);
@@ -131,10 +131,12 @@ static int frameCost(const juce::String& preset) {
     const auto now = [] { return juce::Time::getMillisecondCounterHiRes(); };
     std::printf("%-9s %-14s %8s %8s %8s %8s   %8s %8s %8s\n", "layout", "page", "tick", "paint", "worst", "area %", "direct", "worst", "full");
     for (int l = 0; l < ui::kNumLayouts; ++l) {
+        if (onlyLayout >= 0 && l != onlyLayout) continue;
         ed.setLayout(l);
         const auto pages = ed.layout()->pages();
         for (int page = 0; page < (l == 4 ? 1 : pages.size()); ++page) {
-            double tick = 0, sum[2] {}, worst[2] {}, area = 0, full = 0; constexpr int kFrames = 60, kWarm = 10;
+            if (onlyPage >= 0 && page != onlyPage) continue;
+            double tick = 0, sum[2] {}, worst[2] {}, area = 0, full = 0; constexpr int kWarm = 10;
             for (const bool direct : { false, true }) {              // with the backing image, then without
                 ed.layout()->setCachedComponentImage(direct ? nullptr : new ui::BackingImage(*ed.layout()));
                 ed.layout()->showPage(page);
@@ -235,7 +237,7 @@ int main(int argc, char** argv) {
     auto opt = [&](const char* k, const juce::String& d) { const int i = a.indexOf(k); return i >= 0 && i + 1 < a.size() ? a[i + 1] : d; };
     if (a[0] == "--selftest") return selfTest();
     if (a[0] == "--layouttest") return layoutTest();
-    if (a[0] == "--framecost") return frameCost(a.size() > 1 ? a[1] : juce::String());
+    if (a[0] == "--framecost") return frameCost(opt("--preset", {}), opt("--layout", "-1").getIntValue(), opt("--page", "-1").getIntValue(), opt("--frames", "60").getIntValue());
     if (a[0].startsWith("--")) { std::fprintf(stderr, "unknown option %s\n", a[0].toRawUTF8()); return 2; }
     const auto out = juce::File::getCurrentWorkingDirectory().getChildFile(a[0]); out.createDirectory();
 

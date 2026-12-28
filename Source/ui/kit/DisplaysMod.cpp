@@ -148,6 +148,8 @@ struct EnvView::Impl {
 EnvView::EnvView(Ctx& c, int e) : ctx(c), env(e), impl(std::make_unique<Impl>()) { frame(); ctx.clock.add(this); }
 EnvView::~EnvView() { ctx.clock.remove(this); }
 
+void EnvView::setDimmed(bool d) { if (d != dim) { dim = d; repaint(); } }
+
 void EnvView::setEnv(int e) {
     if (e == env) return;
     auto& m = *impl;
@@ -216,7 +218,7 @@ void EnvView::paint(Graphics& g) {
     const auto all = getLocalBounds().toFloat();
     if (tooSmall(g, t, all)) return;
     const auto o = m.geo(all);
-    const Colour c = t.sourceColour(ichor::SrcEnv1 + env);
+    const Colour own = t.sourceColour(ichor::SrcEnv1 + env), c = dim ? dimmed(t, own) : own;
     const float top = o.plot.getY(), floorY = o.plot.getBottom();
     const bool large = all.getHeight() > 140.f;
     {

@@ -533,7 +533,7 @@ public:
             g.setColour(t.textDim.withAlpha(alpha * fade)); g.fillRect(Rect(x - length, y, length - 5, 1)); g.fillRect(Rect(x + 5, y, length - 5, 1));
         };
         const int fine = ((int) marks.size() - 1) * between;
-        for (int i = 0; i <= fine; ++i) i % between == 0 ? tick((float) i / (float) fine, half, 0.65f) : tick((float) i / (float) fine, half * 0.62f, 0.32f);
+        if (g.clipRegionIntersects(slot.expanded(2).getSmallestIntegerContainer())) for (int i = 0; i <= fine; ++i) i % between == 0 ? tick((float) i / (float) fine, half, 0.65f) : tick((float) i / (float) fine, half * 0.62f, 0.32f);
         for (size_t i = 0; i < marks.size() && slot.getX() > 20; ++i)
             t.legend(g, marks[i], Rect(2, run.getBottom() - (float) i / (float) (marks.size() - 1) * run.getHeight() - 7, slot.getX() - 5, 14), t.textDim.withMultipliedAlpha(fade), 10.f, Weight::Medium, juce::Justification::centredRight);
     }

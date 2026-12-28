@@ -861,7 +861,7 @@ private:
             if (const int more = (int) routes.size() - (i == 0 ? 0 : 1); more > 0) goes << "  +" << more;
             if (i > 0 && used && ctx.proc.route(routes.front()).source != SrcEnv1 + i) goes = "Scales " + goes;
             if (auto& w = words[envWord[(size_t) i]]; w.text != goes) { w.text = goes; repaint(w.area); }
-            envViews[(size_t) i]->setAlpha(used ? 1.f : 0.5f);
+            envViews[(size_t) i]->setDimmed(! used);
             for (auto* c : envCells[(size_t) i]) c->setDimmed(! used);
         }
         quietenMacros();

@@ -220,6 +220,42 @@ void ScopeView::frame() {
     if (mode == Mode::Wave ? impl->update(telemetry(ctx), sr) : impl->spectrum.update(telemetry(ctx), sr)) repaint();
 }
 
+namespace {
+// A dense trace as one simple outline. Stroking it instead gives a shape that crosses itself at every sample, which is many times slower to fill.
+class Band {
+public:
+    Band(float left, float width) : x0(left), lo((size_t) jmax(2, (int) std::ceil(width / kStep) + 1), 1e6f), hi(lo.size(), -1e6f) {}
+    void add(Pt a, Pt b) {                                                  // from left to right
+        const float from = (a.x - x0) / kStep, to = jmax(from + 1e-4f, (b.x - x0) / kStep);
+        const int last = (int) lo.size() - 1;
+        for (int c = jlimit(0, last, (int) std::floor(from + 0.5f)); c <= jlimit(0, last, (int) std::floor(to + 0.5f)); ++c)
+            for (const float edge : { (float) c - 0.5f, (float) c + 0.5f }) {
+                const float v = a.y + (b.y - a.y) * jlimit(0.f, 1.f, (edge - from) / (to - from));
+                lo[(size_t) c] = jmin(lo[(size_t) c], v); hi[(size_t) c] = jmax(hi[(size_t) c], v);
+            }
+    }
+    Path outline(float radius) const {                                      // everything within `radius` of the trace
+        const int size = (int) lo.size(), reach = (int) (radius / kStep);
+        std::vector<float> top(lo.size(), 1e6f), bottom(lo.size(), -1e6f);
+        for (int d = -reach; d <= reach; ++d) {
+            const float x = (float) d * kStep, grow = std::sqrt(jmax(0.f, radius * radius - x * x));
+            for (int c = jmax(0, -d); c < jmin(size, size - d); ++c) {
+                top[(size_t) c] = jmin(top[(size_t) c], lo[(size_t) (c + d)] - grow); bottom[(size_t) c] = jmax(bottom[(size_t) c], hi[(size_t) (c + d)] + grow);
+            }
+        }
+        Path p; p.preallocateSpace(size * 6 + 8);
+        p.startNewSubPath(x0, top[0]);
+        for (int c = 1; c < size; ++c) p.lineTo(x0 + (float) c * kStep, top[(size_t) c]);
+        for (int c = size - 1; c >= 0; --c) p.lineTo(x0 + (float) c * kStep, bottom[(size_t) c]);
+        p.closeSubPath();
+        return p;
+    }
+private:
+    static constexpr float kStep = 0.5f;
+    float x0; std::vector<float> lo, hi;
+};
+}
+
 void ScopeView::paint(Graphics& g) {
     auto& m = *impl;
     const auto& t = ctx.theme;
@@ -240,26 +276,16 @@ void ScopeView::paint(Graphics& g) {
     g.setColour(t.grid.withMultipliedAlpha(0.55f));
     for (int i = 1; i < 8; ++i) if (i % 2 == 0 || r.getWidth() > 260.f) g.fillRect(Rect(r.getX() + r.getWidth() * (float) i / 8.f - 0.5f, all.getY(), 1.f, all.getHeight()));
 
-    Path p;
-    const int n = (int) m.trace.size(), columns = (int) r.getWidth();
     const auto y = [&](float v) { return r.getCentreY() - jlimit(-1.f, 1.f, v * m.gain) * r.getHeight() * 0.47f; };
-    if (n < 2 || m.silent) { p.startNewSubPath(r.getX(), r.getCentreY()); p.lineTo(r.getRight(), r.getCentreY()); }
-    else if (n <= columns * 3) {
-        p.preallocateSpace(n * 3 + 8);
-        for (int i = 0; i < n; ++i) { const Pt q(r.getX() + r.getWidth() * (float) i / (float) (n - 1), y(m.trace[(size_t) i])); i == 0 ? p.startNewSubPath(q) : p.lineTo(q); }
-    } else {
-        p.preallocateSpace(columns * 6 + 8);
-        for (int c = 0; c < columns; ++c) {                                 // extremes of each pixel column, in the order they occur
-            const auto from = m.trace.begin() + (std::ptrdiff_t) ((int64_t) c * n / columns), to = m.trace.begin() + (std::ptrdiff_t) jmax((int64_t) c * n / columns + 1, (int64_t) (c + 1) * n / columns);
-            const auto [lo, hi] = std::minmax_element(from, to);
-            const float x = r.getX() + (float) c + 0.5f;
-            const Pt a(x, y(lo < hi ? *lo : *hi)), b(x, y(lo < hi ? *hi : *lo));
-            c == 0 ? p.startNewSubPath(a) : p.lineTo(a);
-            if (a != b) p.lineTo(b);
-        }
+    const int n = m.silent ? 0 : (int) m.trace.size();
+    Band band(r.getX(), r.getWidth());
+    if (n < 2) band.add({ r.getX(), r.getCentreY() }, { r.getRight(), r.getCentreY() });
+    else for (int i = 1; i < n; ++i) {
+        const auto at = [&](int k) { return Pt(r.getX() + r.getWidth() * (float) k / (float) (n - 1), y(m.trace[(size_t) k])); };
+        band.add(at(i - 1), at(i));
     }
-    g.setColour(colour.withMultipliedAlpha(0.22f)); g.strokePath(p, pen(w + 3.f));
-    g.setColour(colour); g.strokePath(p, pen(w));
+    g.setColour(colour.withMultipliedAlpha(0.22f)); g.fillPath(band.outline(w * 0.5f + 1.5f));
+    g.setColour(colour); g.fillPath(band.outline(w * 0.5f));
 }
 
 void ScopeView::mouseDown(const juce::MouseEvent& e) {

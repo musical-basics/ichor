@@ -8,6 +8,8 @@
  #pragma clang diagnostic ignored "-Wswitch-enum"
 #endif
 
+namespace ui::detail { bool behindPanel(const juce::Component&); }
+
 namespace ui::disp {
 
 using Rect = juce::Rectangle<float>;
@@ -31,11 +33,11 @@ inline void ring(Graphics& g, Pt c, float r, float w) { g.drawEllipse(c.x - r, c
 // Colour of a graph whose section is switched off.
 inline Colour dimmed(const Theme& t, Colour c) { return mix(mix(c, t.textDim, 0.6f), t.display, 0.5f); }
 
-// True while the component is on the current page. Ignores the editor's own flag, which is off in offline screenshots.
+// True while the component is on the current page and not hidden behind the preset browser. Ignores the editor's own flag, which is off in offline screenshots.
 inline bool onPage(const juce::Component& c) {
     if (c.getWidth() < 4 || c.getHeight() < 4) return false;
     for (const juce::Component* p = &c; p->getParentComponent() != nullptr; p = p->getParentComponent()) if (! p->isVisible()) return false;
-    return true;
+    return ! detail::behindPanel(c);
 }
 
 // Collapsed layouts can give a graph next to no room; then only its background is drawn.
