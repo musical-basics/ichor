@@ -54,13 +54,14 @@ void ModBank::evaluate(const ModContext& c) {
         if (! bipolar || modSourceInfo(s).bipolar) return v;
         return v * 2.f - (s >= SrcLfo1 && s <= SrcLfo8 ? lfoDepth[(size_t) (s - SrcLfo1)] : 1.f);
     };
-    auto run = [&](auto&& wantsDest) {
+    // Recomputes every wanted destination from the current sources and amounts. True if one of them changed.
+    auto run = [&](auto&& wantsDest, bool skipIdle) {
         const int first = numDest;
         for (int s = 0; s < kNumModSlots; ++s) {
             const auto& r = c.st->routes[(size_t) s];
             if (! r.active() || ! wantsDest(r.dest)) continue;
             const float amount = val[(size_t) P::amt(s)];
-            if (amount == 0.f) continue;
+            if (skipIdle && amount == 0.f) continue;
             float o = amount * sourceValue(r.source, r.bipolar);
             if (r.aux != SrcNone) o *= sourceValue(r.aux, false);
             int k = first;
@@ -68,17 +69,27 @@ void ModBank::evaluate(const ModContext& c) {
             if (k == numDest) { dest[(size_t) k] = r.dest; offset[(size_t) k] = 0; ++numDest; }
             offset[(size_t) k] += o;
         }
+        bool changed = false;
         for (int k = first; k < numDest; ++k) {
             const int d = dest[(size_t) k];
-            val[(size_t) d] = toPlain(d, c.baseNorm[d] + offset[(size_t) k]);
+            const float v = toPlain(d, c.baseNorm[d] + offset[(size_t) k]);
+            changed |= v != val[(size_t) d];
+            val[(size_t) d] = v;
         }
+        return changed;
     };
-    // Dependencies first: macros, then matrix amounts, then everything else.
+    // Macros and matrix amounts control other routes, including each other's, so they are repeated until they settle.
+    // The limit stops routes that feed back into themselves. An amount that has been modulated down to 0 must still be
+    // written (skipIdle off), or its destination would keep the value from the round before.
     auto isMacro = [](int d) { return d >= P::MacroBase && d < P::MacroBase + kNumMacro; };
     auto isAmount = [](int d) { return d >= P::AmtBase && d < P::AmtBase + kNumModSlots; };
-    run(isMacro);
-    run(isAmount);
-    run([&](int d) { return ! isMacro(d) && ! isAmount(d); });
+    for (int round = 0; round < 4; ++round) {
+        numDest = 0;
+        bool changed = run(isMacro, false);
+        changed |= run(isAmount, false);
+        if (! changed) break;
+    }
+    run([&](int d) { return ! isMacro(d) && ! isAmount(d); }, true);
 }
 
 } // namespace ichor

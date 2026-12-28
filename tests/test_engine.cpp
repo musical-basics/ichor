@@ -54,6 +54,31 @@ int main() {
         r.e->loadPatch(p); r.note(57).run(0.1); r.run(0.5); CHECK(std::abs(1200 * std::log2(r.pitch() / 220) - 750) < 3, "%s: %.1f cents, want 750", dest, 1200 * std::log2(r.pitch() / 220)); }
     { Rig r; r.ev->push({ 0, NoteEvent::PitchBend, 0, 1 }); r.note(69).run(0.1); r.run(0.5); CHECK(std::abs(r.pitch() - 493.88) < 2, "bend %f", r.pitch()); }
 
+    // Routes that control other routes, in both slot orders: the cutoff must end up where the whole chain puts it.
+    {
+        struct R { int src, dest; float amount; };      // dest < 0: amount of the route -dest in this list (1-based)
+        struct C { const char* name; std::vector<R> routes; std::vector<float> macros; float want; };
+        const int cut = P::osc(0, P::OscCutoff);
+        const C cases[] {
+            { "amount of an amount",          { { SrcMacro1, -2, 0.5f }, { SrcMacro2, -3, 0 }, { SrcMacro3, cut, 0 } }, { 1, 0.25f, 1 }, 0.5f },
+            { "amount brought down to 0",     { { SrcMacro1, -2, -0.25f }, { SrcMacro2, -3, 0.5f }, { SrcMacro3, cut, 0.2f } }, { 1, 1, 1 }, 0.2f },
+            { "amount of a route to a macro", { { SrcMacro1, -2, 0.25f }, { SrcMacro2, P::macro(2), 0 }, { SrcMacro3, cut, 0.4f } }, { 1, 1, 0 }, 0.2f },
+            { "macro to macro to macro",      { { SrcMacro1, P::macro(1), 1 }, { SrcMacro2, P::macro(2), 1 }, { SrcMacro3, cut, 0.4f } }, { 0.5f, 0, 0 }, 0.2f },
+            { "macro to amount",              { { SrcMacro1, P::macro(1), 1 }, { SrcMacro2, -3, 0.5f }, { SrcMacro3, cut, 0 } }, { 0.5f, 0, 1 }, 0.5f },
+        };
+        for (auto& c : cases) for (const bool reversed : { false, true }) {
+            Rig r; Patch p; const int n = (int) c.routes.size(); auto slot = [&](int i) { return reversed ? n - 1 - i : i; };
+            for (int i = 0; i < n; ++i) { const auto& q = c.routes[(size_t) i]; p.routes[(size_t) slot(i)] = { q.src, q.dest < 0 ? P::amt(slot(-q.dest - 1)) : q.dest, SrcNone, false }; p.values[(size_t) P::amt(slot(i))] = q.amount; }
+            for (size_t i = 0; i < c.macros.size(); ++i) p.values[(size_t) P::macro((int) i)] = c.macros[i];
+            p.values[(size_t) cut] = 200; r.e->loadPatch(p); r.note(60).run(0.2);
+            const float got = r.e->ui.modOffset[(size_t) cut].load(); CHECK(std::abs(got - c.want) < 0.005f, "%s%s: cutoff moved %.3f, want %.3f", c.name, reversed ? " (reversed slots)" : "", got, c.want);
+        }
+        // Routes that control each other cannot settle, but must stay in range and keep running.
+        Rig r; Patch p; p.routes[0] = { SrcLfo1, P::amt(1), SrcMacro1, true }; p.routes[1] = { SrcMacro2, P::amt(0), SrcNone, true }; p.routes[2] = { SrcMacro1, P::macro(1), SrcNone, true }; p.routes[3] = { SrcMacro2, P::macro(0), SrcNone, true }; p.routes[4] = { SrcMacro1, cut, SrcNone, true };
+        for (int i = 0; i < 5; ++i) p.values[(size_t) P::amt(i)] = i & 1 ? -1.f : 1.f;
+        r.e->loadPatch(p); r.note(60).run(0.5); CHECK(std::isfinite(r.peak()) && r.peak() < 4, "feedback between routes: peak %f", r.peak());
+    }
+
     // Every continuous destination responds to a macro through the matrix.
     for (int d = 0; d < kNumParams; ++d) {
         if (! paramDef(d).modulatable) continue;

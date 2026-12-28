@@ -29,6 +29,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
 * Destinations: any parameter id except those marked not modulatable (tables, polyphony, voice/glide modes, bend ranges, arp on/latch/pattern, limiter).
   Matrix amounts themselves are destinations. They run -1..1, so `mod = macro1 -> amt3 : 0.5` moves slot 3's amount by up to 1.0.
   Macros are destinations too: `mod = modwheel -> macro3 : 1` lets the wheel drive everything macro 3 does.
+  These control routes can be chained in any slot order (a macro that sets an amount that sets another amount), up to four links deep.
 * `lfoN.shape = sine|triangle|sawup|sawdown|square|pulse25|sidechain|stairs4|stairs8|trance|random8|random16`
   or breakpoints `x,y,curve; ...` from x=0 to x=1 (curve bends the segment that starts there, >0 slow start, <0 fast start).
 * `macroN = 0.3` sets the knob, `macroN.name = WOBBLE` labels it.
