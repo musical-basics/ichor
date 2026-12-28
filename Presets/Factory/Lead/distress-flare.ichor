@@ -1,0 +1,127 @@
+ichor 1
+name = Distress Flare
+category = Lead
+author = Ichor Factory
+desc = Vowels torn out of a distorted throat, shouting a new shape every dotted eighth. SCREAM climbs the formants, YELL sets how far they move, DIRT feeds the clipper, SPACE adds a slap of echo. Wheel drags the mouth wide open with a frantic vibrato.
+
+osc1.table = Screech
+osc1.pos = 0.34
+osc1.rand = 0
+osc1.level = 0.72
+osc2.on = On
+osc2.table = Growl 2
+osc2.pos = 0.3
+osc2.octave = -1
+osc2.rand = 0
+osc2.level = 0.45
+osc3.on = On
+osc3.table = Analog Saw
+osc3.pos = 0.4
+osc3.rand = 0
+osc3.level = 0.36
+osc3.warp1 = FM Sub
+osc3.warp1amt = 0.12
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.08
+sub.route = FX
+
+filter.on = On
+filter.type = Vowel
+filter.cutoff = 1250
+filter.res = 0.3
+filter.drive = 0.45
+filter.var = 0.1
+filter.mix = 0.85
+filter.key = 0.2
+
+env1.attack = 0.002
+env1.decay = 0.5
+env1.sustain = 0.9
+env1.release = 0.08
+env2.attack = 0.03
+env2.decay = 0.3
+env2.sustain = 0.3
+
+lfo1.div = 1/8.
+lfo1.mode = Trigger
+lfo1.smooth = 0.25
+lfo1.shape = 0,0,-0.3; 0.3,1,0; 0.55,0.55,0; 0.8,0.8,0; 1,0
+lfo2.div = 1/1
+lfo2.mode = Trigger
+lfo2.shape = stairs4
+lfo2.smooth = 0.3
+lfo3.sync = Off
+lfo3.rate = 7
+lfo3.phase = 0.25
+lfo3.rise = 0.15
+
+mod = macro1 -> filter.cutoff : 0.12
+mod = macro1 -> osc1.pos : 0.3
+mod = macro1 -> fx.dist.freq : 0.12
+mod = lfo1 -> filter.var : 0.42 aux=macro2
+mod = lfo1 -> osc2.pos : 0.5 aux=macro2
+mod = lfo1 -> fx.dist.freq : 0.14 aux=macro2
+mod = lfo2 -> filter.var : 0.16 aux=macro2
+mod = env2 -> filter.cutoff : 0.06
+mod = velocity -> filter.drive : 0.2
+mod = macro3 -> fx.dist.drive : 0.45
+mod = macro3 -> osc3.warp1amt : 0.14
+mod = modwheel -> filter.cutoff : 0.1
+mod = modwheel -> osc1.pos : 0.2
+mod = lfo3 -> global.tune : 0.17 bi aux=modwheel
+mod = macro4 -> fx.delay.mix : 0.36
+mod = macro4 -> fx.reverb.mix : 0.24
+mod = macro3 -> fx.dist.out : -0.14
+
+macro1 = 0.35
+macro1.name = SCREAM
+macro2 = 0.6
+macro2.name = YELL
+macro3 = 0.4
+macro3.name = DIRT
+macro4 = 0.35
+macro4.name = SPACE
+
+global.mode = Legato
+global.glide = 0.055
+global.volume = 6.3
+
+fx.order = dist, eq, comp, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.3
+fx.dist.bias = 0.15
+fx.dist.mix = 0.6
+fx.dist.filter = Pre
+fx.dist.freq = 1700
+fx.dist.morph = 0.45
+fx.dist.q = 0.25
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 150
+fx.eq.midfreq = 3300
+fx.eq.midgain = -3.5
+fx.eq.midq = 0.3
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 10000
+fx.comp.on = On
+fx.comp.threshold = -24
+fx.comp.ratio = 5
+fx.comp.attack = 0.008
+fx.comp.release = 0.1
+fx.comp.gain = 4
+fx.delay.on = On
+fx.delay.mix = 0.02
+fx.delay.divl = 1/16
+fx.delay.divr = 1/8
+fx.delay.feedback = 0.28
+fx.delay.lowcut = 400
+fx.delay.highcut = 4500
+fx.delay.duck = 0.4
+fx.reverb.on = On
+fx.reverb.mix = 0.03
+fx.reverb.decay = 1
+fx.reverb.size = 0.35
+fx.reverb.lowcut = 400

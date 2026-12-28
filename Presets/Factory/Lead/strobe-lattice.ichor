@@ -1,0 +1,107 @@
+ichor 1
+name = Strobe Lattice
+category = Lead
+author = Ichor Factory
+desc = Trance pluck: detuned saws snap shut behind a tuned comb that rings like wire. OPEN raises the filter, LENGTH goes from tick to stab, WIRE brings up the comb, SPACE throws dotted echoes, STROBE gates the tail in sixteenths. Wheel stretches the pluck into a sustained lead.
+
+osc1.table = Analog Saw
+osc1.pos = 0
+osc1.unison = 5
+osc1.detune = 0.17
+osc1.blend = 0.8
+osc1.rand = 0.6
+osc1.level = 0.66
+osc2.on = On
+osc2.table = PWM
+osc2.pos = 0.45
+osc2.octave = 1
+osc2.unison = 2
+osc2.detune = 0.09
+osc2.rand = 0.5
+osc2.level = 0.28
+osc3.on = On
+osc3.table = Plucked Harm
+osc3.pos = 0
+osc3.rand = 0
+osc3.level = 0.22
+osc3.filter = On
+osc3.ftype = Comb +
+osc3.cutoff = 523.25
+osc3.res = 0.62
+osc3.var = 0.3
+osc3.fkey = 1
+
+filter.on = On
+filter.type = LP 24
+filter.cutoff = 380
+filter.res = 0.16
+filter.drive = 0.1
+filter.key = 0.6
+
+env1.attack = 0.001
+env1.decay = 0.42
+env1.sustain = 0
+env1.release = 0.28
+env1.dcurve = -0.35
+env2.attack = 0
+env2.decay = 0.27
+env2.sustain = 0
+env2.release = 0.2
+env2.dcurve = -0.45
+
+mod = env2 -> filter.cutoff : 0.3
+mod = env2 -> filter.cutoff : 0.12 aux=velocity
+mod = macro1 -> filter.cutoff : 0.22
+mod = macro2 -> env1.decay : 0.2
+mod = macro2 -> env2.decay : 0.2
+mod = macro3 -> osc3.level : 0.12
+mod = macro3 -> osc3.res : 0.12
+mod = macro4 -> fx.delay.mix : 0.44
+mod = macro4 -> fx.reverb.mix : 0.34
+mod = macro5 -> fx.trem.depth : 0.85
+mod = modwheel -> env1.sustain : 0.5
+mod = modwheel -> env2.sustain : 0.4
+mod = note -> osc3.level : -0.25
+mod = note -> osc1.level : -0.2
+
+macro1 = 0.4
+macro1.name = OPEN
+macro2 = 0.35
+macro2.name = LENGTH
+macro3 = 0.3
+macro3.name = WIRE
+macro4 = 0.5
+macro4.name = SPACE
+macro5.name = STROBE
+
+global.polyphony = 10
+global.volume = 1.5
+
+fx.order = eq, delay, reverb, trem
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 150
+fx.eq.midfreq = 2600
+fx.eq.midgain = 1.5
+fx.eq.highfreq = 8000
+fx.eq.highgain = 2
+fx.delay.on = On
+fx.delay.mode = Ping-Pong
+fx.delay.mix = 0
+fx.delay.divl = 1/8.
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.48
+fx.delay.lowcut = 300
+fx.delay.highcut = 6000
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.05
+fx.reverb.size = 0.6
+fx.reverb.decay = 2
+fx.reverb.lowcut = 300
+fx.trem.on = On
+fx.trem.mode = Trance Gate
+fx.trem.div = 1/16
+fx.trem.depth = 0
+fx.trem.shape = 0.6
+fx.trem.stereo = 0.2

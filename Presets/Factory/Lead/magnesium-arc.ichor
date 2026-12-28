@@ -1,0 +1,112 @@
+ichor 1
+name = Magnesium Arc
+category = Lead
+author = Ichor Factory
+desc = Hard-sync scream: two synced saws tear downward left and right of a steady square. SCREAM raises the sync ratio, BITE adds clipping, FALL sets how long the tear lasts, SPACE adds echo. Wheel pushes the sync higher with vibrato.
+
+osc1.table = Analog Saw
+osc1.pos = 0.2
+osc1.pan = -0.4
+osc1.rand = 0
+osc1.level = 0.62
+osc1.warp1 = Sync
+osc1.warp1amt = 0.1
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.3
+osc2.rand = 0
+osc2.level = 0.42
+osc2.filter = On
+osc2.ftype = LP 12
+osc2.cutoff = 1800
+osc2.fkey = 0.7
+osc3.on = On
+osc3.table = Analog Saw
+osc3.pos = 0.2
+osc3.fine = 7
+osc3.pan = 0.4
+osc3.rand = 0
+osc3.phase = 90
+osc3.level = 0.62
+osc3.warp1 = Sync
+osc3.warp1amt = 0.13
+
+filter.on = On
+filter.type = Grit LP
+filter.cutoff = 7000
+filter.res = 0.12
+filter.drive = 0.25
+filter.key = 0.3
+
+env1.attack = 0.002
+env1.decay = 0.8
+env1.sustain = 0.9
+env1.release = 0.09
+env2.attack = 0.004
+env2.decay = 0.38
+env2.sustain = 0.28
+env2.dcurve = -0.3
+
+lfo1.sync = Off
+lfo1.rate = 6
+lfo1.phase = 0.25
+lfo1.rise = 0.25
+
+mod = macro1 -> osc1.warp1amt : 0.26
+mod = macro1 -> osc3.warp1amt : 0.26
+mod = env2 -> osc1.warp1amt : 0.14
+mod = env2 -> osc3.warp1amt : 0.11
+mod = env2 -> osc1.warp1amt : 0.16 aux=velocity
+mod = env2 -> osc3.warp1amt : 0.16 aux=velocity
+mod = macro3 -> env2.decay : 0.3
+mod = macro2 -> fx.dist.drive : 0.5
+mod = macro2 -> filter.drive : 0.35
+mod = macro4 -> fx.delay.mix : 0.34
+mod = macro4 -> fx.reverb.mix : 0.26
+mod = modwheel -> osc1.warp1amt : 0.16
+mod = modwheel -> osc3.warp1amt : 0.16
+mod = lfo1 -> global.tune : 0.11 bi aux=modwheel
+mod = macro2 -> fx.dist.out : -0.08
+
+macro1 = 0.35
+macro1.name = SCREAM
+macro2 = 0.3
+macro2.name = BITE
+macro3 = 0.3
+macro3.name = FALL
+macro4 = 0.4
+macro4.name = SPACE
+
+global.mode = Mono
+global.glide = 0.05
+global.glidemode = Legato Only
+global.volume = -1.4
+
+fx.order = dist, eq, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.12
+fx.dist.mix = 0.6
+fx.dist.filter = Post
+fx.dist.freq = 8500
+fx.eq.on = On
+fx.eq.lowfreq = 200
+fx.eq.lowgain = 1.5
+fx.eq.midfreq = 3200
+fx.eq.midgain = -4
+fx.eq.midq = 0.3
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 13000
+fx.delay.on = On
+fx.delay.mode = Ping-Pong
+fx.delay.mix = 0.03
+fx.delay.divl = 1/8.
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.4
+fx.delay.lowcut = 350
+fx.delay.highcut = 5000
+fx.delay.duck = 0.5
+fx.reverb.on = On
+fx.reverb.mix = 0.03
+fx.reverb.decay = 1.3
+fx.reverb.lowcut = 350

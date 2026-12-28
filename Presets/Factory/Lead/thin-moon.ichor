@@ -1,0 +1,114 @@
+ichor 1
+name = Thin Moon
+category = Lead
+author = Ichor Factory
+desc = Lonely human whistle, a sine that never sits perfectly still, sliding between notes in a shimmering night. SHADE folds in overtones, BREATH adds tuned air, SLIDE sets the portamento, NIGHT raises the shimmer. Wheel widens the vibrato.
+
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.octave = 1
+osc1.rand = 0
+osc1.level = 0.78
+osc1.warp1 = Fold
+osc1.warp1amt = 0
+osc1.warp2 = Asym +
+osc1.warp2amt = 0
+osc1.route = FX
+osc2.on = On
+osc2.table = Init Shapes
+osc2.pos = 0
+osc2.octave = 1
+osc2.level = 0
+osc2.warp1 = FM Noise
+osc2.warp1amt = 0.14
+osc2.route = FX
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 0
+osc3.rand = 0
+osc3.level = 0.09
+osc3.route = FX
+noise.on = On
+noise.type = Pink
+noise.level = 0.12
+noise.width = 0.7
+noise.tone = 0.6
+
+filter.on = On
+filter.type = BP 24
+filter.cutoff = 523.25
+filter.res = 0.75
+filter.key = 1
+
+env1.attack = 0.035
+env1.decay = 0.5
+env1.sustain = 0.9
+env1.release = 0.14
+env3.attack = 0.004
+env3.decay = 0.12
+env4.attack = 0
+env4.decay = 0.13
+env4.dcurve = -0.3
+
+lfo1.sync = Off
+lfo1.rate = 5.1
+lfo1.phase = 0.25
+lfo1.delay = 0.22
+lfo1.rise = 0.6
+lfo2.shape = random16
+lfo2.sync = Off
+lfo2.rate = 0.22
+lfo2.mode = Free
+lfo2.smooth = 0.75
+
+mod = macro1 -> osc1.warp1amt : 0.13
+mod = macro1 -> osc1.warp2amt : 0.25
+mod = macro2 -> noise.level : 0.6
+mod = macro2 -> osc2.level : 0.5
+mod = env3 -> osc2.level : 0.25
+mod = macro3 -> global.glide : 0.26
+mod = macro4 -> fx.reverb.mix : 0.42
+mod = macro4 -> fx.delay.mix : 0.3
+mod = env4 -> global.tune : -0.3
+mod = lfo2 -> global.tune : 0.035 bi
+mod = lfo1 -> global.tune : 0.08 bi
+mod = lfo1 -> global.tune : 0.16 bi aux=modwheel
+mod = lfo1 -> osc1.level : 0.07 bi
+mod = velocity -> osc1.warp1amt : 0.05
+
+macro1 = 0.15
+macro1.name = SHADE
+macro2 = 0.2
+macro2.name = BREATH
+macro3 = 0.45
+macro3.name = SLIDE
+macro4 = 0.45
+macro4.name = NIGHT
+
+global.mode = Legato
+global.glide = 0.03
+global.volume = -5
+
+fx.order = eq, delay, reverb
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 200
+fx.eq.highfreq = 6000
+fx.eq.highgain = -3
+fx.delay.on = On
+fx.delay.mode = Tape
+fx.delay.mix = 0
+fx.delay.divl = 1/4.
+fx.delay.divr = 1/4.
+fx.delay.feedback = 0.45
+fx.delay.lowcut = 400
+fx.delay.highcut = 3500
+fx.delay.duck = 0.35
+fx.reverb.on = On
+fx.reverb.type = Shimmer
+fx.reverb.mix = 0.03
+fx.reverb.size = 0.7
+fx.reverb.decay = 4
+fx.reverb.lowcut = 350
+fx.reverb.damp = 6500

@@ -1,0 +1,99 @@
+ichor 1
+name = Contrail
+category = Lead
+author = Ichor Factory
+desc = One solid saw line that slides from note to note and starts to sing when held. BRIGHT opens the ladder, GLIDE sets the slide from tight to lazy, GRIT drives the amp, TRAIL adds tape echo. Wheel deepens the vibrato.
+
+osc1.table = Analog Saw
+osc1.pos = 0.55
+osc1.rand = 0
+osc1.level = 0.8
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0.15
+osc2.fine = 6
+osc2.level = 0.42
+osc2.phase = 60
+osc2.rand = 0.15
+sub.on = On
+sub.shape = Square
+sub.octave = -1
+sub.level = 0.16
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 1150
+filter.res = 0.3
+filter.drive = 0.35
+filter.var = 0.45
+filter.key = 0.5
+
+env1.attack = 0.003
+env1.decay = 0.9
+env1.sustain = 0.88
+env1.release = 0.11
+env2.attack = 0.012
+env2.decay = 0.55
+env2.sustain = 0.35
+
+lfo1.sync = Off
+lfo1.rate = 5.4
+lfo1.phase = 0.25
+lfo1.delay = 0.28
+lfo1.rise = 0.55
+
+mod = macro1 -> filter.cutoff : 0.24
+mod = env2 -> filter.cutoff : 0.13
+mod = velocity -> filter.cutoff : 0.07
+mod = macro2 -> global.glide : 0.22
+mod = macro3 -> fx.dist.drive : 0.6
+mod = macro3 -> filter.drive : 0.25
+mod = macro4 -> fx.delay.mix : 0.36
+mod = macro4 -> fx.reverb.mix : 0.2
+mod = lfo1 -> global.tune : 0.06 bi
+mod = lfo1 -> global.tune : 0.11 bi aux=modwheel
+mod = modwheel -> filter.cutoff : 0.06
+mod = macro3 -> fx.dist.out : -0.17
+
+macro1 = 0.45
+macro1.name = BRIGHT
+macro2 = 0.4
+macro2.name = GLIDE
+macro3 = 0.25
+macro3.name = GRIT
+macro4 = 0.45
+macro4.name = TRAIL
+
+global.mode = Legato
+global.glide = 0.03
+global.volume = 1.4
+
+fx.order = dist, eq, hyper, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.08
+fx.eq.on = On
+fx.eq.lowfreq = 180
+fx.eq.lowgain = -2
+fx.eq.midfreq = 2800
+fx.eq.midgain = -2
+fx.hyper.on = On
+fx.hyper.mix = 0.14
+fx.hyper.voices = 1
+fx.hyper.detune = 0
+fx.hyper.dimsize = 0.35
+fx.hyper.dimmix = 0.55
+fx.delay.on = On
+fx.delay.mode = Tape
+fx.delay.mix = 0.02
+fx.delay.divl = 1/4
+fx.delay.divr = 1/4
+fx.delay.feedback = 0.42
+fx.delay.lowcut = 250
+fx.delay.highcut = 3800
+fx.delay.duck = 0.45
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.mix = 0.04
+fx.reverb.decay = 1.6
+fx.reverb.lowcut = 300

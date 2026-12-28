@@ -78,7 +78,7 @@ private:
     float lastPitch = 60, bendTarget = 0;
     uint64_t age = 0; uint32_t noteCount = 0;
     int newest = -1;
-    float volume = -1, limEnv = 0;
+    float volume = -1, limEnv = 0, lowestGain = 1;
     float dcL = 0, dcR = 0, dcxL = 0, dcxR = 0;
 };
 

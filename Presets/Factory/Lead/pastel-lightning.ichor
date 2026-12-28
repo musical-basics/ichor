@@ -1,0 +1,105 @@
+ichor 1
+name = Pastel Lightning
+category = Lead
+author = Ichor Factory
+desc = Wide, bright chord lead that breathes in eighth notes, swelling into every pulse. WOBBLE sets the depth from held chord to full pump, CANDY mixes in a choir with an open vowel, AIR lifts the top, SPACE widens the room. Wheel speeds the wobble from eighths to thirty-seconds.
+
+osc1.table = Analog Saw
+osc1.pos = 0.1
+osc1.unison = 7
+osc1.detune = 0.12
+osc1.blend = 0.78
+osc1.level = 0.66
+osc2.on = On
+osc2.table = Choir Ahh
+osc2.pos = 0.45
+osc2.octave = 1
+osc2.unison = 3
+osc2.detune = 0.04
+osc2.level = 0.1
+osc3.on = On
+osc3.table = Fifth Stack
+osc3.pos = 0.12
+osc3.unison = 2
+osc3.detune = 0.03
+osc3.level = 0.32
+sub.on = On
+sub.shape = Triangle
+sub.octave = -1
+sub.level = 0.2
+sub.route = FX
+
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 2300
+filter.res = 0.14
+filter.key = 0.35
+
+env1.attack = 0.004
+env1.decay = 0.5
+env1.sustain = 0.9
+env1.release = 0.16
+env4.attack = 0
+env4.decay = 0.06
+
+lfo1.div = 1/8
+lfo1.mode = Trigger
+lfo1.smooth = 0.14
+lfo1.shape = 0,0.15,-0.25; 0.42,1,0; 0.62,0.92,0.15; 1,0.12
+lfo2.div = 1/1
+lfo2.mode = Free
+
+mod = lfo1 -> filter.cutoff : 0.24 bi aux=macro1
+mod = lfo1 -> osc1.level : 0.24 bi aux=macro1
+mod = lfo1 -> osc3.level : 0.24 bi aux=macro1
+mod = lfo1 -> osc2.level : 0.12 bi aux=macro1
+mod = lfo1 -> osc2.pos : 0.26 bi aux=macro1
+mod = macro2 -> osc2.level : 0.42
+mod = macro2 -> osc2.pos : 0.3
+mod = macro3 -> filter.cutoff : 0.16
+mod = macro3 -> fx.eq.highgain : 0.12
+mod = modwheel -> lfo1.div : 0.3
+mod = env4 -> global.tune : -0.35
+mod = lfo2 -> osc1.detune : 0.05
+mod = velocity -> filter.cutoff : 0.07
+mod = macro4 -> fx.reverb.mix : 0.42
+mod = macro4 -> fx.hyper.dimmix : 0.6
+mod = lfo1 -> fx.util.gain : 0.13 bi aux=macro1
+
+macro1 = 0.6
+macro1.name = WOBBLE
+macro2 = 0.35
+macro2.name = CANDY
+macro3 = 0.45
+macro3.name = AIR
+macro4 = 0.4
+macro4.name = SPACE
+
+global.polyphony = 8
+global.volume = -5.9
+
+fx.order = eq, comp, hyper, reverb, util
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 110
+fx.eq.midfreq = 2900
+fx.eq.midgain = -2.5
+fx.eq.highfreq = 8000
+fx.eq.highgain = 0
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.3
+fx.comp.ratio = 3
+fx.hyper.on = On
+fx.hyper.mix = 0.18
+fx.hyper.voices = 5
+fx.hyper.detune = 0.3
+fx.hyper.dimmix = 0.1
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.mix = 0.05
+fx.reverb.size = 0.55
+fx.reverb.decay = 1.6
+fx.reverb.lowcut = 350
+fx.util.on = On
+fx.util.bassmono = 180

@@ -1,0 +1,125 @@
+ichor 1
+name = Aurora Bow
+category = Lead
+author = Ichor Factory
+desc = One bowed string under a cold sky: rosin at the start of the stroke, a body that resonates, vibrato that arrives only when the note is held. BOW moves toward the bridge, VIBRATO sets its depth, MUTE puts the sordino on, HALL opens the room. Wheel leans into the string.
+
+osc1.table = String Bow
+osc1.pos = 0.18
+osc1.rand = 0.2
+osc1.level = 0.78
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 3400
+osc1.res = 0.05
+osc1.fkey = 0.35
+osc1.route = FX
+osc2.on = On
+osc2.table = String Bow
+osc2.pos = 0.5
+osc2.fine = 3
+osc2.level = 0.24
+osc2.warp1 = FM Noise
+osc2.warp1amt = 0.05
+osc2.filter = On
+osc2.ftype = Peak
+osc2.cutoff = 1100
+osc2.res = 0.3
+osc2.route = FX
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0.2
+osc3.rand = 0.2
+osc3.level = 0.14
+osc3.route = FX
+noise.on = On
+noise.type = White
+noise.level = 0.04
+noise.width = 0.3
+noise.tone = 0.5
+
+filter.on = On
+filter.type = BP 12
+filter.cutoff = 1300
+filter.res = 0.2
+filter.key = 0.6
+
+env1.attack = 0.085
+env1.acurve = -0.25
+env1.decay = 0.4
+env1.sustain = 0.88
+env1.release = 0.2
+env2.attack = 0.14
+env2.decay = 0.7
+env2.sustain = 0.7
+env2.release = 0.2
+env3.attack = 0.01
+env3.decay = 0.09
+env4.attack = 0
+env4.decay = 0.12
+
+lfo1.sync = Off
+lfo1.rate = 5.5
+lfo1.phase = 0.25
+lfo1.delay = 0.35
+lfo1.rise = 0.9
+lfo2.shape = random16
+lfo2.sync = Off
+lfo2.rate = 0.3
+lfo2.mode = Free
+lfo2.smooth = 0.7
+
+mod = macro1 -> osc1.pos : 0.42
+mod = env2 -> osc1.pos : 0.14
+mod = env2 -> osc1.pos : 0.14 aux=velocity
+mod = velocity -> osc1.cutoff : 0.07
+mod = env3 -> noise.level : 0.22
+mod = env3 -> osc2.warp1amt : 0.12
+mod = env4 -> global.tune : -0.1
+mod = lfo1 -> global.tune : 0.13 bi aux=macro2
+mod = lfo1 -> osc1.pos : 0.12 bi aux=macro2
+mod = lfo1 -> osc1.level : 0.1 bi aux=macro2
+mod = lfo2 -> osc1.pos : 0.06 bi
+mod = lfo2 -> global.tune : 0.015 bi
+mod = macro3 -> osc1.cutoff : -0.2
+mod = macro3 -> osc2.level : -0.2
+mod = modwheel -> osc1.pos : 0.26
+mod = modwheel -> osc1.level : 0.12
+mod = modwheel -> noise.level : 0.08
+mod = macro4 -> fx.reverb.mix : 0.5
+
+macro1 = 0.3
+macro1.name = BOW
+macro2 = 0.45
+macro2.name = VIBRATO
+macro3.name = MUTE
+macro4 = 0.45
+macro4.name = HALL
+
+global.mode = Legato
+global.glide = 0.06
+global.glidemode = Legato Only
+global.volume = -1.5
+
+fx.order = eq, filter, reverb
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 290
+fx.eq.lowgain = 3
+fx.eq.lowq = 0.5
+fx.eq.midfreq = 520
+fx.eq.midgain = 2
+fx.eq.midq = 0.5
+fx.eq.highfreq = 5500
+fx.eq.highgain = -3
+fx.filter.on = On
+fx.filter.type = HP 12
+fx.filter.cutoff = 150
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.04
+fx.reverb.size = 0.75
+fx.reverb.decay = 3.2
+fx.reverb.predelay = 0.03
+fx.reverb.lowcut = 220
+fx.reverb.damp = 5000

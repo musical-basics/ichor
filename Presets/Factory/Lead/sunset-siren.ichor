@@ -1,0 +1,103 @@
+ichor 1
+name = Sunset Siren
+category = Lead
+author = Ichor Factory
+desc = High, lazy portamento whine for slow-rolling grooves: a saw folded back into a near-triangle, sliding everywhere. BUZZ unfolds it toward a full saw, SLIDE sets the portamento, HEAT warms it with tape drive, ECHO follows behind. Wheel leans on the vibrato and speeds it up.
+
+osc1.table = Analog Saw
+osc1.pos = 0
+osc1.octave = 1
+osc1.rand = 0
+osc1.level = 0.76
+osc1.warp1 = Mirror
+osc1.warp1amt = 1
+osc2.on = On
+osc2.table = Sine to Saw
+osc2.pos = 0.22
+osc2.octave = 2
+osc2.fine = 0
+osc2.rand = 0
+osc2.level = 0.12
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 0
+osc3.rand = 0
+osc3.level = 0.14
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 1250
+filter.res = 0.34
+filter.drive = 0.2
+filter.var = 0.4
+filter.key = 0.7
+
+env1.attack = 0.008
+env1.decay = 0.4
+env1.sustain = 0.92
+env1.release = 0.12
+env2.attack = 0.03
+env2.decay = 0.35
+env2.sustain = 0.5
+
+lfo1.sync = Off
+lfo1.rate = 5.6
+lfo1.phase = 0.25
+lfo1.delay = 0.3
+lfo1.rise = 0.4
+
+mod = macro1 -> osc1.warp1amt : -0.92
+mod = macro1 -> osc2.pos : 0.4
+mod = macro1 -> filter.cutoff : 0.13
+mod = env2 -> filter.cutoff : 0.08
+mod = velocity -> filter.cutoff : 0.06
+mod = macro2 -> global.glide : 0.27
+mod = macro3 -> fx.dist.drive : 0.6
+mod = macro3 -> fx.dist.out : -0.06
+mod = macro4 -> fx.delay.mix : 0.4
+mod = macro4 -> fx.reverb.mix : 0.22
+mod = lfo1 -> global.tune : 0.095 bi
+mod = lfo1 -> global.tune : 0.15 bi aux=modwheel
+mod = modwheel -> lfo1.rate : 0.025
+mod = modwheel -> filter.cutoff : 0.06
+mod = note -> osc1.level : -0.3
+mod = note -> osc2.level : -0.2
+
+macro1 = 0.2
+macro1.name = BUZZ
+macro2 = 0.5
+macro2.name = SLIDE
+macro3 = 0.3
+macro3.name = HEAT
+macro4 = 0.4
+macro4.name = ECHO
+
+global.mode = Legato
+global.glide = 0.04
+global.volume = 4.9
+
+fx.order = dist, phaser, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.12
+fx.phaser.on = On
+fx.phaser.mix = 0.2
+fx.phaser.rate = 0.12
+fx.phaser.depth = 0.4
+fx.phaser.freq = 1600
+fx.phaser.feedback = 0.15
+fx.phaser.stages = 4
+fx.phaser.stereo = 0.6
+fx.delay.on = On
+fx.delay.mix = 0
+fx.delay.divl = 1/4
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.32
+fx.delay.lowcut = 350
+fx.delay.highcut = 4000
+fx.delay.duck = 0.4
+fx.reverb.on = On
+fx.reverb.mix = 0.04
+fx.reverb.decay = 1.5
+fx.reverb.lowcut = 350

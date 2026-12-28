@@ -1,0 +1,113 @@
+ichor 1
+name = Twilight Drift
+category = Lead
+author = Ichor Factory
+desc = Three ageing oscillators that never quite agree, each wandering on its own clock into a warm driven ladder. GLOW opens the filter, DRIFT lets the tuning roam further, PULSE deepens the width modulation, DUSK adds ensemble and plate. Wheel: vibrato and brightness.
+
+osc1.table = Analog Saw
+osc1.pos = 0.7
+osc1.fine = -5
+osc1.pan = -0.35
+osc1.level = 0.58
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.5
+osc2.fine = 6
+osc2.pan = 0.35
+osc2.level = 0.62
+osc2.warp1 = PWM
+osc2.warp1amt = 0.18
+osc3.on = On
+osc3.table = Analog Saw
+osc3.pos = 0.9
+osc3.octave = -1
+osc3.level = 0.3
+osc3.filter = On
+osc3.ftype = LP 6
+osc3.cutoff = 900
+osc3.fkey = 0.5
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 820
+filter.res = 0.16
+filter.drive = 0.45
+filter.var = 0.6
+filter.key = 0.55
+
+env1.attack = 0.014
+env1.decay = 0.9
+env1.sustain = 0.86
+env1.release = 0.32
+env2.attack = 0.035
+env2.decay = 1.1
+env2.sustain = 0.35
+env2.release = 0.3
+
+lfo1.shape = random8
+lfo1.sync = Off
+lfo1.rate = 0.13
+lfo1.mode = Free
+lfo1.smooth = 0.8
+lfo2.shape = random16
+lfo2.sync = Off
+lfo2.rate = 0.09
+lfo2.mode = Free
+lfo2.smooth = 0.8
+lfo3.shape = triangle
+lfo3.sync = Off
+lfo3.rate = 0.41
+lfo3.mode = Free
+lfo4.sync = Off
+lfo4.rate = 5.1
+lfo4.phase = 0.25
+lfo4.rise = 0.3
+
+mod = macro1 -> filter.cutoff : 0.24
+mod = env2 -> filter.cutoff : 0.15
+mod = velocity -> filter.cutoff : 0.08
+mod = lfo1 -> osc1.fine : 0.09 bi aux=macro2
+mod = lfo2 -> osc2.fine : 0.1 bi aux=macro2
+mod = random -> osc3.fine : 0.05 bi aux=macro2
+mod = random -> filter.cutoff : 0.03 bi
+mod = lfo3 -> osc2.warp1amt : 0.12
+mod = lfo3 -> osc2.warp1amt : 0.34 aux=macro3
+mod = macro4 -> fx.chorus.mix : 0.42
+mod = macro4 -> fx.reverb.mix : 0.36
+mod = lfo4 -> global.tune : 0.1 bi aux=modwheel
+mod = modwheel -> filter.cutoff : 0.1
+
+macro1 = 0.45
+macro1.name = GLOW
+macro2 = 0.4
+macro2.name = DRIFT
+macro3 = 0.35
+macro3.name = PULSE
+macro4 = 0.45
+macro4.name = DUSK
+
+global.polyphony = 5
+global.volume = -0.5
+
+fx.order = chorus, dist, eq, reverb
+fx.chorus.on = On
+fx.chorus.mix = 0.05
+fx.chorus.rate = 0.7
+fx.chorus.depth = 0.45
+fx.chorus.delay1 = 0.006
+fx.chorus.delay2 = 0.011
+fx.chorus.tone = 6500
+fx.dist.on = On
+fx.dist.mode = Soft Clip
+fx.dist.drive = 0.18
+fx.eq.on = On
+fx.eq.lowfreq = 160
+fx.eq.lowgain = -1.5
+fx.eq.highfreq = 7000
+fx.eq.highgain = 2
+fx.reverb.on = On
+fx.reverb.mix = 0.03
+fx.reverb.size = 0.6
+fx.reverb.decay = 2
+fx.reverb.lowcut = 280
+fx.reverb.damp = 5000

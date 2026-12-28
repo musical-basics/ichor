@@ -206,6 +206,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
     events.clear();
     arp.process(midi, numSamples, arpVals.data(), st.arp, t, events);
 
+    lowestGain = 1;
     int pos = 0, next = 0;
     while (pos < numSamples) {
         if (pos == alignAt)
@@ -268,7 +269,7 @@ void Engine::renderBlock(float* L, float* R, int n) {
         L[i] = l; R[i] = r;
     }
     volume = target;
-    ui.limiterGain.store(minGain, std::memory_order_relaxed);
+    lowestGain = std::min(lowestGain, minGain);
 
     uint32_t w = ui.scopeWrite.load(std::memory_order_relaxed);
     float pL = 0, pR = 0;
@@ -300,6 +301,7 @@ void Engine::publish() {
     }
     int count = 0; for (auto& v : voices) count += v.active() && ! v.fading;
     ui.voices.store(count, std::memory_order_relaxed);
+    ui.limiterGain.store(lowestGain, std::memory_order_relaxed);
     ui.arpStep.store(arp.currentStep(), std::memory_order_relaxed);
 }
 

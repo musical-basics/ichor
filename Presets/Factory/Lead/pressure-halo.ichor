@@ -1,0 +1,106 @@
+ichor 1
+name = Pressure Halo
+category = Lead
+author = Ichor Factory
+desc = Built for aftertouch: play softly for a dim reed, then press and it brightens, trembles and grows a glowing octave above. Aftertouch and the wheel both push PRESS, so any keyboard can play it. ONSET softens the attack, HALO sets how bright the octave gets, ROOM the hall.
+
+osc1.table = Reed
+osc1.pos = 0.1
+osc1.rand = 0.3
+osc1.level = 0.7
+osc1.filter = On
+osc1.ftype = LP 12
+osc1.cutoff = 1300
+osc1.res = 0.1
+osc1.fkey = 0.5
+osc2.on = On
+osc2.table = Glass
+osc2.pos = 0.2
+osc2.unison = 2
+osc2.detune = 0.06
+osc2.level = 0.02
+osc2.filter = On
+osc2.ftype = HP 12
+osc2.cutoff = 500
+osc2.fkey = 1
+osc3.on = On
+osc3.table = Brass Swell
+osc3.pos = 0.18
+osc3.unison = 3
+osc3.detune = 0.02
+osc3.width = 0.9
+osc3.level = 0.4
+
+filter.on = On
+filter.type = SVF Morph
+filter.cutoff = 3400
+filter.res = 0.06
+filter.var = 0
+filter.key = 0.4
+
+env1.attack = 0.012
+env1.decay = 0.7
+env1.sustain = 0.84
+env1.release = 0.24
+env2.attack = 0.04
+env2.decay = 0.6
+env2.sustain = 0.3
+
+lfo1.sync = Off
+lfo1.rate = 5
+lfo1.phase = 0.25
+lfo1.rise = 0.2
+
+mod = aftertouch -> macro1 : 0.85
+mod = modwheel -> macro1 : 0.85
+mod = macro1 -> osc1.pos : 0.55
+mod = macro1 -> osc1.cutoff : 0.22
+mod = macro1 -> osc3.pos : 0.45
+mod = macro1 -> osc2.level : 0.75 aux=macro3
+mod = macro1 -> osc2.pos : 0.35
+mod = macro1 -> lfo1.rate : 0.02
+mod = lfo1 -> global.tune : 0.085 bi aux=macro1
+mod = lfo1 -> osc3.level : 0.14 bi aux=macro1
+mod = env2 -> osc3.pos : 0.14 aux=velocity
+mod = velocity -> osc1.cutoff : 0.08
+mod = macro2 -> env1.attack : 0.26
+mod = macro1 -> fx.reverb.mix : 0.1
+mod = macro4 -> fx.reverb.mix : 0.42
+mod = macro4 -> fx.chorus.mix : 0.24
+mod = macro3 -> osc2.level : 0.18
+mod = macro1 -> osc1.level : 0.12
+
+macro1 = 0.15
+macro1.name = PRESS
+macro2 = 0.15
+macro2.name = ONSET
+macro3 = 0.6
+macro3.name = HALO
+macro4 = 0.4
+macro4.name = ROOM
+
+global.polyphony = 8
+global.velsens = 0.4
+global.volume = -1.4
+
+fx.order = eq, chorus, reverb
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 110
+fx.eq.midfreq = 2700
+fx.eq.midgain = -2
+fx.chorus.on = On
+fx.chorus.mix = 0.08
+fx.chorus.rate = 0.45
+fx.chorus.depth = 0.4
+fx.chorus.delay1 = 0.009
+fx.chorus.delay2 = 0.015
+fx.chorus.tone = 9000
+fx.reverb.on = On
+fx.reverb.type = Hall
+fx.reverb.mix = 0.05
+fx.reverb.size = 0.7
+fx.reverb.decay = 2.8
+fx.reverb.predelay = 0.02
+fx.reverb.lowcut = 250
+fx.reverb.damp = 6500

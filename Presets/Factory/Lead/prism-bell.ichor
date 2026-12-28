@@ -1,0 +1,110 @@
+ichor 1
+name = Prism Bell
+category = Lead
+author = Ichor Factory
+desc = FM bell with enough sustain to carry a tune: a 3.5:1 clang splits off the strike and leaves a pure tone. STRIKE sets the FM depth, GLASS adds the high tine, HOLD turns the decay into a sustained lead, SPACE scatters echoes. Wheel shimmers the FM.
+
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.rand = 0
+osc1.level = 0.72
+osc1.warp1 = FM C
+osc1.warp1amt = 0.09
+osc2.on = On
+osc2.table = DX Tine
+osc2.pos = 0.08
+osc2.fine = 0
+osc2.level = 0.36
+osc2.width = 0
+osc2.rand = 0
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.semi = 10
+osc3.fine = -31
+osc3.rand = 0
+osc3.level = 0
+sub.on = On
+sub.shape = Triangle
+sub.octave = 0
+sub.level = 0.1
+
+filter.on = On
+filter.type = LP 12
+filter.cutoff = 5200
+filter.res = 0.08
+filter.key = 0.35
+
+env1.attack = 0.001
+env1.decay = 1.5
+env1.sustain = 0.18
+env1.release = 0.5
+env2.attack = 0
+env2.decay = 0.55
+env2.sustain = 0.08
+env2.release = 0.4
+env2.dcurve = -0.6
+env3.attack = 0
+env3.decay = 0.22
+env3.release = 0.15
+
+lfo1.sync = Off
+lfo1.rate = 5.2
+lfo1.phase = 0.25
+lfo1.rise = 0.35
+
+mod = env2 -> osc1.warp1amt : 0.12
+mod = env2 -> osc1.warp1amt : 0.26 aux=macro1
+mod = env2 -> osc1.warp1amt : 0.1 aux=velocity
+mod = env3 -> osc2.pos : 0.45 aux=velocity
+mod = env3 -> osc2.pos : 0.35 aux=macro2
+mod = macro2 -> osc2.level : 0.28
+mod = macro3 -> env1.sustain : 0.5
+mod = macro3 -> env2.sustain : 0.35
+mod = velocity -> filter.cutoff : 0.1
+mod = macro4 -> fx.delay.mix : 0.4
+mod = macro4 -> fx.reverb.mix : 0.34
+mod = lfo1 -> osc1.warp1amt : 0.09 bi aux=modwheel
+mod = lfo1 -> osc1.level : 0.14 bi aux=modwheel
+mod = macro2 -> osc2.pos : 0.2
+mod = note -> osc1.level : -0.12
+mod = env3 -> osc3.level : 0.3 aux=velocity
+mod = env3 -> osc2.level : 0.3
+
+macro1 = 0.4
+macro1.name = STRIKE
+macro2 = 0.35
+macro2.name = GLASS
+macro3 = 0.35
+macro3.name = HOLD
+macro4 = 0.4
+macro4.name = SPACE
+
+global.polyphony = 10
+global.volume = -2.9
+
+fx.order = chorus, eq, delay, reverb
+fx.chorus.on = On
+fx.chorus.mix = 0.28
+fx.chorus.rate = 0.35
+fx.chorus.depth = 0.35
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 120
+fx.eq.midfreq = 3200
+fx.eq.midgain = -2
+fx.delay.on = On
+fx.delay.mode = Ping-Pong
+fx.delay.mix = 0.02
+fx.delay.divl = 1/8.
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.45
+fx.delay.lowcut = 350
+fx.delay.highcut = 6500
+fx.reverb.on = On
+fx.reverb.type = Plate
+fx.reverb.mix = 0.03
+fx.reverb.size = 0.55
+fx.reverb.decay = 2.2
+fx.reverb.lowcut = 300
