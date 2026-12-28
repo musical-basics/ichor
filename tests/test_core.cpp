@@ -36,9 +36,15 @@ int main() {
     std::swap(p.fxOrder[0], p.fxOrder[9]); p.name = "Round = Trip"; p.macroNames[2] = "WOBBLE";
     Patch q; std::string err;
     CHECK(q.fromText(p.toText(), &err), "%s", err.c_str());
-    for (int i = 0; i < kNumParams; ++i) CHECK(q.values[(size_t) i] == p.values[(size_t) i], "value %s %.9g %.9g", paramDef(i).id.c_str(), p.values[(size_t) i], q.values[(size_t) i]);
+    for (int i = 0; i < kNumParams; ++i) CHECK(std::abs(toNorm(i, q.values[(size_t) i]) - toNorm(i, p.values[(size_t) i])) <= 2e-7f, "value %s %.9g %.9g", paramDef(i).id.c_str(), p.values[(size_t) i], q.values[(size_t) i]);
     CHECK(q.routes == p.routes && q.lfoShapes == p.lfoShapes && q.arpSteps == p.arpSteps && q.fxOrder == p.fxOrder, "structure");
     CHECK(q.name == p.name && q.macroNames == p.macroNames, "names");
+
+    // Through a host: plain -> normalised -> plain -> text must settle after one pass.
+    for (int i = 0; i < kNumParams; ++i) q.values[(size_t) i] = toPlain(i, toNorm(i, q.values[(size_t) i]));
+    const auto first = q.toText(); Patch again; CHECK(again.fromText(first), "reparse");
+    for (int i = 0; i < kNumParams; ++i) again.values[(size_t) i] = toPlain(i, toNorm(i, again.values[(size_t) i]));
+    CHECK(again.toText() == first, "text is not a fixed point");
 
     err.clear();
     CHECK(! q.fromText("ichor 1\nosc1.cutoff = banana\nnope = 3\nosc1.level = 0.5\nmod = lfo9 -> osc1.pos : 1\nosc1.level = 7", &err), "should fail");

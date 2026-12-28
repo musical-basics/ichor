@@ -31,10 +31,18 @@ bool number(std::string_view s, float& out) {
 }
 std::string num(float v) { char b[48]; std::snprintf(b, sizeof b, "%.9g", (double) v); return b; }
 
-// Machine-exact value for serialisation: choice names stay readable, everything else is a bare number.
+// Hosts and knobs hold NORMALISED floats, so plain values pick up rounding noise on every trip. Writing the shortest
+// decimal that lands on the same knob position keeps files readable and makes save/load/save a fixed point.
+bool samePosition(int i, float a, float b) { return std::abs(toNorm(i, a) - toNorm(i, b)) <= 1.5e-7f; }
 std::string rawValue(int i, float v) {
     const auto& d = paramDef(i);
-    return (d.curve == Curve::Choice || d.curve == Curve::Bool) ? formatValue(i, v) : num(v);
+    if (d.curve == Curve::Choice || d.curve == Curve::Bool) return formatValue(i, v);
+    char b[48];
+    for (int digits = 2; digits < 9; ++digits) {
+        std::snprintf(b, sizeof b, "%.*g", digits, (double) v);
+        if (samePosition(i, std::strtof(b, nullptr), v)) return b;
+    }
+    return num(v);
 }
 std::string oneLine(std::string s) { for (auto& c : s) if (c == '\n' || c == '\r') c = ' '; return s; }
 
@@ -106,13 +114,13 @@ std::string Patch::toText() const {
     if (! author.empty()) o << "author = " << oneLine(author) << "\n";
     if (! description.empty()) o << "desc = " << oneLine(description) << "\n";
     for (int i = 0; i < kNumParams; ++i)
-        if (values[(size_t) i] != init.values[(size_t) i] && ! (i >= P::AmtBase && i < P::AmtBase + kNumModSlots))
+        if (! samePosition(i, values[(size_t) i], init.values[(size_t) i]) && ! (i >= P::AmtBase && i < P::AmtBase + kNumModSlots))
             o << paramDef(i).id << " = " << rawValue(i, values[(size_t) i]) << "\n";
     for (int s = 0; s < kNumModSlots; ++s) {
         const auto& r = routes[(size_t) s];
         const float a = values[(size_t) P::amt(s)];
-        if (r == ModRoute {} && a == 0) continue;
-        o << "mod" << (s + 1) << " = " << modSourceInfo(r.source).id << " -> " << (r.dest >= 0 ? paramDef(r.dest).id : "none") << " : " << num(a);
+        if (r == ModRoute {} && std::abs(a) < 1e-6f) continue;
+        o << "mod" << (s + 1) << " = " << modSourceInfo(r.source).id << " -> " << (r.dest >= 0 ? paramDef(r.dest).id : "none") << " : " << rawValue(P::amt(s), a);
         if (r.bipolar) o << " bi";
         if (r.aux != SrcNone) o << " aux=" << modSourceInfo(r.aux).id;
         o << "\n";
