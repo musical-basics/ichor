@@ -65,10 +65,12 @@ int main() {
         for (int step = 0; step < 220; ++step) {
             for (int k = 0; k < 40; ++k) r.e->setParamNorm((int) (g.uni() * (float) kNumParams) % kNumParams, g.uni());
             r.e->setParamNorm(P::glo(P::GloVolume), 0.75f);
+            const bool limited = seed <= 5;            // with the limiter off, stacked gain stages may legitimately get loud
+            r.e->setParamNorm(P::glo(P::GloLimiter), limited ? 1.f : 0.f);
             for (int k = 0; k < 3; ++k) r.ev->push({ k * 3, g.uni() > .45f ? NoteEvent::On : NoteEvent::Off, 24 + (int) (g.uni() * 80), 0.1f + 0.9f * g.uni() });
             r.t.bpm = 40 + 200 * g.uni(); r.t.playing = g.uni() > .4f;
             r.run(0.02, 1 + (int) (g.uni() * 700));
-            for (size_t i = 0; i < r.l.size(); ++i) if (! std::isfinite(r.l[i] + r.r[i]) || std::abs(r.l[i]) > 8.f) { ++bad; std::printf("FAIL fuzz seed %u step %d value %g\n", seed, step, r.l[i]); stop = true; ui.join(); return; }
+            for (size_t i = 0; i < r.l.size(); ++i) if (! std::isfinite(r.l[i] + r.r[i]) || (limited && step > 0 && std::max(std::abs(r.l[i]), std::abs(r.r[i])) > 1.f)) { ++bad; std::printf("FAIL fuzz seed %u step %d value %g\n", seed, step, r.l[i]); stop = true; ui.join(); return; }
         }
         r.ev->push({ 0, NoteEvent::AllOff, 0, 0 }); r.e->setParamNorm(P::arp(P::ArpOn), 0);
         r.run(0.1); stop = true; ui.join();
