@@ -1,0 +1,28 @@
+# Building a layout
+
+A layout is one file, `Source/ui/layouts/<Name>.cpp`, exporting `ui::<name>Layout()`. It defines a `Theme` subclass (palette, fonts, draw hooks)
+and a `Layout` subclass that arranges widgets from `Source/ui/kit`. No synth logic, no raw parameter handling.
+
+All five layouts drive the same synth, so each must reach **everything**, in however many pages suits its concept:
+
+* Oscillators A, B, C: on, table, graph, position, octave/semi/fine, keytrack, level, pan, phase, random, unison voices/detune/blend/width,
+  both warp slots with amounts, and **each oscillator's own filter** (on, type, graph, cutoff, res, drive, var, mix, key), route
+* Sub (on, shape, oct, semi, level, pan, route), Noise (on, type, level, pan, tone, width, key, route)
+* Main filter: on, type, graph, cutoff, res, drive, var, mix, key
+* Envelopes 1-4: graph plus delay/attack/hold/decay/sustain/release (curves can be graph-only)
+* LFOs 1-8: editor, rate/sync, mode, phase, delay, rise, smooth
+* All mod-source chips (envelopes, LFOs, velocity, note, wheel, bend, aftertouch, random, alternate, constant) reachable for dragging while the
+  oscillators and filters are visible; macros 1-8 (knob, name, chip)
+* Matrix, FX order plus every FX unit's panel (use EqView for the EQ and FilterView for the FX filter where there is room)
+* Arpeggiator: on, mode, rate, gate, octaves, swing, latch, pattern, length, velocity amount, chance, transpose, step editor
+* Global: volume, polyphony, voice mode, glide + glide mode, bend up/down, velocity sensitivity, tune, transpose, limiter
+* PresetBar + PresetBrowser, LayoutSwitcher (always visible), meter, keyboard
+
+Design rules
+
+* Real hierarchy: the things people touch most (position, cutoff, level, macros) are largest. Sections that are off look off (dim their widgets).
+* A strict spacing system and aligned baselines. No overlapping, clipped or truncated text at 100% zoom; smallest text about 10 px; contrast at
+  least 4.5:1 for text that matters.
+* It must look designed, not generated: no default-dashboard look, no decoration without a job, and it must not imitate any commercial
+  synth's artwork or trade dress. The name on it is ICHOR.
+* Follow kit minimum sizes (top of `Controls.h` and `Displays.h`).
