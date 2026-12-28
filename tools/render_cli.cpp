@@ -1,6 +1,7 @@
 // ichor_render: plays patches through the real engine offline.
 //   --params                         list every parameter id, range, default, unit
-//   --render patch out.wav [opts]    --notes 60,64,67  --hold 2.0  --tail 2.0  --bpm 120  --vel 0.8  --wheel 0.0
+//   --render patch out.wav [opts]    --notes 60,64,67  --hold 2.0  --tail 2.0  --bpm 120  --vel 0.8  --wheel 0.0  --macro 1=0.8 (repeatable)
+//                                    --seq 36@0:0.4,48@0.5:0.4:1.0   timed notes instead of a chord: note@start:length[:velocity], in seconds
 //   --check file-or-dir ...          render each patch's category phrase, print measurements, flag problems
 #include "dsp/Engine.h"
 #include <chrono>
@@ -148,7 +149,7 @@ static Report analyse(const fs::path& f) {
 
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
-    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] | --check paths..."); return 2; }
+    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] | --check paths..."); return 2; }
     if (args[0] == "--params") {
         for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i);
             std::printf("%-22s %-26s %s..%s  default %s%s", d.id.c_str(), d.name.c_str(), d.choices ? "" : formatValue(i, d.min).c_str(), d.choices ? "" : formatValue(i, d.max).c_str(), formatValue(i, d.def).c_str(), d.modulatable ? "" : "  [no mod]");
@@ -158,13 +159,16 @@ int main(int argc, char** argv) {
     }
     if (args[0] == "--render" && args.size() >= 3) {
         Patch p; std::string err; if (! load(args[1], p, err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
-        std::vector<int> notes { 60 }; double hold = 2, tail = 2, bpm = 120; float vel = 0.8f, wheel = 0;
+        std::vector<int> notes { 60 }; std::vector<TimedNote> n; double hold = 2, tail = 2, bpm = 120; float vel = 0.8f, wheel = 0;
         for (size_t i = 3; i + 1 < args.size(); i += 2) { const auto& k = args[i]; const auto& v = args[i + 1];
             if (k == "--notes") { notes.clear(); std::stringstream s(v); for (std::string t; std::getline(s, t, ',');) notes.push_back(std::atoi(t.c_str())); }
+            else if (k == "--macro") { const int m = std::atoi(v.c_str()); const auto eq = v.find('='); if (m < 1 || m > kNumMacro || eq == std::string::npos) { std::fputs("--macro wants n=value, n from 1 to 8\n", stderr); return 2; } p.values[(size_t) P::macro(m - 1)] = std::clamp((float) std::atof(v.c_str() + eq + 1), 0.f, 1.f); }
+            else if (k == "--seq") { std::stringstream s(v); for (std::string t; std::getline(s, t, ',');) { int note; double on, len; float vv = -1; if (std::sscanf(t.c_str(), "%d@%lf:%lf:%f", &note, &on, &len, &vv) < 3) { std::fprintf(stderr, "bad --seq entry '%s'\n", t.c_str()); return 2; } n.push_back({ on, on + len, note, vv }); } }
             else if (k == "--hold") hold = std::atof(v.c_str()); else if (k == "--tail") tail = std::atof(v.c_str()); else if (k == "--bpm") bpm = std::atof(v.c_str());
             else if (k == "--vel") vel = (float) std::atof(v.c_str()); else if (k == "--wheel") wheel = (float) std::atof(v.c_str()); }
-        std::vector<TimedNote> n; for (int x : notes) n.push_back({ 0, hold, x, vel });
-        const auto a = render(p, n, hold + tail, bpm, wheel); writeWav(args[2], a);
+        if (n.empty()) for (int x : notes) n.push_back({ 0, hold, x, vel });
+        double end = 0; for (auto& x : n) { end = std::max(end, x.off); if (x.vel < 0) x.vel = vel; }
+        const auto a = render(p, n, end + tail, bpm, wheel); writeWav(args[2], a);
         std::printf("%s: %.1f%% of realtime, limiter %.1f dB\n", args[2].c_str(), a.cpu * 100, gainToDb(a.minLimiter));
         return 0;
     }

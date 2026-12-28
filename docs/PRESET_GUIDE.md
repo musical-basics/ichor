@@ -23,8 +23,18 @@ Leave reverb and delay as ambience: dry signal still leads unless the sound is a
 **Low end.** Bass below ~120 Hz stays mono: keep SUB centred with `rand` irrelevant, unison WIDTH low on the fundamental, or use
 `fx.util.bassmono`. Do not put reverb on the lows (use its LO CUT).
 
+**Sub phase.** An oscillator starts at PHASE 180 by default, which opposes the sub. With RAND at 0 and both in the same octave they partly cancel
+(two sines lose 11 dB). Set the oscillator's PHASE to 0 when it doubles the sub.
+
+**Movement on chords.** `random -> lfoN.phase` gives every voice its own LFO position, but on a chord those movements average out and the sound stands
+still. Add one slow Free LFO without random phase, shared by all voices, so the whole chord moves.
+
+**Vowel and Talkbox on moving vowels.** A narrow formant that glides past a single harmonic lifts it by 10 dB or more for a moment, which chirps, mostly
+on high notes with few harmonics. Keep RES near 0.1, MIX near 0.55 and lower MIX with `note`.
+
 **CPU.** Stay under ~15% in `--check`. 3 oscillators x 16 unison on a 12-voice pad is wasteful; 5-7 voices usually sounds the same.
 
-**Checking.** `ichor_render --check <files>` must report no `!!`. It plays the category phrase and measures loudness, brightness, low-end
+**Checking.** `ichor_render --render patch out.wav` plays notes, chords (`--notes`) or timed phrases (`--seq 36@0:0.4,48@0.5:0.4:1.0`), with `--macro 1=0.8` and
+`--wheel` to try other positions. `ichor_render --check <files>` must report no `!!`. It plays the category phrase and measures loudness, brightness, low-end
 mono, tail length, CPU, and the nearest neighbour (near-duplicates are flagged). Numbers cannot tell you a sound is good, so also reason about what
 each modulation does over time, render at low and high velocity, low and high notes, macros at 0 and 1, and look at levels and spectra for surprises.
