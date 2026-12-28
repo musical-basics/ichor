@@ -41,7 +41,7 @@ int main() {
     { Rig r; Patch p; set(p, "global.polyphony", 4); r.e->loadPatch(p); for (int i = 0; i < 9; ++i) r.note(40 + i); r.run(0.1); CHECK(r.e->ui.voices == 4, "polyphony %d", r.e->ui.voices.load()); }
     { Rig r; Patch p; set(p, "global.mode", VmMono); r.e->loadPatch(p); r.run(0.05); r.note(57).run(0.3); r.note(69).run(0.4); CHECK(r.e->ui.voices == 1, "mono voices"); CHECK(std::abs(r.pitch() - 440) < 2, "mono pitch %f", r.pitch());
       r.off(69).run(0.4); CHECK(std::abs(r.pitch() - 220) < 1.5, "mono returns to held key %f", r.pitch()); r.off(57).run(0.5); r.run(0.1); CHECK(r.peak() < 1e-4f, "mono stuck"); }
-    { Rig r; Patch p; set(p, "global.mode", VmLegato); set(p, "global.glide", 0.2f); r.e->loadPatch(p); r.run(0.05); r.note(57).run(0.3); r.note(69).run(0.05); CHECK(r.pitch() < 435, "no glide"); r.run(0.4); CHECK(std::abs(r.pitch() - 440) < 2, "glide end %f", r.pitch()); }
+    { Rig r; Patch p; set(p, "global.mode", VmLegato); set(p, "global.glide", 0.2f); r.e->loadPatch(p); r.run(0.05); r.note(57).run(0.3); r.note(69).run(0.05); CHECK(r.pitch() < 435, "no glide"); r.run(0.2); r.run(0.4); CHECK(std::abs(r.pitch() - 440) < 2, "glide end %f", r.pitch()); }
     { Rig r; r.ev->push({ 0, NoteEvent::Sustain, 0, 1 }); r.note(60).run(0.2); r.off(60).run(0.5); CHECK(r.peak() > 0.05f, "sustain pedal"); r.ev->push({ 0, NoteEvent::Sustain, 0, 0 }); r.run(0.5); r.run(0.1); CHECK(r.peak() < 1e-4f, "pedal up"); }
     { Rig r; r.ev->push({ 0, NoteEvent::PitchBend, 0, 1 }); r.note(69).run(0.1); r.run(0.5); CHECK(std::abs(r.pitch() - 493.88) < 2, "bend %f", r.pitch()); }
 
