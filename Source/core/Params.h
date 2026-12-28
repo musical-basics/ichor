@@ -1,0 +1,134 @@
+// The single source of truth for every parameter. JUCE-free.
+//
+// Every parameter has a flat index. DSP reads PLAIN values (Hz, seconds, dB,
+// choice index as float, 0/1) from a flat float array indexed by these
+// constants. Modulation happens in NORMALISED 0..1 space, then is converted.
+#pragma once
+#include "Names.h"
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace ichor {
+
+constexpr int kNumOsc = 3, kNumEnv = 4, kNumLfo = 8, kNumMacro = 8, kNumModSlots = 32;
+constexpr int kMaxVoices = 32;
+constexpr int kMaxUnison = 16;
+constexpr int kCtl = 32;             // control block: every DSP module renders 1..kCtl samples per call
+constexpr int kArpSteps = 32;
+
+enum class Curve : uint8_t { Linear, Log, Pow, Int, Choice, Bool };
+enum class Unit : uint8_t { None, Hz, Sec, Db, Percent, Semi, Cents, Octave, Pan, Degrees, Ratio, Bipolar };
+
+struct ParamDef {
+    std::string id;        // "osc1.cutoff"   stable, used in patches + host automation
+    std::string name;      // "Osc A Cutoff"  host-facing
+    std::string label;     // "CUTOFF"        short, for the UI
+    std::string section;   // "Osc A"         host-facing group
+    float min = 0, max = 1, def = 0;
+    Curve curve = Curve::Linear;
+    float exponent = 1;    // Curve::Pow: plain = min + (max-min) * norm^exponent
+    Unit unit = Unit::None;
+    const NameList* choices = nullptr;
+    bool modulatable = true;
+    bool stepped() const { return curve == Curve::Int || curve == Curve::Choice || curve == Curve::Bool; }
+};
+
+namespace P {
+
+// ---- wavetable oscillators A/B/C, each with its OWN filter ----
+enum OscP : int {
+    OscOn, OscTable, OscPos, OscOctave, OscSemi, OscFine, OscKeytrack, OscLevel, OscPan, OscPhase, OscPhaseRand,
+    OscUnison, OscDetune, OscBlend, OscWidth, OscWarp1, OscWarp1Amt, OscWarp2, OscWarp2Amt,
+    OscFiltOn, OscFiltType, OscCutoff, OscRes, OscDrive, OscVar, OscFiltMix, OscFiltKey, OscRoute, kOscCount
+};
+enum SubP : int { SubOn, SubShape, SubOctave, SubSemi, SubLevel, SubPan, SubRoute, kSubCount };
+enum NoiseP : int { NoiOn, NoiType, NoiLevel, NoiPan, NoiTone, NoiWidth, NoiKeytrack, NoiRoute, kNoiseCount };
+enum FiltP : int { FltOn, FltType, FltCutoff, FltRes, FltDrive, FltVar, FltMix, FltKey, kFiltCount };
+enum EnvP : int { EnvDelay, EnvAttack, EnvHold, EnvDecay, EnvSustain, EnvRelease, EnvACurve, EnvDCurve, EnvRCurve, kEnvCount };
+enum LfoP : int { LfoRate, LfoSync, LfoDiv, LfoModeP, LfoPhase, LfoRise, LfoDelay, LfoSmooth, kLfoCount };
+enum ArpP : int { ArpOn, ArpModeP, ArpDiv, ArpGate, ArpOctaves, ArpSwing, ArpLatch, ArpPattern, ArpLength, ArpVelAmt, ArpChance, ArpTranspose, kArpCount };
+enum GloP : int { GloVolume, GloPolyphony, GloVoiceMode, GloGlide, GloGlideMode, GloBendUp, GloBendDown, GloVelSens, GloTune, GloTranspose, GloLimiter, kGloCount };
+
+// ---- FX units. Index 0 is always On, index 1 is always Mix ----
+enum FxId : int { FxHyper, FxDist, FxFlanger, FxPhaser, FxChorus, FxDelay, FxComp, FxReverb, FxEq, FxFilter, FxCrush, FxTrem, FxShift, FxUtil, kNumFx };
+enum FxCommon : int { FxOn, FxMix };
+enum HypP : int { HypOn, HypMix, HypRate, HypDetune, HypVoices, HypDimSize, HypDimMix, kHypCount };
+enum DistP : int { DistOn, DistMix, DistMode, DistDrive, DistBias, DistFilt, DistFreq, DistMorph, DistQ, DistOut, kDistCount };
+enum FlaP : int { FlaOn, FlaMix, FlaRate, FlaSync, FlaDiv, FlaDepth, FlaDelay, FlaFeedback, FlaStereo, kFlaCount };
+enum PhaP : int { PhaOn, PhaMix, PhaRate, PhaSync, PhaDiv, PhaDepth, PhaFreq, PhaFeedback, PhaStages, PhaStereo, kPhaCount };
+enum ChoP : int { ChoOn, ChoMix, ChoRate, ChoSync, ChoDiv, ChoDelay1, ChoDelay2, ChoDepth, ChoFeedback, ChoTone, kChoCount };
+enum DelP : int { DelOn, DelMix, DelMode, DelSync, DelDivL, DelDivR, DelTimeL, DelTimeR, DelFeedback, DelLowCut, DelHighCut, DelWidth, DelDuck, kDelCount };
+enum CompP : int { CompOn, CompMix, CompThresh, CompRatio, CompAttack, CompRelease, CompGain, CompMulti, CompLow, CompMid, CompHigh, kCompCount };
+enum RevP : int { RevOn, RevMix, RevType, RevSize, RevDecay, RevPredelay, RevLowCut, RevDamp, RevWidth, RevModRate, RevModDepth, kRevCount };
+enum EqP : int { EqOn, EqMix, EqLowType, EqLowFreq, EqLowGain, EqLowQ, EqMidFreq, EqMidGain, EqMidQ, EqHighType, EqHighFreq, EqHighGain, EqHighQ, kEqCount };
+enum FfP : int { FfOn, FfMix, FfType, FfCutoff, FfRes, FfDrive, FfVar, kFfCount };
+enum CruP : int { CruOn, CruMix, CruBits, CruRate, CruJitter, CruTone, kCruCount };
+enum TreP : int { TreOn, TreMix, TreMode, TreRate, TreSync, TreDiv, TreDepth, TreShape, TreStereo, kTreCount };
+enum ShiP : int { ShiOn, ShiMix, ShiMode, ShiFreq, ShiFeedback, ShiStereo, kShiCount };
+enum UtiP : int { UtiOn, UtiMix, UtiWidth, UtiBassMono, UtiPan, UtiGain, kUtiCount };
+
+constexpr int kFxCounts[kNumFx] { kHypCount, kDistCount, kFlaCount, kPhaCount, kChoCount, kDelCount, kCompCount,
+                                  kRevCount, kEqCount, kFfCount, kCruCount, kTreCount, kShiCount, kUtiCount };
+
+constexpr int OscBase   = 0;
+constexpr int SubBase   = OscBase + kNumOsc * kOscCount;
+constexpr int NoiseBase = SubBase + kSubCount;
+constexpr int FiltBase  = NoiseBase + kNoiseCount;       // main (per-voice) filter
+constexpr int EnvBase   = FiltBase + kFiltCount;
+constexpr int LfoBase   = EnvBase + kNumEnv * kEnvCount;
+constexpr int MacroBase = LfoBase + kNumLfo * kLfoCount;
+constexpr int AmtBase   = MacroBase + kNumMacro;         // matrix slot amounts (-1..1), themselves modulatable
+constexpr int ArpBase   = AmtBase + kNumModSlots;
+constexpr int GloBase   = ArpBase + kArpCount;
+constexpr int FxBase    = GloBase + kGloCount;
+
+constexpr int osc(int i, int p)   { return OscBase + i * kOscCount + p; }
+constexpr int sub(int p)          { return SubBase + p; }
+constexpr int noise(int p)        { return NoiseBase + p; }
+constexpr int filt(int p)         { return FiltBase + p; }
+constexpr int env(int i, int p)   { return EnvBase + i * kEnvCount + p; }
+constexpr int lfo(int i, int p)   { return LfoBase + i * kLfoCount + p; }
+constexpr int macro(int i)        { return MacroBase + i; }
+constexpr int amt(int slot)       { return AmtBase + slot; }
+constexpr int arp(int p)          { return ArpBase + p; }
+constexpr int glo(int p)          { return GloBase + p; }
+constexpr int fxBase(int unit)    { int b = FxBase; for (int i = 0; i < unit; ++i) b += kFxCounts[i]; return b; }
+constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
+
+} // namespace P
+
+constexpr int kNumParams = P::fxBase(P::kNumFx);
+
+const std::vector<ParamDef>& paramDefs();              // size() == kNumParams
+inline const ParamDef& paramDef(int i) { return paramDefs()[(size_t) i]; }
+int paramIndex(std::string_view id);                   // -1 if unknown
+
+float toPlain(int index, float norm);                  // clamps, snaps stepped params
+float toNorm(int index, float plain);                  // clamps
+inline float defaultNorm(int index) { return toNorm(index, paramDef(index).def); }
+
+std::string formatValue(int index, float plain);                         // "1.20 kHz", "LP 24", "On"
+std::optional<float> parseValue(int index, std::string_view text);       // accepts what formatValue emits, bare numbers, choice names
+
+// FX unit identity
+const char* fxKey(int unit);    // "hyper", "dist", ... used in ids ("fx.dist.drive") and fx.order
+const char* fxName(int unit);   // "Hyper / Dimension"
+int fxFromKey(std::string_view key);
+
+// ---- modulation sources ----
+enum ModSource : int {
+    SrcNone,
+    SrcEnv1, SrcEnv2, SrcEnv3, SrcEnv4,
+    SrcLfo1, SrcLfo2, SrcLfo3, SrcLfo4, SrcLfo5, SrcLfo6, SrcLfo7, SrcLfo8,
+    SrcMacro1, SrcMacro2, SrcMacro3, SrcMacro4, SrcMacro5, SrcMacro6, SrcMacro7, SrcMacro8,
+    SrcVelocity, SrcNote, SrcModWheel, SrcPitchBend, SrcAftertouch, SrcRandom, SrcAlternate, SrcConstant,
+    kNumSources
+};
+struct ModSourceInfo { const char* id; const char* name; const char* shortName; bool bipolar; };
+const ModSourceInfo& modSourceInfo(int src);   // bipolar: natural range is -1..1 (note, pitchbend)
+int modSourceFromId(std::string_view id);      // SrcNone if unknown
+
+} // namespace ichor

@@ -1,0 +1,49 @@
+// Core contract: parameter mapping and patch round-trips.
+#include "core/Patch.h"
+#include <cmath>
+#include <cstdio>
+#include <set>
+using namespace ichor;
+static int fails = 0;
+#define CHECK(c, ...) do { if (! (c)) { ++fails; std::printf("FAIL %s:%d  ", __FILE__, __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
+
+int main() {
+    std::set<std::string> ids, names;
+    for (int i = 0; i < kNumParams; ++i) {
+        const auto& d = paramDef(i);
+        CHECK(ids.insert(d.id).second, "duplicate id %s", d.id.c_str());
+        CHECK(names.insert(d.name).second, "duplicate name %s", d.name.c_str());
+        CHECK(paramIndex(d.id) == i, "index %s", d.id.c_str());
+        CHECK(std::abs(toPlain(i, toNorm(i, d.def)) - d.def) <= 1e-3f * std::max(1.f, std::abs(d.def)), "default roundtrip %s", d.id.c_str());
+        for (float n : { 0.f, 0.13f, 0.5f, 0.77f, 1.f }) {
+            const float v = toPlain(i, n);
+            CHECK(v >= d.min - 1e-3f * std::abs(d.min) && v <= d.max * 1.0001f + 1e-6f, "range %s", d.id.c_str());
+            CHECK(std::abs(toPlain(i, toNorm(i, v)) - v) <= 2e-3f * std::max(1.f, std::abs(v)), "roundtrip %s at %f", d.id.c_str(), n);
+            const auto back = parseValue(i, formatValue(i, v));
+            CHECK(back.has_value(), "format/parse %s '%s'", d.id.c_str(), formatValue(i, v).c_str());
+        }
+    }
+    for (float n : { NAN, -3.f, 9.f }) CHECK(std::isfinite(toPlain(5, n)), "non-finite input");
+
+    // full random round trip through text
+    Patch p; uint32_t s = 1;
+    auto rnd = [&] { s = s * 1664525u + 1013904223u; return (float) (s >> 8) / 16777216.f; };
+    for (int i = 0; i < kNumParams; ++i) p.values[(size_t) i] = toPlain(i, rnd());
+    for (int k = 0; k < kNumModSlots; ++k) { int d; do d = (int) (rnd() * (kNumParams - 1)); while (! paramDef(d).modulatable);
+        p.routes[(size_t) k] = { 1 + (int) (rnd() * (kNumSources - 2)), d, (int) (rnd() * (kNumSources - 1)), rnd() > .5f }; }
+    for (int i = 0; i < kNumLfo; ++i) p.lfoShapes[(size_t) i] = LfoShape::named(LfoShape::names()[(size_t) i]);
+    for (auto& a : p.arpSteps) a = { rnd() > .3f, false, rnd(), (int) (rnd() * 24) - 12 };
+    std::swap(p.fxOrder[0], p.fxOrder[9]); p.name = "Round = Trip"; p.macroNames[2] = "WOBBLE";
+    Patch q; std::string err;
+    CHECK(q.fromText(p.toText(), &err), "%s", err.c_str());
+    for (int i = 0; i < kNumParams; ++i) CHECK(q.values[(size_t) i] == p.values[(size_t) i], "value %s %.9g %.9g", paramDef(i).id.c_str(), p.values[(size_t) i], q.values[(size_t) i]);
+    CHECK(q.routes == p.routes && q.lfoShapes == p.lfoShapes && q.arpSteps == p.arpSteps && q.fxOrder == p.fxOrder, "structure");
+    CHECK(q.name == p.name && q.macroNames == p.macroNames, "names");
+
+    err.clear();
+    CHECK(! q.fromText("ichor 1\nosc1.cutoff = banana\nnope = 3\nosc1.level = 0.5\nmod = lfo9 -> osc1.pos : 1\nosc1.level = 7", &err), "should fail");
+    CHECK(q.values[(size_t) P::osc(0, P::OscLevel)] == 1.f, "clamped");
+    CHECK(! q.fromText("\x00\x01garbage", nullptr), "garbage");
+    std::printf("%d params, %d failures\n", kNumParams, fails);
+    return fails != 0;
+}
