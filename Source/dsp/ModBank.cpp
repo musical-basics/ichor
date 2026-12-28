@@ -1,0 +1,80 @@
+#include "ModBank.h"
+#include <cstring>
+
+namespace ichor {
+
+void ModBank::prepare(double sr) {
+    for (auto& e : env) e.prepare(sr);
+    for (auto& l : lfo) l.prepare(sr);
+    for (int i = 0; i < kNumParams; ++i) val[(size_t) i] = paramDef(i).def;
+    src[SrcConstant] = 1;
+}
+
+void ModBank::noteOn(const ModContext& c, int note, float velocity, float random, bool alternate, bool fromZero) {
+    src[SrcVelocity] = velocity;
+    src[SrcRandom] = random;
+    src[SrcAlternate] = alternate ? 1.f : 0.f;
+    src[SrcConstant] = 1;
+    retune(note);
+    for (int i = 0; i < kNumEnv; ++i) env[(size_t) i].noteOn(fromZero);
+    for (int i = 0; i < kNumLfo; ++i) {
+        const float* p = &val[(size_t) P::lfo(i, 0)];
+        if (fromZero) std::memcpy(&val[(size_t) P::lfo(i, 0)], c.basePlain + P::lfo(i, 0), sizeof(float) * P::kLfoCount);
+        lfo[(size_t) i].noteOn(p);
+        const bool fadesIn = p[P::LfoDelay] > 0 || p[P::LfoRise] > 0;
+        const float phase = asInt(p[P::LfoModeP]) == LfoFree ? c.freePhase[(size_t) i] : lfo[(size_t) i].phase();
+        src[(size_t) (SrcLfo1 + i)] = fadesIn ? 0.f : c.st->lfo[(size_t) i].at(phase);
+    }
+    for (int i = 0; i < kNumEnv; ++i) src[(size_t) (SrcEnv1 + i)] = env[(size_t) i].value();
+    evaluate(c);
+}
+
+void ModBank::process(const ModContext& c, float* ampOut, int n) {
+    for (int i = 0; i < kNumEnv; ++i)
+        src[(size_t) (SrcEnv1 + i)] = env[(size_t) i].process(&val[(size_t) P::env(i, 0)], i == 0 ? ampOut : nullptr, n);
+    for (int i = 0; i < kNumLfo; ++i)
+        src[(size_t) (SrcLfo1 + i)] = lfo[(size_t) i].process(&val[(size_t) P::lfo(i, 0)], c.st->lfo[(size_t) i], c.t, c.freePhase[(size_t) i], n);
+    evaluate(c);
+}
+
+void ModBank::evaluate(const ModContext& c) {
+    src[SrcModWheel] = c.wheel;
+    src[SrcPitchBend] = c.bend;
+    src[SrcAftertouch] = c.aftertouch;
+
+    std::memcpy(val.data(), c.basePlain, sizeof(float) * (size_t) kNumParams);
+    numDest = 0;
+
+    auto sourceValue = [this](int s, bool bipolar) {
+        // Macros are parameters, so they can be modulated themselves; read the live value.
+        const float v = s >= SrcMacro1 && s <= SrcMacro8 ? val[(size_t) P::macro(s - SrcMacro1)] : src[(size_t) s];
+        return bipolar && ! modSourceInfo(s).bipolar ? v * 2.f - 1.f : v;
+    };
+    auto run = [&](auto&& wantsDest) {
+        const int first = numDest;
+        for (int s = 0; s < kNumModSlots; ++s) {
+            const auto& r = c.st->routes[(size_t) s];
+            if (! r.active() || ! wantsDest(r.dest)) continue;
+            const float amount = val[(size_t) P::amt(s)];
+            if (amount == 0.f) continue;
+            float o = amount * sourceValue(r.source, r.bipolar);
+            if (r.aux != SrcNone) o *= sourceValue(r.aux, false);
+            int k = first;
+            while (k < numDest && dest[(size_t) k] != r.dest) ++k;
+            if (k == numDest) { dest[(size_t) k] = r.dest; offset[(size_t) k] = 0; ++numDest; }
+            offset[(size_t) k] += o;
+        }
+        for (int k = first; k < numDest; ++k) {
+            const int d = dest[(size_t) k];
+            val[(size_t) d] = toPlain(d, c.baseNorm[d] + offset[(size_t) k]);
+        }
+    };
+    // Dependencies first: macros, then matrix amounts, then everything else.
+    auto isMacro = [](int d) { return d >= P::MacroBase && d < P::MacroBase + kNumMacro; };
+    auto isAmount = [](int d) { return d >= P::AmtBase && d < P::AmtBase + kNumModSlots; };
+    run(isMacro);
+    run(isAmount);
+    run([&](int d) { return ! isMacro(d) && ! isAmount(d); });
+}
+
+} // namespace ichor

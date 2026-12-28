@@ -1,0 +1,47 @@
+#pragma once
+#include "Filter.h"
+#include "ModBank.h"
+#include "SubNoise.h"
+#include "WavetableOsc.h"
+
+namespace ichor {
+
+struct VoiceBuses { float *fxL, *fxR, *dirL, *dirR; };
+
+class Voice {
+public:
+    void prepare(double sampleRate);
+    void start(const ModContext&, int note, float velocity, float glideFrom, bool glide, uint32_t seed, bool alternate, uint64_t age);
+    // Mono/legato note change on a sounding voice. retrigger restarts envelopes from their current level.
+    void change(const ModContext&, int note, float velocity, bool glide, bool retrigger, uint32_t seed, bool alternate);
+    void release() { gate = false; pedal = false; mods.noteOff(); }
+    void fadeOut() { fading = true; gate = false; }
+    void kill();
+    void render(const ModContext&, const std::array<const Wavetable*, kNumOsc>& tables, const VoiceBuses&, int n);
+
+    bool active() const { return on; }
+    float currentPitch() const { return pitch; }
+
+    int note = 60;
+    bool gate = false, pedal = false, fading = false;
+    uint64_t age = 0;
+    ModBank mods;
+
+private:
+    struct Slot { bool on = false, filterOn = false; };
+    void runFilter(StereoFilter& f, bool want, bool& was, FilterParams fp, float* L, float* R, int n);
+
+    double sr = 44100;
+    bool on = false;
+    float vel = 1, fadeGain = 1, velGain = 1;
+    float pitch = 60, glideStart = 60, glideT = 1;
+    std::array<WavetableOsc, kNumOsc> osc;
+    std::array<StereoFilter, kNumOsc> oscFilter;
+    std::array<Slot, kNumOsc> slot {};
+    SubOsc sub; NoiseOsc noise; StereoFilter mainFilter;
+    bool subOn = false, noiseOn = false, mainOn = false;
+    alignas(64) std::array<std::array<float, kCtl>, kNumOsc> oscMono {};
+    alignas(64) std::array<float, kCtl> subMono {}, noiseMono {};
+};
+
+} // namespace ichor

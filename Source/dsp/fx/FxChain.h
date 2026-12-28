@@ -1,0 +1,22 @@
+#pragma once
+#include "Fx.h"
+
+namespace ichor {
+
+class FxChain {
+public:
+    FxChain();
+    void prepare(double sampleRate);
+    void reset();
+    // vals: full PLAIN parameter array
+    void process(float* L, float* R, int n, const float* vals, const std::array<int, P::kNumFx>& order, const Transport&);
+private:
+    std::array<std::unique_ptr<FxUnit>, P::kNumFx> units;
+    std::array<float, P::kNumFx> fade {};
+    std::array<int, P::kNumFx> current {};
+    float dip = 1;                       // chain-wide fade used to hide a reorder
+    double sr = 44100;
+    bool started = false;
+};
+
+} // namespace ichor

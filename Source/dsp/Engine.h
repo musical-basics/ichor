@@ -1,0 +1,85 @@
+// The complete synth: MIDI in, stereo out. JUCE-free; the plugin and the command
+// line tools both drive this class.
+#pragma once
+#include "Arp.h"
+#include "Voice.h"
+#include "fx/FxChain.h"
+#include <atomic>
+#include <memory>
+
+namespace ichor {
+
+class Engine {
+public:
+    Engine();
+    void prepare(double sampleRate);           // not on the audio thread
+    void reset();                              // silence everything (audio thread, or while not processing)
+
+    // ---- any thread ----
+    void setParamNorm(int index, float value) { base[(size_t) index].store(value, std::memory_order_relaxed); }
+    float getParamNorm(int index) const { return base[(size_t) index].load(std::memory_order_relaxed); }
+
+    // ---- message thread ----
+    void setStructure(const Patch&);           // routes, LFO shapes, arp steps, FX order
+    void loadPatch(const Patch&);              // builds needed tables, sets every parameter + structure, cuts ringing notes
+
+    // ---- audio thread ----
+    void process(float* L, float* R, int numSamples, const EventList& midi, const Transport&);
+
+    // ---- UI telemetry: written by the audio thread, relaxed reads anywhere ----
+    struct Telemetry {
+        std::array<std::atomic<float>, kNumParams> modOffset {};   // live modulation in normalised units, 0 when unmodulated
+        std::array<std::atomic<float>, kNumSources> source {};
+        std::array<std::atomic<float>, kNumLfo> lfoPhase {};
+        std::array<std::atomic<int>, kNumEnv> envStage {};         // Envelope::Stage
+        std::array<std::atomic<float>, kNumEnv> envProgress {};
+        std::atomic<float> peakL { 0 }, peakR { 0 }, limiterGain { 1 };
+        std::atomic<int> voices { 0 }, arpStep { -1 };
+        static constexpr int kScope = 8192;                        // power of two
+        std::array<std::atomic<float>, kScope> scopeL {}, scopeR {};
+        std::atomic<uint32_t> scopeWrite { 0 };                    // total samples written
+    };
+    Telemetry ui;
+
+private:
+    void renderBlock(float* L, float* R, int n);
+    void handle(const NoteEvent&);
+    void noteOn(int note, float velocity);
+    void noteOff(int note);
+    void releaseAll();
+    void smoothParams(int n);
+    void pullStructure();
+    Voice& allocate();
+    void publish();
+
+    static constexpr int kPool = kMaxVoices + 12;      // spare voices let stolen notes fade instead of clicking
+    double sr = 44100;
+    std::array<std::atomic<float>, kNumParams> base {};
+    alignas(64) std::array<float, kNumParams> norm {}, plain {};
+    std::array<bool, kNumParams> stepped {};
+    std::atomic<bool> snap { true }, flush { false };
+
+    Structure st, pending;
+    std::atomic<bool> hasPending { false };
+    std::atomic_flag pendingLock = ATOMIC_FLAG_INIT;
+
+    std::array<Voice, kPool> voices;
+    ModBank global;
+    std::array<GlobalLfoPhase, kNumLfo> freeLfo;
+    std::array<const Wavetable*, kNumOsc> tables {};
+    Arpeggiator arp;
+    EventList events;
+    FxChain fx;
+    ModContext ctx;
+
+    struct Held { int note; float vel; };
+    std::array<Held, 128> held {}; int numHeld = 0;
+    bool sustain = false, alternate = false;
+    float lastPitch = 60, bendTarget = 0;
+    uint64_t age = 0; uint32_t noteCount = 0;
+    int newest = -1;
+    float volume = -1, limEnv = 0;
+    float dcL = 0, dcR = 0, dcxL = 0, dcxR = 0;
+};
+
+} // namespace ichor
