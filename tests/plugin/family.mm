@@ -1,10 +1,13 @@
 // Our plugins together in one program, as they stand in one song:   plugin_family A.vst3 B.vst3 C.component ...
 // Loads all of them, in the order given and backwards, for playing and for an export; lets them sound in turns, saves and restores their states, unloads them in both orders and starts
 // again. What each plays must be finite and loud enough. Then a song is exported twice, with somebody playing in between: Ichor must give the same file, to the bit.
-// No window, no sound device, nothing is installed.
-#include <AudioToolbox/AudioToolbox.h>
+// Their editors are opened in a view that belongs to no window: there Ichor 1.1.2 crashed, because this host shows its own JUCE symbols (it must: do not link it with
+// -no_exported_symbols). No window, no sound device, nothing is installed.
 #include <juce_audio_utils/juce_audio_utils.h>
+#import <AudioToolbox/AudioToolbox.h>
+#import <Cocoa/Cocoa.h>
 #include <cstdio>
+#include <objc/runtime.h>
 
 namespace {
 int fails = 0;
@@ -12,7 +15,23 @@ int fails = 0;
 constexpr double kRate = 48000; constexpr int kBlock = 512, kBlocks = 80;
 void pump(int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil(ms); }
 
-struct Loaded { juce::String name; std::unique_ptr<juce::AudioPluginInstance> p; float peak = 0; std::vector<float> out; };
+struct Loaded { juce::String name; std::unique_ptr<juce::AudioPluginInstance> p; float peak = 0; std::vector<float> out; std::unique_ptr<juce::AudioProcessorEditor> editor; NSView* view = nil; };
+
+// A window would lie on top of somebody's work: rather no test at all.
+id noWindow(id, SEL, CGRect, unsigned long, unsigned long, BOOL) { std::printf("FAIL: a window was about to open\n"); std::fflush(stdout); std::_Exit(3); }
+void forbidWindows() { method_setImplementation(class_getInstanceMethod(objc_getClass("NSWindow"), sel_registerName("initWithContentRect:styleMask:backing:defer:")), reinterpret_cast<IMP>(noWindow)); }
+void open(Loaded& x) {
+    static NSView* const all = [[NSView alloc] initWithFrame: NSMakeRect(0, 0, 2400, 1600)];
+    x.editor.reset(x.p->createEditorAndMakeActive()); CHECK(x.editor != nullptr, "%s has no editor", x.name.toRawUTF8()); if (x.editor == nullptr) return;
+    x.view = [[NSView alloc] initWithFrame: NSMakeRect(0, 0, 1200, 800)]; [all addSubview: x.view]; x.editor->setVisible(true); x.editor->addToDesktop(0, (void*) x.view); pump(30);
+}
+int colours(Loaded& x) {                                         // in the picture of the editor; one or two mean that nothing was drawn
+    if (x.view == nil) return 0;
+    NSBitmapImageRep* r = [x.view bitmapImageRepForCachingDisplayInRect: x.view.bounds]; if (r == nil || r.bitmapData == nullptr) return 0; [x.view cacheDisplayInRect: x.view.bounds toBitmapImageRep: r];
+    std::set<juce::uint32> c; for (NSInteger y = 0; y < r.pixelsHigh; y += 7) for (NSInteger i = 0; i + 4 < r.bytesPerRow; i += 28) c.insert(*(const juce::uint32*) (r.bitmapData + y * r.bytesPerRow + i) & 0xf0f0f0f0u);
+    return (int) c.size();
+}
+void shut(Loaded& x) { if (x.editor == nullptr) return; x.editor->removeFromDesktop(); x.editor = nullptr; [x.view removeFromSuperview]; [x.view release]; x.view = nil; }
 
 std::unique_ptr<juce::AudioPluginInstance> make(juce::AudioPluginFormat& format, const juce::String& id) {
     juce::OwnedArray<juce::PluginDescription> found; juce::String error; format.findAllTypesForFile(found, id);
@@ -62,7 +81,7 @@ struct Song final : juce::AudioPlayHead {
 void run(Loaded& x, Song& s, double from, int blocks) { x.out.clear(); s.playing = true; for (int k = 0; k < blocks; ++k) { s.beat = from + k * kBlock * 2 / kRate; block(x, k); } s.playing = false; }
 double difference(const std::vector<float>& a, const std::vector<float>& b) { double d = 0, e = 0; for (size_t i = 0; i < a.size(); ++i) { const double q = a[i] - (double) b[i]; d += q * q; e += a[i] * (double) a[i]; } return d == 0 ? -300 : 10 * std::log10(d / (e + 1e-20)); }
 void exports(const juce::File& f) {
-    Song song; Loaded x { f.getFileName(), load(f), 0, {} }; if (x.p == nullptr) return;
+    Song song; Loaded x { f.getFileName(), load(f), 0, {}, {}, nil }; if (x.p == nullptr) return;
     x.p->setPlayHead(&song); start(x, false); run(x, song, 0, kBlocks); const auto heard = x.out; std::vector<float> files[2];
     for (auto& out : files) {
         start(x, false); run(x, song, 3.3, 41); for (int k = 0; k < 7; ++k) block(x, k);                       // somebody plays, and leaves with the keys down
@@ -77,20 +96,22 @@ void exports(const juce::File& f) {
 
 int main(int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IOLBF, 0);                    // so that a crash does not take the last lines with it
-    const juce::ScopedJuceInitialiser_GUI juceIsHere; juce::Array<juce::File> files;
+    const juce::ScopedJuceInitialiser_GUI juceIsHere; forbidWindows(); juce::Array<juce::File> files;
     for (int i = 1; i < argc; ++i) files.add(juce::File(juce::String::fromUTF8(argv[i])));
     if (files.isEmpty()) { std::printf("plugin_family PLUGIN...\n"); return 2; }
     for (const bool backwards : { false, true }) for (const bool offline : { false, true }) for (int round = 0; round < 2; ++round) {
         std::printf("%s, %s, round %d:", backwards ? "backwards" : "as given", offline ? "offline" : "live", round + 1);
         std::vector<Loaded> all;
-        for (int i = 0; i < files.size(); ++i) { const auto& f = files[backwards ? files.size() - 1 - i : i]; Loaded x { f.getFileName(), load(f), 0, {} }; if (x.p == nullptr) return 1; std::printf(" %s", x.name.toRawUTF8()); all.push_back(std::move(x)); }
+        for (int i = 0; i < files.size(); ++i) { const auto& f = files[backwards ? files.size() - 1 - i : i]; Loaded x { f.getFileName(), load(f), 0, {}, {}, nil }; if (x.p == nullptr) return 1; std::printf(" %s", x.name.toRawUTF8()); all.push_back(std::move(x)); }
         std::printf("\n"); pump(50);
         for (auto& x : all) { talk(x); start(x, offline); }
+        for (auto& x : all) open(x);
         for (int k = 0; k < kBlocks; ++k) for (auto& x : all) block(x, k);
-        for (auto& x : all) sound(x, "together"); 
+        for (auto& x : all) sound(x, "together");
+        pump(40); for (auto& x : all) CHECK(colours(x) > 8, "%s draws nothing", x.name.toRawUTF8());
         for (auto& x : all) talk(x);
         if (round == 0) std::reverse(all.begin(), all.end());    // unload in both orders
-        while (! all.empty()) { all.pop_back(); pump(10); for (auto& x : all) { x.peak = 0; for (int k = 0; k < 16; ++k) block(x, k); sound(x, "after another one was removed"); } }
+        while (! all.empty()) { shut(all.back()); all.pop_back(); pump(10); for (auto& x : all) { x.peak = 0; for (int k = 0; k < 16; ++k) block(x, k); sound(x, "after another one was removed"); } }
     }
     for (const auto& f : files) exports(f);
     pump(100); std::printf("%d faults\n", fails); return fails != 0;
