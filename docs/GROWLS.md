@@ -84,3 +84,16 @@ Three growls, one phrase, to choose a direction from: `listening_set.py ichor_re
   from 1.5 kHz to 350 Hz. Behind it the distortion gives less presence (16.5 to 9.1 %). On the talker and the roar the same settings hardly changed any number.
 - Resampled (two beats, 64 frames), the three come back within 1.5 to 1.8 dB of themselves by `measure.py`'s distance, at a tenth to a fifth of the CPU. That is the
   starting point for a second mouth and clip: `ichor_render --resample`, see docs/WAVETABLES.md.
+
+## Reworked (`tools/growl/next`): more body, no spits
+
+| whole sound | body | mouth | swing | spit | dens | pres / air % |
+|---|---|---|---|---|---|---|
+| Talking, early > next | -23.6 > -13.0 | 16.3 > 17.8 | 22.0 > 22.6 | 1.1 > 0.7 | -2.4 > -2.2 | 9.8 > 7.8 / 3.0 > 3.0 |
+| Robot | -14.9 > -13.9 | 13.0 > 17.2 | 18.8 > 18.3 | 3.6 > 1.1 | -3.5 > -4.0 | 16.5 > 16.8 / 3.0 > 2.5 |
+| Roar | -21.2 > -12.5 | 10.9 > 13.9 | 18.1 > 21.5 | 6.7 > 1.8 | -4.7 > -3.7 | 14.9 > 12.5 / 2.7 > 2.9 |
+
+- **Body**: clip > mouth > clip > *a bell at 180 Hz, Q 0.3, +14 to +24 dB* > one soft last clip. Lows lifted *before* a hard clip come out as thin as before, presumably because the loud
+  mids own the clipper. A layer on Direct Out also works but costs density, because its peaks add to a flat-topped sound. Use it only when the mouth closes high (the robot's does).
+- **Spits**: slow envelopes on the mouth pile up in fast rolls of a mono sound, and level-dependent shapers (Sine Shape, folds) behind a comb burst when a tooth rings up.
+- `spit` holds for this phrase, not for every pitch: up to 5 dB in the roar three semitones lower.

@@ -1,0 +1,128 @@
+ichor 1
+name = Robot
+# listen: A machine voice: it chatters in even, very fast steps like a stuck robot, and the metal ring under it stays in tune with the note.
+category = Bass
+author = Ichor
+desc = Listening take, second version. A clipped pulse in combs tuned to the note, their teeth stepping in fifths and octaves, a small mouth snapping open and shut in 16th triplets between two different clips. The second oscillator steps along below it as the chest.
+
+osc1.table = Analog Square
+osc1.pos = 0.3
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.22
+osc1.filter = On
+osc1.ftype = Vowel
+osc1.cutoff = 1100
+osc1.res = 0.6
+osc1.drive = 0.5
+osc1.var = 0.1
+
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.3
+osc2.level = 0.56
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.1
+osc2.filter = On
+osc2.ftype = BP 24
+osc2.cutoff = 140
+osc2.res = 0.6
+osc2.route = Direct Out
+osc2.drive = 0.4
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.8
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Comb +
+filter.cutoff = 523.25
+filter.key = 1
+filter.res = 0.9
+filter.var = 0.1
+filter.drive = 0.3
+filter.mix = 1
+
+env1.attack = 0.003
+env1.release = 0.02
+env3.attack = 0.001
+env3.decay = 0.1
+env3.sustain = 1
+env3.release = 0.03
+
+lfo1.div = 1/4
+lfo1.mode = Trigger
+lfo1.shape = 0.00000,0.0000,0; 0.16667,0.0000,0; 0.16667,0.5000,0; 0.33333,0.5000,0; 0.33333,0.2917,0; 0.50000,0.2917,0; 0.50000,0.7917,0; 0.66667,0.7917,0; 0.66667,0.0000,0; 0.83333,0.0000,0; 0.83333,1.0000,0; 1.00000,1.0000,0
+lfo1.smooth = 0.04
+lfo2.div = 1/16T
+lfo2.mode = Trigger
+lfo2.shape = 0,1,0; 0.45,0.9,0; 0.55,0,0; 1,0,0
+lfo2.smooth = 0.02
+
+mod1 = lfo1 -> filter.cutoff : 0.2
+mod2 = lfo1 -> osc2.cutoff : 0.1
+mod3 = lfo2 -> osc1.var : 0.6
+mod4 = lfo2 -> osc1.warp1amt : 0.2
+mod5 = note -> fx.flanger.delay : -0.3405
+mod6 = lfo2 -> fx.filter.cutoff : 0.166
+mod7 = env3 -> fx.util.gain : 0.33
+mod8 = lfo2 -> osc2.level : 0.56
+
+global.mode = Mono
+global.glide = 0.03
+global.glidemode = Always
+global.velsens = 0.2
+global.volume = 3.5
+
+fx.order = dist, flanger, filter, dist2, comp, eq, filter2, util
+fx.dist.on = On
+fx.dist.mode = Diode 2
+fx.dist.drive = 0.5
+fx.flanger.on = On
+fx.flanger.mix = 0.7
+fx.flanger.depth = 0
+fx.flanger.delay = 0.0001000
+fx.flanger.feedback = -0.92
+fx.flanger.stereo = 0
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 180
+fx.eq.lowq = 0.3
+fx.dist2.on = On
+fx.dist2.mode = Hard Clip
+fx.dist2.drive = 0.7
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.res = 0
+fx.filter2.cutoff = 15000
+fx.filter2.drive = 0.6
+fx.util.on = On
+fx.util.width = 0
+fx.filter.on = On
+fx.filter.type = BP 24
+fx.filter.res = 0.7
+fx.filter.mix = 1
+fx.filter.cutoff = 650
+fx.util.gain = -20.6
+fx.eq.lowgain = 20
+fx.dist2.filter = Post
+fx.dist2.morph = 1
+fx.dist2.freq = 95
+fx.dist2.q = 0.1
+fx.eq.highgain = 7
+fx.eq.highfreq = 6000
+fx.eq.highq = 0.3

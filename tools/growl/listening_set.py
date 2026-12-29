@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renders a numbered listening set of growls. numpy only.
 
-  listening_set.py ICHOR_RENDER OUT_FOLDER patch1.ichor patch2.ichor ...
+  listening_set.py ICHOR_RENDER OUT_FOLDER [--intro "a sentence for the top of the list"] patch1.ichor patch2.ichor ...
 
 Every patch plays the same phrase, once alone (01-name.wav) and once over a plain drum beat (01-name-with-beat.wav), all files equally loud.
 The name is the patch's `name`; the line on what to listen for is the comment right after it, "# listen: ...". The list goes to OUT_FOLDER/READ ME.txt.
@@ -64,7 +64,7 @@ def save(path, x):
     with open(path, 'xb') as f: f.write(b'RIFF' + i(36 + len(b), 4) + b'WAVEfmt ' + i(16, 4) + i(1, 2) + i(2, 2) + i(SR, 4) + i(SR * 6, 4) + i(6, 2) + i(24, 2) + b'data' + i(len(b), 4) + b)
 
 
-def main(tool, out, patches):
+def main(tool, out, patches, intro=''):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); files, lines, dr, dk = [], [], drums(), duck(); dr *= 10 ** ((-15.5 - ms.lufs(dr, SR)) / 20)
     for k, p in enumerate(patches, 1):
         text = Path(p).read_text(); name = re.search(r'^name = (.+)$', text, re.M)[1]; listen = re.search(r'^# listen: (.+)$', text, re.M); base = '%02d-%s' % (k, re.sub(r'\W+', '-', name.lower()).strip('-'))
@@ -74,9 +74,11 @@ def main(tool, out, patches):
     for f, x in files:
         y = x * 10 ** ((level - ms.lufs(x, SR)) / 20); save(out / f, y); print('%-34s %6.1f LUFS  peak %5.1f dBFS' % (f, ms.lufs(y, SR), 20 * np.log10(np.abs(y).max())))
     with open(out / 'READ ME.txt', 'x') as f:
-        f.write('Every growl plays the same phrase, %g bpm, once alone and once over a plain beat. All files are equally loud (%.1f LUFS).\nPlease use headphones or speakers with bass, not the laptop.\n\n%s\n' % (BPM, level, '\n'.join(lines)))
+        f.write((intro + '\n\n' if intro else '') + 'Every growl plays the same phrase, %g bpm, once alone and once over a plain beat. All files are equally loud (%.1f LUFS).\nPlease use headphones or speakers with bass, not the laptop.\n\n%s\n' % (BPM, level, '\n'.join(lines)))
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 4: sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3:])
+    a = sys.argv[1:]; intro = ''
+    if '--intro' in a: k = a.index('--intro'); intro = a[k + 1]; del a[k:k + 2]
+    if len(a) < 3: sys.exit(__doc__)
+    main(a[0], a[1], a[2:], intro)
