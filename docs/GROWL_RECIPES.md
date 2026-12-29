@@ -1,0 +1,71 @@
+# Eight machine growls and screeches: the recipes
+
+Lionel on `growls0b` (29 December 2026): "i think robot is closest. the other ones sound cheesy. maybe they need to add dirtier effects and also have more
+bass. they also need more movement and more intentinoally modeling of dubstep growls and screeches."
+
+So: machines and metal, no voices. Broken and aggressive, not merely bright. A bar is a phrase of different hits, not one patch repeated. The recipe comes first, the
+patch is built to it, and whoever changes the patch changes the recipe. Files: `tools/growl/set1/NN-name.ichor` with its `NN-name.score` (played by `tools/growl/drop.py`).
+
+## How the real ones work
+
+At 145 bpm: 1/4 = 414 ms, 1/8 = 207, 1/8T = 138, 1/16 = 103, 1/16T = 69, 1/32 = 52, 1/32T = 34, 1/64 = 26. One step of a score is 34.5 ms.
+
+1. **Types that people name**: square or "flow" bounce, metallic robot chop (comb), gunshot (short, pitch dive, hard front), machine gun (stutters), tearout sustain (long,
+   dirty, slow movement), screech. A drop answers one with another: 1 or 2 bars of a main sound, an answer, a stop or fill in the 4th bar. [2] [3] [4]
+2. **Source**: square, saw or sine torn by FM from a second oscillator, usually 7 or 12 semitones or more above, 20 to 50 % deep, and *the depth moves*. Held at the top it is just noise.
+   Whole ratios (1:1, 1:2) growl in tune, ratios in between (1:1.41, 1:3.5) turn to metal. [2] [4] [5] [6]
+3. **Pitch is an envelope, not a note.** Screeches and gunshots fall onto their note from 12 to 36 semitones above, in 100 to 400 ms, most of it in the first third; a 1/16 long dive is a punch, a
+   beat long one is a siren. FM depth follows the same envelope, so the start is the harshest. Vibrato or siren: a few semitones, 1/16 to 1/32. [6] [7]
+4. **Filter as a blade**: band-pass or high-pass with 60 to 80 % resonance, moved fast, 2 to 6 kHz for the screech; comb and flanger for metal; notches for hollow tears. *Distort before and after it.* [1] [3] [4]
+5. **Order**: soft or tube, filter, hard clip or bit reduction, multiband, clip. 12 to 14 bits is grit, 6 to 8 bits destruction. Different kinds, never the same twice. Drive rises over the note. [5]
+6. **Movement in layers**: a chatter (1/16T to 1/32), a sweep over the note (1/4 to 1/2), a gesture per hit. One leads. Cutoff up means resonance down. One LFO may change the speed of another. [4] [5]
+7. **Round again**: print long notes with everything moving, keep the best moments, chop, reverse, pitch down, distort again. A clean front over a dirty body. [3] [8]
+8. **Low end**: one mono sine up to about 100 Hz, its level shaped like the bass above it; low mids (120 to 500 Hz) heavily distorted, everything else on top. Bass breaks off before the snare. [2] [5] [9]
+
+Sources, all public write-ups, none measured by us: [1] presetdrive.com brostep multi-sound drop, [2] edmtemplates.net riddim bass, [3] edmtemplates.net tearout bass, [4] thedystopiancollective.com
+tearout in Serum 2, [5] thedystopiancollective.com tearout wobbles, [6] sample.agency screech sounds, [7] adsrsounds.com FM8 screech stab and drill synth (steps only, no values), [8] edmtemplates.net neuro
+bass and kansamples.com resample between distortions, [9] edmprod.com riddim, dubstepmag.com anatomy of a drop. No presets, samples or tracks were used.
+
+## The eight
+
+Machine side (Bass designer): 01 to 05. Screeches (Lead designer): 06 to 08. Times are from the start of a hit. "Gestures" are what the macros do, so that a score can give every hit its own.
+
+**01 Press.** *Square bounce, a hydraulic press.* Hollow square, FM from an oscillator 7 semitones up, over a chest layer at the same pitch. 0-8 ms crack of noise into the distortion; 8-50 ms it slams open; 50-140 ms
+it chokes while the sample rate falls from about 14 to 2 kHz. Drive in the oscillator, comb, diode clip, rate reduction, hard clip. Gestures: how far it opens, how hard it breaks, 1/8T or 1/16T.
+
+**02 Chain.** *Metallic robot chop, the child of Robot.* Clipped pulse through two combs that disagree (one in tune, one a tritone or 1.41 off), teeth jumping every 1/16T, ring modulation on every other tooth. Chatter
+one octave lower than in `growls0b`, 170 to 340 Hz, chest moves with it. Printed once and torn again. Gestures: tooth pattern, detune of the second comb, last third of the hit falls an octave.
+
+**03 Gun.** *Machine gun.* One held note is chopped into shots that speed up inside it: 1/16, 1/16T, 1/32, 1/64 until it is a tone. Every shot has its own front (2 ms noise), its own dive (12 to 24 semitones in 25 ms) and
+a chest thump. 6 to 8 bits. Gestures: speed curve (up, down, broken), pitch of the shots, empty shots.
+
+**04 Maul.** *Tearout sustain.* Saw and folded sine, FM and ring modulation at 1:1.41, noise pulled into the first clip so that it breathes with the wave. Notch, fold, notch the other way, clip. Twice around the
+resampler. Slow opening over 1/2, chatter 1/16T that changes to 1/32 in the last third, chest swells against the mids. Gestures: which half of the table, chatter depth, rate reduction.
+
+**05 Dive.** *Gunshot.* Falls 24 to 36 semitones in 120 ms (short) or 350 ms (long), FM depth falls with it, lands with a thump at 60 to 120 Hz and rattles out in 2 to 4 broken echoes at 1/16T. The sub dives with the last
+octave. Gestures: length, where it lands, rattle or stop, and once backwards (rises out of the sub).
+
+**06 Scream.** *FM screech.* Sine at 2 to 4 octaves over the bass, modulated at 1:1.41 or 1:3.5 with the depth on the pitch envelope; band-pass at 2.5 to 4 kHz, 70 % resonance, distortion in front of it and behind it.
+Rises 7 to 12 semitones or falls 24, then shakes 2 to 4 semitones at 1/32. Under it the sub and a chest growl keep going, choked a little when it opens. Gestures: rise, fall, siren, short yelp.
+
+**07 Rail.** *Metal on metal, train brakes.* Noise and a saw into two combs near the edge of ringing, their pitch stepping in small wrong intervals; rate reduction folds the ring back down as a second, opposite screech.
+Bass below answers in the gaps. Gestures: brake (falls and slows), scrape (noisy), spark (30 ms at the very top).
+
+**08 Break.** *Growl that breaks into a screech.* First half: low growl, FM 1:1, chest full. Then sync and FM depth run away, the band-pass climbs from 300 Hz to 3 kHz in 100 to 200 ms, it flips up and screams, and falls back
+into the sub before the snare. Gestures: when it breaks (early, late, not at all), how high, whether it comes back.
+
+## The guard rail
+
+Read with `drop.py ICHOR_RENDER look NN-name.ichor`. These numbers only say "not like last time". They are not the goal, and none of them hears dirt.
+
+| | growls0b | here |
+|---|---|---|
+| sub% of the whole | 35 to 41 | 42 to 58 |
+| chest%, energy at 60 to 200 Hz | 1 to 5 | 8 or more |
+| heave, how much the chest comes and goes, growl alone, dB | 17 (one tone) | 12 or more |
+| one%, share of the chest that is one steady tone, growl alone | 35 to 78 | 60 or less |
+| hits, how far apart the hits of a phrase are, dB | 5 to 7 | 9 or more |
+| dens, growl alone | -4 to -1 | -8 or more is enough |
+| spit | under 2 | no single burst that is not in the recipe |
+
+Dirt is checked stage by stage instead: switch every stage of destruction off on its own; if the sound hardly changes (under 2 dB between 200 Hz and 8 kHz), the stage is decoration and goes.
