@@ -2,6 +2,7 @@
 //   --params                         list every parameter id, range, default, unit
 //   --render patch out.wav [opts]    --notes 60,64,67  --hold 2.0  --tail 2.0  --bpm 120  --vel 0.8  --wheel 0.0  --macro 1=0.8 (repeatable)
 //                                    --seq 36@0:0.4,48@0.5:0.4:1.0   timed notes instead of a chord: note@start:length[:velocity], in seconds
+//                                    --moves file   knobs turned while it plays, one line each: seconds id value (id also bend, -1..1, or wheel, 0..1)
 //   --watch file-or-dir ...         renders each patch with and without the visualisation probe: must be bit-identical; prints the cost
 //   --check file-or-dir ...          render each patch's category phrase, print measurements, flag problems
 //   --resample in out.ichor [opts]   turns a patch or a WAV file into a wavetable inside a new patch, ready to be resampled again
@@ -26,6 +27,7 @@ constexpr double kSr = 48000;
 
 struct Audio { std::vector<float> l, r; double seconds = 0, cpu = 0; float minLimiter = 1; bool finite = true; };
 struct TimedNote { double on, off; int note; float vel; };
+struct Move { double at; int param; float value; };          // a knob turned at that moment, as a host's automation would; param -1: pitch bend, -2: mod wheel
 
 static bool load(const fs::path& f, Patch& p, std::string& err) {
     std::ifstream in(f, std::ios::binary); std::stringstream s; s << in.rdbuf();
@@ -33,7 +35,7 @@ static bool load(const fs::path& f, Patch& p, std::string& err) {
     return p.fromText(s.str(), &err);
 }
 
-static Audio render(const Patch& p, const std::vector<TimedNote>& notes, double length, double bpm, float wheel = 0, bool watched = false) {
+static Audio render(const Patch& p, const std::vector<TimedNote>& notes, double length, double bpm, float wheel = 0, bool watched = false, const std::vector<Move>& moves = {}) {
     auto e = std::make_unique<Engine>();
     e->prepare(kSr); e->loadPatch(p);
     if (watched) e->watch();
@@ -42,11 +44,15 @@ static Audio render(const Patch& p, const std::vector<TimedNote>& notes, double 
     struct Ev { int t; NoteEvent e; };
     std::vector<Ev> evs { { 0, { 0, NoteEvent::ModWheel, 0, wheel } } };
     for (auto& n : notes) { evs.push_back({ (int) (n.on * kSr), { 0, NoteEvent::On, n.note, n.vel } }); evs.push_back({ (int) (n.off * kSr), { 0, NoteEvent::Off, n.note, 0 } }); }
+    for (auto& m : moves) if (m.param < 0) evs.push_back({ (int) (m.at * kSr), { 0, m.param == -1 ? NoteEvent::PitchBend : NoteEvent::ModWheel, 0, m.value } });
     std::stable_sort(evs.begin(), evs.end(), [](const Ev& x, const Ev& y) { return x.t != y.t ? x.t < y.t : x.e.type == NoteEvent::Off && y.e.type == NoteEvent::On; });
     size_t k = 0; auto list = std::make_unique<EventList>(); Transport t; t.bpm = bpm; t.playing = true;
     const auto t0 = std::chrono::steady_clock::now();
-    for (int pos = 0; pos < total; pos += block) {
-        const int n = std::min(block, total - pos);
+    size_t m = 0;
+    for (int pos = 0, n = 0; pos < total; pos += n) {
+        for (; m < moves.size() && (int) (moves[m].at * kSr) <= pos; ++m) if (moves[m].param >= 0) e->setParamNorm(moves[m].param, toNorm(moves[m].param, moves[m].value));
+        n = std::min(block, total - pos);
+        if (m < moves.size()) n = std::min(n, std::max(1, (int) (moves[m].at * kSr) - pos));
         list->clear();
         while (k < evs.size() && evs[k].t < pos + n) { auto x = evs[k++]; x.e.offset = x.t - pos; list->push(x.e); }
         t.ppq = pos / kSr * bpm / 60.0;
@@ -269,7 +275,7 @@ static int resample(const std::vector<std::string>& args) {
 
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
-    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] | --check paths... | --watch paths... | --resample in.ichor|in.wav out.ichor [--osc n] [--note n] [--bpm n] [--beats x] [--skip x] [--frames n] [--vel v] [--wheel v] [--macro n=v] [--sub 1] [--into patch.ichor] [--name \"...\"]"); return 2; }
+    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] [--moves file of lines: seconds id value] | --check paths... | --watch paths... | --resample in.ichor|in.wav out.ichor [--osc n] [--note n] [--bpm n] [--beats x] [--skip x] [--frames n] [--vel v] [--wheel v] [--macro n=v] [--sub 1] [--into patch.ichor] [--name \"...\"]"); return 2; }
     if (args[0] == "--params") {
         for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i);
             std::printf("%-22s %-26s %s..%s  default %s%s", d.id.c_str(), d.name.c_str(), d.choices ? "" : formatValue(i, d.min).c_str(), d.choices ? "" : formatValue(i, d.max).c_str(), formatValue(i, d.def).c_str(), d.modulatable ? "" : "  [no mod]");
@@ -279,16 +285,26 @@ int main(int argc, char** argv) {
     }
     if (args[0] == "--render" && args.size() >= 3) {
         Patch p; std::string err; if (! load(args[1], p, err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
-        std::vector<int> notes { 60 }; std::vector<TimedNote> n; double hold = 2, tail = 2, bpm = 120; float vel = 0.8f, wheel = 0;
+        std::vector<int> notes { 60 }; std::vector<TimedNote> n; std::vector<Move> moves; double hold = 2, tail = 2, bpm = 120; float vel = 0.8f, wheel = 0;
         for (size_t i = 3; i + 1 < args.size(); i += 2) { const auto& k = args[i]; const auto& v = args[i + 1];
             if (k == "--notes") { notes.clear(); std::stringstream s(v); for (std::string t; std::getline(s, t, ',');) notes.push_back(std::atoi(t.c_str())); }
             else if (k == "--macro") { const int m = std::atoi(v.c_str()); const auto eq = v.find('='); if (m < 1 || m > kNumMacro || eq == std::string::npos) { std::fputs("--macro wants n=value, n from 1 to 8\n", stderr); return 2; } p.values[(size_t) P::macro(m - 1)] = std::clamp((float) std::atof(v.c_str() + eq + 1), 0.f, 1.f); }
             else if (k == "--seq") { std::stringstream s(v); for (std::string t; std::getline(s, t, ',');) { int note; double on, len; float vv = -1; if (std::sscanf(t.c_str(), "%d@%lf:%lf:%f", &note, &on, &len, &vv) < 3) { std::fprintf(stderr, "bad --seq entry '%s'\n", t.c_str()); return 2; } n.push_back({ on, on + len, note, vv }); } }
+            else if (k == "--moves") {
+                std::ifstream in(v); if (! in) { std::fprintf(stderr, "cannot read %s\n", v.c_str()); return 1; }
+                for (std::string line; std::getline(in, line);) {
+                    std::stringstream s(line); double at; std::string id, value; if (! (s >> at >> id) || ! std::getline(s >> std::ws, value)) { if (line.empty()) continue; std::fprintf(stderr, "--moves wants lines of: seconds id value; not '%s'\n", line.c_str()); return 2; }
+                    const int i = id == "bend" ? -1 : (id == "wheel" ? -2 : paramIndex(id)); const auto x = i >= 0 ? parseValue(i, value) : std::optional<float>((float) std::atof(value.c_str()));
+                    if ((i == -1 && id != "bend") || ! x) { std::fprintf(stderr, "--moves: unknown id or value in '%s'\n", line.c_str()); return 2; }
+                    moves.push_back({ at, i, *x });
+                }
+                std::stable_sort(moves.begin(), moves.end(), [](const Move& a, const Move& b) { return a.at < b.at; });
+            }
             else if (k == "--hold") hold = std::atof(v.c_str()); else if (k == "--tail") tail = std::atof(v.c_str()); else if (k == "--bpm") bpm = std::atof(v.c_str());
             else if (k == "--vel") vel = (float) std::atof(v.c_str()); else if (k == "--wheel") wheel = (float) std::atof(v.c_str()); }
         if (n.empty()) for (int x : notes) n.push_back({ 0, hold, x, vel });
         double end = 0; for (auto& x : n) { end = std::max(end, x.off); if (x.vel < 0) x.vel = vel; }
-        const auto a = render(p, n, end + tail, bpm, wheel); writeWav(args[2], a);
+        const auto a = render(p, n, end + tail, bpm, wheel, false, moves); writeWav(args[2], a);
         std::printf("%s: %.1f%% of realtime, limiter %.1f dB\n", args[2].c_str(), a.cpu * 100, gainToDb(a.minLimiter));
         return 0;
     }
