@@ -50,8 +50,13 @@ sub, and thumps (a driven triangle, band-passed at 120 to 340 Hz). Destroyed in 
 shot, 8 down to 4 bits and rate, asymmetric clip, a short metal ring that falls with the shot, linear fold, a driven low-pass. Gestures (macros): SPEED, DIVE
 how far a shot falls, CALIBRE pitch of the metal, EMPTY holes in the burst, BLAST FM at the front, CRUSH, THIN no thump, small calibre, MUFFLE far away.
 
-**04 Maul.** *Tearout sustain.* Saw and folded sine, FM and ring modulation at 1:1.41, noise pulled into the first clip so that it breathes with the wave. Notch, fold, notch the other way, clip. Twice around the
-resampler. Slow opening over 1/2, chatter 1/16T that changes to 1/32 in the last third, chest swells against the mids. Gestures: which half of the table, chatter depth, rate reduction.
+**04 Maul.** *Tearout sustain.* First print: saw and folded sine with FM and ring modulation six semitones up (1:1.41) and noise, through a driven notch that
+climbs, linear fold, a peak climbing two to three octaves, hard clip. Second print: that table with Sync Soft and FM, through a driven comb, fuzz, a
+band-pass, sine fold. The patch plays the second print over 1/2 and destroys it again: FM and ring modulation at 1:1.41, noise pulled in with every bite,
+driven notches falling while the rest climbs, sine fold whose drive grows, a low-pass close to screaming that opens over the note, bits and rate, hard clip, a
+driven low-pass. Bites at 1/16T, changing to 1/32 and faster inside a note; the chest (driven saw, band-pass 95 to 440 Hz) heaves at 1/4T against them.
+Gestures (macros): HALF which half of the table, GNAW depth of the bites, SPEED, ROT bits and rate, OPEN height and scream of the low-pass, TWIST FM and ring,
+HEAVE, BACK the table runs backwards.
 
 **05 Dive.** *Gunshot.* Falls 24 to 36 semitones in 120 ms (short) or 350 ms (long), FM depth falls with it, lands with a thump at 60 to 120 Hz and rattles out in 2 to 4 broken echoes at 1/16T. The sub dives with the last
 octave. Gestures: length, where it lands, rattle or stop, and once backwards (rises out of the sub).
