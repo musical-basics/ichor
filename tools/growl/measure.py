@@ -53,20 +53,37 @@ def measure(path, bpm, low=43.65):
     x, sr = read(path); r = analyse(x, sr, bpm, low); r['file'] = path.split('/')[-1].replace('.wav', ''); return r
 
 
+CENTRES = 200 * 2 ** (np.arange(0, 6.51, 1 / 6))                     # sixth-octaves from 200 Hz to 18 kHz
+
+
+def bands(m, sr, low=43.65):
+    """Levels in sixth-octaves every 5 ms, dB; which of these moments sound; and when they are, s (the middle of the window)."""
+    n, hop = round(2 * sr / low), round(sr * 0.005); idx = np.arange(0, len(m) - n, hop); size = 1 << (int(np.ceil(np.log2(n))))
+    S = np.abs(np.fft.rfft(np.stack([m[i:i + n] for i in idx]) * np.hanning(n), size, axis=1)) ** 2; fr = np.fft.rfftfreq(size, 1 / sr)
+    W = np.exp(-0.5 * (np.log2(np.maximum(fr, 1)[None] / CENTRES[:, None]) / 0.12) ** 2)
+    level = 10 * np.log10(S.sum(1) + 1e-12); return 10 * np.log10(S @ (W / (W.sum(1, keepdims=True) + 1e-12)).T + 1e-12), level > np.percentile(level, 95) - 20, (idx + n / 2) / sr
+
+
+def chest(x, sr, low):
+    """60 to 200 Hz: its share of the energy in %, how much its level comes and goes while there is sound (dB), and how much of it is one single tone (%)."""
+    f = np.fft.rfftfreq(len(x), 1 / sr); P = (np.abs(np.fft.rfft(x, axis=0)) ** 2).sum(1); share = 100 * P[(f >= 60) & (f < 200)].sum() / (P[f > 20].sum() + 1e-20)
+    y = bandpass(x, sr, max(60, 1.5 * low), 200).mean(1); n, hop = round(2 * sr / low), round(sr * 0.01); idx = np.arange(0, len(y) - n, hop); w = np.stack([y[i:i + n] for i in idx]) * np.hanning(n)
+    whole = np.array([(x[i:i + n] ** 2).sum() for i in idx]); on = whole > np.percentile(whole, 95) * 0.03; e = 10 * np.log10((w ** 2).sum(1) + 1e-12)[on]
+    S = (np.abs(np.fft.rfft(w[on], 1 << 15, axis=1)) ** 2).sum(0); fr = np.fft.rfftfreq(1 << 15, 1 / sr); k = S.argmax(); return share, float(np.percentile(e, 90) - np.percentile(e, 10)), 100 * S[np.abs(fr - fr[k]) < 0.5 * low].sum() / (S.sum() + 1e-20)
+
+
 def analyse(x, sr, bpm, low=43.65):
     r = {'lufs': lufs(x, sr)}
     peak = np.abs(x).max(); r['peak'] = 20 * np.log10(peak + 1e-9)
     P = (np.abs(np.fft.rfft(x, axis=0)) ** 2).sum(1); f = np.fft.rfftfreq(len(x), 1 / sr); tot = P[f > 20].sum() + 1e-20
     for name, a, b in (('sub%', 20, 100), ('low%', 100, 300), ('mid%', 300, 2000), ('pres%', 2000, 5000), ('air%', 5000, 20000)): r[name] = 100 * P[(f >= a) & (f < b)].sum() / tot
     r['body'] = lufs(bandpass(x, sr, 100, 300), sr) - r['lufs']                               # loudness of 100 to 300 Hz against the whole, LU
+    r['chest%'], r['heave'], r['one%'] = chest(x, sr, low)
     # The growl alone. A file without a sub is taken as it is: a filter would bend its flat tops.
     g = x if r['sub%'] < 8 else bandpass(x, sr, 100, 18000); r['dens'] = lufs(g / (np.abs(g).max() + 1e-9) * 10 ** (-1 / 20), sr)      # its loudness when its peak sits at -1 dBFS
     g = bandpass(x, sr, 100, 18000); m, s = g.mean(1), (g[:, 0] - g[:, 1]) / 2
     r['side%'] = 100 * (s ** 2).sum() / ((m ** 2).sum() + (s ** 2).sum() + 1e-20)
-    n, hop = round(2 * sr / low), round(sr * 0.005); idx = np.arange(0, len(m) - n, hop); size = 1 << (int(np.ceil(np.log2(n))))
-    S = np.abs(np.fft.rfft(np.stack([m[i:i + n] for i in idx]) * np.hanning(n), size, axis=1)) ** 2; fr = np.fft.rfftfreq(size, 1 / sr)
-    c = 200 * 2 ** (np.arange(0, 6.51, 1 / 6)); W = np.exp(-0.5 * (np.log2(np.maximum(fr, 1)[None] / c[:, None]) / 0.12) ** 2)      # sixth-octaves from 200 Hz to 18 kHz
-    B = 10 * np.log10(S @ (W / (W.sum(1, keepdims=True) + 1e-12)).T + 1e-12); level = 10 * np.log10(S.sum(1) + 1e-12); on = level > np.percentile(level, 95) - 20
+    hop = round(sr * 0.005); B, on, _ = bands(m, sr, low); c = CENTRES
     T = B + 3 * np.log2(c / 1000); band = (c >= 250) & (c < 5100)                # tilted up 3 dB an octave, as the ear hears a voice
     r['on%'] = 100 * on.mean()
     r['mouth'] = float(np.mean(T[on][:, band].max(1) - np.median(T[on][:, band], 1)))            # how far the strongest colour stands out of the rest, dB
@@ -112,8 +129,8 @@ def selftest():
         r = analyse(np.repeat(y[:, None], 2, 1) / np.abs(y).max() * 0.9, sr, bpm, f0); r['file'] = name; rows.append(r)
         if not ok(r): bad.append(name)
     add('square, steady', np.sign(saw), lambda r: r['flux'] < 0.5 and r['swing'] < 2 and r['rate'] == '-')
-    add('saw, steady', saw, lambda r: r['flux'] < 0.5 and r['swing'] < 2 and r['rate'] == '-')
-    add('saw, level 1/8', saw * (0.55 + 0.45 * np.sin(2 * np.pi * bpm / 30 * t)), lambda r: r['flux'] < 1.5 and r['swing'] < 5 and r['rate'] == '-')
+    add('saw, steady', saw, lambda r: r['flux'] < 0.5 and r['swing'] < 2 and r['rate'] == '-' and r['heave'] < 3)
+    add('saw, level 1/8', saw * (0.55 + 0.45 * np.sin(2 * np.pi * bpm / 30 * t)), lambda r: r['heave'] > 9 and r['flux'] < 1.5 and r['swing'] < 5 and r['rate'] == '-')
     add('square 300 Hz', np.sign(np.sin(2 * np.pi * 300 * t)), lambda r: r['dens'] > 0)
     add('white noise', rng.standard_normal(len(t)), lambda r: r['dens'] < -6 and r['mouth'] < 12)
     burst = saw * 0.5; k = 2 * sr; burst[k:k + 480] += 0.3 * rng.standard_normal(480)
