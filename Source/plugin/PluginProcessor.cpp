@@ -4,7 +4,7 @@
 using namespace ichor;
 
 IchorParam::IchorParam(Engine& e, int i)
-    : RangedAudioParameter(juce::ParameterID(paramDef(i).id, 1), paramDef(i).name), index(i), engine(e),
+    : RangedAudioParameter(juce::ParameterID(paramDef(i).id, paramGeneration(i)), paramDef(i).name), index(i), engine(e),
       range(paramDef(i).min, paramDef(i).max,
             [i](float, float, float n) { return toPlain(i, n); },
             [i](float, float, float v) { return toNorm(i, v); },

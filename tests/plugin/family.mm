@@ -1,4 +1,4 @@
-// Our plugins together in one program, as they stand in one song:   plugin_family A.vst3 B.vst3 C.component ...
+// Our plugins together in one program, as they stand in one song:   plugin_family A.vst3 B.vst3 C.component ...   or   plugin_family --order A.component LIST
 // Loads all of them, in the order given and backwards, for playing and for an export; lets them sound in turns, saves and restores their states, unloads them in both orders and starts
 // again. What each plays must be finite and loud enough. Then a song is exported twice, with somebody playing in between: Ichor must give the same file, to the bit.
 // Their editors are opened in a view that belongs to no window: there Ichor 1.1.2 crashed, because this host shows its own JUCE symbols (it must: do not link it with
@@ -92,11 +92,26 @@ void exports(const juce::File& f) {
     if (x.name.startsWith("Ichor")) CHECK(same == -300 && difference(heard, files[0]) < -60, "%s: exports are not repeatable", x.name.toRawUTF8());
     x.p->setPlayHead(nullptr);
 }
+// The raw list of an Audio Unit begins with the parameters of the stored one, in that order: hosts may go by the place.
+int order(const juce::File& unit, const juce::File& list) {
+    const auto id = registered(unit); const auto last = id.fromLastOccurrenceOf("/", false, false); const auto four = [&](int from) { OSType t = 0; for (int i = 0; i < 4; ++i) t = t << 8 | (OSType) (juce::uint8) last[from + i]; return t; };
+    const AudioComponentDescription d { four(0), four(5), four(10), 0, 0 }; AudioUnit au = nullptr; auto component = AudioComponentFindNext(nullptr, &d); UInt32 size = 0;
+    if (component == nullptr || AudioComponentInstanceNew(component, &au) != noErr || AudioUnitGetPropertyInfo(au, kAudioUnitProperty_ParameterList, kAudioUnitScope_Global, 0, &size, nullptr) != noErr) { std::printf("FAIL: no Audio Unit\n"); return 1; }
+    std::vector<AudioUnitParameterID> ids(size / sizeof(AudioUnitParameterID)); AudioUnitGetProperty(au, kAudioUnitProperty_ParameterList, kAudioUnitScope_Global, 0, ids.data(), &size);
+    juce::StringArray want; want.addLines(list.loadFileAsString()); want.removeEmptyStrings(); int moved = 0;
+    for (int i = 0; i < want.size(); ++i) {
+        AudioUnitParameterInfo info {}; UInt32 n = sizeof info; juce::String have = "nothing";
+        if (i < (int) ids.size() && AudioUnitGetProperty(au, kAudioUnitProperty_ParameterInfo, kAudioUnitScope_Global, ids[(size_t) i], &info, &n) == noErr) have = juce::String((juce::uint32) ids[(size_t) i]) + " " + juce::String::fromCFString(info.cfNameString);
+        if (have != want[i] && ++moved <= 5) std::printf("FAIL: place %d is %s, not %s\n", i, have.toRawUTF8(), want[i].toRawUTF8());
+    }
+    std::printf("%d stored parameters, %d at another place, %d newer ones behind them\n", want.size(), moved, (int) ids.size() - want.size()); AudioComponentInstanceDispose(au); return moved != 0 || want.isEmpty();
+}
 } // namespace
 
 int main(int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IOLBF, 0);                    // so that a crash does not take the last lines with it
     const juce::ScopedJuceInitialiser_GUI juceIsHere; forbidWindows(); juce::Array<juce::File> files;
+    if (argc == 4 && juce::String(argv[1]) == "--order") return order(juce::File(juce::String::fromUTF8(argv[2])), juce::File(juce::String::fromUTF8(argv[3])));
     for (int i = 1; i < argc; ++i) files.add(juce::File(juce::String::fromUTF8(argv[i])));
     if (files.isEmpty()) { std::printf("plugin_family PLUGIN...\n"); return 2; }
     for (const bool backwards : { false, true }) for (const bool offline : { false, true }) for (int round = 0; round < 2; ++round) {
