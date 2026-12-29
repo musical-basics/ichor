@@ -46,7 +46,7 @@ noise.route = FX
 sub.on = On
 sub.shape = Sine
 sub.octave = 0
-sub.level = 0.7
+sub.level = 1
 sub.route = Direct Out
 
 filter.on = On
@@ -76,6 +76,9 @@ lfo3.shape = 0,1,0; 0.05,1,0; 0.09,0,0; 1,0,0
 lfo4.div = 1/8T
 lfo4.mode = Trigger
 lfo4.shape = 0,1,0; 0.5,0.9,0; 0.74,0.45,0; 0.8,0,0; 0.97,0,0; 1,1,0
+lfo5.div = 1/8T
+lfo5.mode = Trigger
+lfo5.shape = 0,0,0; 0.5,0.1,0; 0.74,0.55,0; 0.8,1,0; 0.97,1,0; 1,0,0
 
 mod1 = lfo1 -> osc1.warp1amt : 0.45 aux=macro1
 mod2 = lfo1 -> filter.cutoff : 0.2 aux=macro1
@@ -85,13 +88,13 @@ mod5 = lfo1 -> osc2.warp1amt : 0.25
 mod6 = lfo2 -> fx.crush.rate : -0.6 aux=macro2
 mod7 = macro2 -> fx.crush.bits : -0.33
 mod8 = lfo3 -> noise.level : 0.9 aux=macro8
-mod9 = lfo4 -> fx.util.gain : 0.4
+mod9 = lfo4 -> fx.util.gain : 0.37
 mod10 = env2 -> fx.util.gain : 0.12
 mod11 = macro3 -> lfo1.div : 0.25
 mod12 = macro3 -> lfo2.div : 0.25
 mod13 = macro3 -> lfo3.div : 0.25
 mod14 = macro3 -> lfo4.div : 0.25
-mod15 = lfo4 -> sub.level : 0.5
+mod15 = lfo5 -> sub.level : -0.45
 mod16 = macro4 -> filter.cutoff : 0.22
 mod17 = macro5 -> amt9 : -0.2
 mod18 = macro5 -> fx.util.gain : 0.36
@@ -100,6 +103,7 @@ mod20 = macro7 -> fx.filter2.cutoff : -0.5
 mod21 = lfo1 -> fx.filter.cutoff : 0.32 aux=macro1
 mod22 = lfo4 -> osc2.level : 0.4
 mod23 = macro4 -> fx.shift.mix : 0.8
+mod24 = macro3 -> lfo5.div : 0.25
 
 macro1 = 0.7
 macro1.name = OPEN
@@ -123,7 +127,7 @@ global.glide = 0
 global.bendup = 24
 global.benddown = 24
 global.velsens = 0.2
-global.volume = -0.9
+global.volume = -0.3
 
 fx.order = shift, dist, filter, dist2, crush, eq, filter2, util
 fx.dist.on = On
