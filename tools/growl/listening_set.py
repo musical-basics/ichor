@@ -38,24 +38,24 @@ def render(tool, patch):
 
 
 def drums():
-    rng = np.random.default_rng(7); n = int(LENGTH * SR); y = np.zeros((n, 2)); t = np.arange(int(0.6 * SR)) / SR
+    rng = np.random.default_rng(7); n = int(LENGTH * SR); y = np.zeros((n, 2)); t = np.arange(int(1.2 * SR)) / SR
 
     def put(s, d, gain, pan=0.0):
-        i = int(s * STEP * SR); d = d[:max(0, n - i)]; y[i:i + len(d)] += d[:, None] * gain * np.array([1 - max(0, pan), 1 + min(0, pan)])
+        i = int(s * STEP * SR); d = (d * np.minimum(1, (len(d) - np.arange(len(d))) / 2400))[:max(0, n - i)]; y[i:i + len(d)] += d[:, None] * gain * np.array([1 - max(0, pan), 1 + min(0, pan)])
     noise = lambda lo, hi: ms.bandpass(rng.standard_normal(len(t)), SR, lo, hi)
     kick = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(46 + 190 * np.exp(-t / 0.018)) / SR) * np.exp(-t / 0.13)) + 0.5 * noise(2500, 9000) * np.exp(-t / 0.004)
-    body = np.sin(2 * np.pi * np.cumsum(185 + 120 * np.exp(-t / 0.012)) / SR) * np.exp(-t / 0.075); snap = noise(1200, 12000) * np.exp(-t / 0.085)
+    body = np.sin(2 * np.pi * np.cumsum(185 + 120 * np.exp(-t / 0.012)) / SR) * np.exp(-t / 0.045); snap = noise(1200, 12000) * np.exp(-t / 0.045)
     snare = np.tanh(1.6 * (body + 0.8 * snap / np.abs(snap).max() * 1.6)); hat = noise(7000, 17000) * np.exp(-t / 0.018); hat /= np.abs(hat).max()
     for s in KICKS: put(s, kick, 0.95)
-    for s in SNARES: put(s, snare, 0.85)
+    for s in SNARES: put(s, snare, 0.72)                              # short, or it covers the word that starts with it
     for s in range(0, 48, 3): put(s, hat, 0.20 if s % 6 else 0.12, 0.25)
     return y
 
 
 def duck():                                                          # the bass makes room for kick and snare, as in any mix of this kind
     t = np.arange(int(LENGTH * SR)) / SR; g = np.ones(len(t))
-    for steps, depth, hold in ((KICKS, 0.85, 0.05), (SNARES, 0.6, 0.03)):
-        for s in steps: d = t - s * STEP; g = np.minimum(g, np.where(d < -0.004, 1, np.where(d < hold, 1 - depth, 1 - depth * np.exp(-np.maximum(d - hold, 0) / 0.045))))
+    for steps, depth, hold in ((KICKS, 0.8, 0.035), (SNARES, 0.3, 0.01)):
+        for s in steps: d = t - s * STEP; g = np.minimum(g, np.where(d < -0.004, 1, np.where(d < hold, 1 - depth, 1 - depth * np.exp(-np.maximum(d - hold, 0) / 0.035))))
     k = np.hanning(385); return np.convolve(np.pad(g, 192, 'edge'), k / k.sum(), 'valid')[:, None]
 
 

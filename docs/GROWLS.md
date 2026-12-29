@@ -40,6 +40,8 @@ found a rhythm in a sound that stands still. Its crest and flux numbers do not c
 | air% | energy above 5 kHz | 0.2 / 0.0 | 2 to 6 | the same |
 | flux | how much the colour changes in 20 ms, dB | 3.6 / 1.7 | 4 or more | guess |
 | reach, speed | how far the strongest resonance travels in all, and within 100 ms, octaves | 2.0, 1.7 / 0.6, 0.5 | reach 2 or more for talkers | from the vowel table |
+| body | loudness of 100 to 300 Hz against the whole, LU | -12 / -10 | -14 to -9 | the Tester's finding on the early take: -24, -15, -21 there |
+| spit | loudest 10 ms above 5 kHz over what the highs reach otherwise, dB, and `at` which second | 3 / 4 | 3 or less | 7 in the early roar stuck out |
 | holes | moving notches at a time | 0.0 / 0.4 | 1 or more for hollow and comb types | guess |
 | rate | strongest rhythm of the colour, "-" if it stands still | 1/8 / 1/4 | not the same for all in a set | write-ups |
 | sub%, side% | sub share, width of the growl | 36, 6 / 33, 2 | sub 25 to 50, side under 10 | write-ups |

@@ -58,6 +58,7 @@ def analyse(x, sr, bpm, low=43.65):
     peak = np.abs(x).max(); r['peak'] = 20 * np.log10(peak + 1e-9)
     P = (np.abs(np.fft.rfft(x, axis=0)) ** 2).sum(1); f = np.fft.rfftfreq(len(x), 1 / sr); tot = P[f > 20].sum() + 1e-20
     for name, a, b in (('sub%', 20, 100), ('low%', 100, 300), ('mid%', 300, 2000), ('pres%', 2000, 5000), ('air%', 5000, 20000)): r[name] = 100 * P[(f >= a) & (f < b)].sum() / tot
+    r['body'] = lufs(bandpass(x, sr, 100, 300), sr) - r['lufs']                               # loudness of 100 to 300 Hz against the whole, LU
     # The growl alone. A file without a sub is taken as it is: a filter would bend its flat tops.
     g = x if r['sub%'] < 8 else bandpass(x, sr, 100, 18000); r['dens'] = lufs(g / (np.abs(g).max() + 1e-9) * 10 ** (-1 / 20), sr)      # its loudness when its peak sits at -1 dBFS
     g = bandpass(x, sr, 100, 18000); m, s = g.mean(1), (g[:, 0] - g[:, 1]) / 2
@@ -81,6 +82,9 @@ def analyse(x, sr, bpm, low=43.65):
         for i in range(4, len(c) - 5):
             if 300 < c[i] < 8000 and t[i] == t[i - 2:i + 3].min() and t[max(0, i - 6):i].max() - t[i] > 10 and t[i + 1:i + 7].max() - t[i] > 10: h += 1
     r['holes'] = h / max(1, len(look))
+    # Spits: the loudest 10 ms above 5 kHz against what the highs reach otherwise (95 % of the time), dB, and when, s
+    e = np.concatenate([[0], np.cumsum((bandpass(x, sr, 5000, 18000) ** 2).sum(1))]); w = round(0.01 * sr); i = np.arange(0, len(x) - w, w // 4); e = 10 * np.log10((e[i + w] - e[i]) / w + 1e-12)
+    r['spit'] = float(e.max() - np.percentile(e, 95)); r['at'] = '%.2f' % (i[e.argmax()] / sr)
     # Rhythm: the strongest rate of the strongest change of colour, if anything changes at all
     A = np.where(on[:, None], C - C[on].mean(0), 0); y = A @ np.linalg.svd(A[on], full_matrices=False)[2][0]
     M = np.abs(np.fft.rfft(y * np.hanning(len(y)), 1 << 15)); mf = np.fft.rfftfreq(1 << 15, hop / sr); z = (mf > 1.5) & (mf < 25); rate = mf[z][M[z].argmax()]
@@ -112,6 +116,8 @@ def selftest():
     add('saw, level 1/8', saw * (0.55 + 0.45 * np.sin(2 * np.pi * bpm / 30 * t)), lambda r: r['flux'] < 1.5 and r['swing'] < 5 and r['rate'] == '-')
     add('square 300 Hz', np.sign(np.sin(2 * np.pi * 300 * t)), lambda r: r['dens'] > 0)
     add('white noise', rng.standard_normal(len(t)), lambda r: r['dens'] < -6 and r['mouth'] < 12)
+    burst = saw * 0.5; k = 2 * sr; burst[k:k + 480] += 0.3 * rng.standard_normal(480)
+    add('saw, spit at 2 s', burst, lambda r: r['spit'] > 6 and abs(float(r['at']) - 2) < 0.02)
     for name, mult in (('1/4', 1), ('1/8', 2), ('1/8T', 3), ('1/16', 4), ('1/16T', 6), ('1/32', 8)): add('mouth ' + name, swept(bpm / 60 * mult, 2.0), lambda r, name=name: r['rate'].split()[0] == name and r['mouth'] > 10)
     table(rows); print('all as expected' if not bad else 'WRONG: ' + ', '.join(bad)); return 1 if bad else 0
 
