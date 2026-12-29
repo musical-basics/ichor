@@ -59,9 +59,9 @@ def show(k, v): return growl.FACTS[k][1] % v if k in growl.FACTS else '%.2f' % v
 
 
 def table(named):                                                    # figures side by side; two of them: also how far apart, * where the difference is worth 1 or more
-    print('%-58s' % '' + ''.join('%14s' % n[:13] for n, _ in named) + ('   apart' if len(named) == 2 else ''))
+    print('%-70s' % '' + ''.join('%14s' % n[:13] for n, _ in named) + ('   apart' if len(named) == 2 else ''))
     for k in SHOW:
-        v = [d['facts'].get(k) for _, d in named]; row = '%-58s' % (k + ' (%s)' % growl.FACTS[k][0] if k in growl.FACTS else k + ' (s)') + ''.join('%14s' % ('' if q is None else show(k, q)) for q in v)
+        v = [d['facts'].get(k) for _, d in named]; row = '%-70s' % (k + ' (%s)' % growl.FACTS[k][0] if k in growl.FACTS else k + ' (s)') + ''.join('%14s' % ('' if q is None else show(k, q)) for q in v)
         if len(named) == 2 and k in growl.FACTS and None not in v: a = growl.apart(k, v[1], v[0]); row += '%8.1f%s' % (a, ' *' if abs(a) >= 1 else '')
         print(row)
     for n, d in named: print('%-14s moves mostly at %s a second' % (n[:13], ', '.join('%.1f (%.0f dB)' % tuple(r) for r in d['rates'])))

@@ -73,7 +73,7 @@ What it cannot do:
 
 29 December 2026, with our own growls, where the answer is known. F1 held for 1.9 s.
 
-**The measures** (`target.py selftest`): 44 checks on sounds built for it (notes, falls of 12 to 36 semitones, colours that move 3.6 to 19.3 times a second, gaps, noise, partials beside the note, beating, sides, sub), all inside their limits. The limits are ours; the noise of fast movement is one of the allowed errors.
+**The measures** (`target.py selftest`): 46 checks on sounds built for it (notes, falls of 12 to 36 semitones, colours that move 3.6 to 19.3 times a second, gaps, noise, partials beside the note, beating, sides, sub), all inside their limits. The limits are ours; the noise of fast movement is one of the allowed errors.
 
 **One setting changed in secret**, about 105 to 130 controls to choose from. The program found the right control and its place every time:
 
@@ -97,7 +97,7 @@ What it cannot do:
 
 (The four rows with 5 were measured before the low bands got more weight; earlier versions of the search found 2 or 3 of 5.) So the result is *a* way to get near the target, not the way it was made. Turning one strong control by a twelfth of its range is worth about 0.2; that is roughly what remains.
 
-**A growl of another family as the target** (a stand-in for a reference): Robot towards Break, 1.27 to 0.53 with a short search, by four changes: another distortion, another filter, LFO 2 twice as fast, and an LFO that takes the course of the target's colour. All later steps ran too: the guard found nothing broken, and the blind pair was made. Whether the result sounds any better nobody has heard.
+**A growl of another family as the target** (a stand-in for a reference): Robot towards Break, 1.27 to 0.53 with a short search, by four changes: another distortion, another filter, LFO 2 twice as fast, and an LFO that takes the course of the target's colour. All later steps ran too: the guard found nothing broken, and the blind pair was made. Whether the result sounds any better nobody has heard. `compare` had put the same two things on top: the cutoff of the FX filter down from 650 Hz, because Break is darker (centre at 718 against 2,077 Hz), and Tape in place of the last hard clip.
 
 **Asking and filing** ran against a stand-in server on this Mac: key only in the header and in no file, price limit, stop at the first refusal, going on later without asking twice, MP3 and AAC copies. ElevenLabs itself was never called, so its answers may still hold a surprise.
 
