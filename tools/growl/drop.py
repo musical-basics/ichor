@@ -3,6 +3,7 @@
 
   drop.py ICHOR_RENDER phrase OUT_FOLDER 01-name.ichor ...    each patch plays the score next to it (01-name.score), alone and over the beat
   drop.py ICHOR_RENDER drop OUT_FOLDER drop.arrange           a passage put together from the bars of several scores
+  drop.py ICHOR_RENDER set OUT_FOLDER drop.arrange            a whole take: every growl beside the arrangement, the passage, and a READ ME
   drop.py ICHOR_RENDER look 01-name.ichor ...                 measures them, sub and growl apart, and how different the hits of a phrase are
 
 A score is text. A bar has 48 steps: 1/16 = 3, 1/16 triplet = 2, 1/8 triplet = 4, 1/8 = 6, a beat = 12; the snare falls on step 24. One line per note:
@@ -103,17 +104,17 @@ def finish(out, files):                                              # all equal
     for f, x in files: y = level(x, to); ls.save(out / f, y); print('%-40s %6.1f LUFS  peak %5.1f dBFS' % (f, ms.lufs(y, SR), 20 * np.log10(np.abs(y).max())))
 
 
-def phrase(tool, out, patches):
+def phrases(tool, patches):
     files = []
     for p in map(Path, patches):
         score, bars = read_score(p.with_suffix('.score')); x = level(play(tool, p, score, bars), BASS); d, g = drums(('ABAF' * 8)[:bars]); files += [(p.stem + '.wav', x), (p.stem + '-with-beat.wav', x * g + level(d, DRUMS))]
-    finish(out, files)
+    return files
 
 
 NOSUB, ONLYSUB = 'sub.level = 0\n', 'osc1.level = 0\nosc2.level = 0\nosc3.level = 0\nnoise.level = 0\n'
 
 
-def arrange(tool, out, path):
+def arrange(tool, path):
     path = Path(path); parts, gains, bars, beat = {}, {}, 16, ''
     for line in path.read_text().splitlines():
         w = line.split()
@@ -138,7 +139,14 @@ def arrange(tool, out, path):
         p = path.with_name(k + '.ichor'); s, n = read_score(p.with_suffix('.score')); c = 10 ** ((BASS + gains.get(k, 0) - ms.lufs(play(tool, p, s, n), SR)) / 20); v.sort(key=lambda q: q[0])
         mix['all'] = mix['all'] + c * play(tool, p, v, bars); mix['nosub'] = mix['nosub'] + c * play(tool, p, v, bars, NOSUB)
     d, g = drums(beat); c = 10 ** ((BASS - ms.lufs(mix['all'], SR)) / 20); d = level(d, DRUMS)
-    finish(out, [(path.stem + '.wav', c * mix['all'] * g + d), (path.stem + '-without-drums.wav', c * mix['all']), (path.stem + '-without-sub.wav', c * mix['nosub'] * g + d)])
+    return [(path.stem + '.wav', c * mix['all'] * g + d), (path.stem + '-without-drums.wav', c * mix['all']), (path.stem + '-without-sub.wav', c * mix['nosub'] * g + d)]
+
+
+def take(tool, out, path, intro):
+    path = Path(path); patches = sorted(path.parent.glob('*.ichor')); finish(out, phrases(tool, patches) + arrange(tool, path)); lines = []
+    for p in patches + [path]:
+        t = p.read_text(); name = re.search(r'^name = (.+)$', t, re.M); lines.append('%s  %s\n    %s' % (p.stem[:2], name[1] if name else 'Drop', re.search(r'^# listen: (.+)$', t, re.M)[1]))
+    with open(Path(out) / 'READ ME.txt', 'x') as f: f.write((intro + '\n\n' if intro else '') + '%g bpm. Every growl plays its own four bars, once alone and once with a plain beat. All files are equally loud.\nPlease use headphones or speakers with bass, not the laptop.\n\n' % BPM + '\n'.join(lines) + '\n')
 
 
 def variety(x, score):                                               # how far apart the hits of a phrase are, moment by moment: median over all pairs, dB
@@ -161,8 +169,10 @@ def look(tool, patches):
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]
-    if len(a) < 3 or a[1] not in ('phrase', 'drop', 'look'): sys.exit(__doc__)
-    if a[1] == 'phrase': phrase(a[0], a[2], a[3:])
-    elif a[1] == 'drop': arrange(a[0], a[2], a[3])
+    a = sys.argv[1:]; intro = ''
+    if '--intro' in a: k = a.index('--intro'); intro = a[k + 1]; del a[k:k + 2]
+    if len(a) < 3 or a[1] not in ('phrase', 'drop', 'set', 'look'): sys.exit(__doc__)
+    if a[1] == 'phrase': finish(a[2], phrases(a[0], a[3:]))
+    elif a[1] == 'drop': finish(a[2], arrange(a[0], a[3]))
+    elif a[1] == 'set': take(a[0], a[2], a[3], intro)
     else: look(a[0], a[2:])
