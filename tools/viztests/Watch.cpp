@@ -6,10 +6,11 @@ using juce::String;
 
 int vizTests(const String& only) {
     int fails = 0;
-    for (const auto& [name, run] : { std::pair("Watch", testWatch), std::pair("River", testRiver), std::pair("Lifeline", testLifeline), std::pair("Organism", testOrganism) }) {
+    for (const auto& [name, run] : { std::pair("Watch", testWatch), std::pair("River", testRiver), std::pair("Lifeline", testLifeline), std::pair("Organism", testOrganism), std::pair("Abrupt", testAbrupt) }) {
         if (only.isNotEmpty() && ! only.equalsIgnoreCase(name)) continue;
         const int f = run(); fails += f; std::printf("%-9s %d failures\n", name, f);
     }
+    if (only.equalsIgnoreCase("Window")) { const int f = testWindow(); fails += f; std::printf("Window    %d failures\n", f); }
     return fails != 0;
 }
 

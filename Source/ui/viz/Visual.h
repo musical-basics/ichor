@@ -9,18 +9,26 @@ public:
     Visual(Ctx&, Watch&);
     // A click on something: open the place where this parameter is edited.
     std::function<void(int param)> onEdit;
-    // Called about 30 times a second while on screen, after the Watch has taken in what is new. Repaint only what changed.
+    // The host page calls these three. step() about 30 times a second while on screen, after Watch::update().
+    void open();
+    void close() { shown(false); ready = false; }
+    void step(bool changed = false);
+
+    // Two lines below every picture: one sentence, and a quieter one for the rest.
+    static constexpr int kCaption = 46;
+    void paint(juce::Graphics&) final;               // the picture, then the caption
+    // ---- what a picture implements; only step(), open() and close() call these ----
+    // Repaint only what changed.
     virtual void advance() = 0;
     // Routes, shapes, effect order or the whole sound have changed. Also called before the first advance().
     virtual void structureChanged() {}
     // The picture has just been brought on screen (true) or hidden (false). Nothing was recorded while it was hidden.
     virtual void shown(bool) {}
-
-    // Two lines below every picture: one sentence, and a quieter one for the rest.
-    static constexpr int kCaption = 46;
-    void paint(juce::Graphics&) final;               // the picture, then the caption
 protected:
+    // Never called before the first advance(), nor while the sound's structure is newer than what advance() last saw.
     virtual void picture(juce::Graphics&) = 0;       // draws inside stage()
+    // First thing in every mouse handler: like a repaint, it can come before the first step() or right after a change.
+    void sync() { if (! ready || ctx.proc.structureRevision() != seen) step(); }
     juce::Rectangle<int> stage() const { return getLocalBounds().withTrimmedBottom(kCaption); }
     void say(const juce::String& sentence, const juce::String& more = {});     // repaints only the caption, only if it changed
 
@@ -35,6 +43,7 @@ protected:
     Ctx& ctx; Watch& watch; Influence influence;
 private:
     juce::String line, rest;
+    bool ready = false; uint32_t seen = 0;
 };
 
 std::unique_ptr<Visual> makeRiver(Ctx&, Watch&);         // where the sound changes

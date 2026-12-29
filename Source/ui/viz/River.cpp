@@ -133,10 +133,10 @@ public:
         caption();
     }
 
-    void mouseMove(const juce::MouseEvent& e) override { point(e.position); }
-    void mouseEnter(const juce::MouseEvent& e) override { point(e.position); }
-    void mouseExit(const juce::MouseEvent&) override { point({ -1, -1 }); }
-    void mouseDown(const juce::MouseEvent& e) override { point(e.position); if (const int p = editOf(focus); p != kNoParam && onEdit) onEdit(p); }
+    void mouseMove(const juce::MouseEvent& e) override { sync(); point(e.position); }
+    void mouseEnter(const juce::MouseEvent& e) override { sync(); point(e.position); }
+    void mouseExit(const juce::MouseEvent&) override { sync(); point({ -1, -1 }); }
+    void mouseDown(const juce::MouseEvent& e) override { sync(); point(e.position); if (const int p = editOf(focus); p != kNoParam && onEdit) onEdit(p); }
 
 private:
     enum Mix { MixFilter, MixMain, MixDirect, MixOut, kMixes };
@@ -728,6 +728,7 @@ private:
 
     // ---------------------------------------------------------------- drawing
     void picture(Graphics& g) override {
+        if (ribbons.empty()) return;
         const disp::PixelGrid grid(g, *this);
         const float s = grid.scale; const auto r = stage();
         const int w = jmax(1, juce::roundToInt((float) r.getWidth() * s)), h = jmax(1, juce::roundToInt((float) r.getHeight() * s));

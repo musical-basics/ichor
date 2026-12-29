@@ -7,7 +7,21 @@ using namespace ichor;
 
 Visual::Visual(Ctx& c, Watch& w) : ctx(c), watch(w), influence(c, w) {}
 
+void Visual::open() {
+    seen = ctx.proc.structureRevision();
+    structureChanged(); shown(true); advance();
+    ready = true;
+}
+
+void Visual::step(bool changed) {
+    if (const auto now = ctx.proc.structureRevision(); changed || ! ready || now != seen) { seen = now; structureChanged(); }
+    advance();
+    ready = true;
+}
+
 void Visual::paint(juce::Graphics& g) {
+    // The system may ask for a repaint at any moment: straight after the page is opened, or between a preset change and the next step().
+    sync();
     if (g.clipRegionIntersects(stage())) {
         const juce::Graphics::ScopedSaveState s(g);
         if (g.reduceClipRegion(stage())) picture(g);

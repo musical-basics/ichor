@@ -79,6 +79,7 @@ public:
 
     void mouseEnter(const juce::MouseEvent& e) override { mouseMove(e); }
     void mouseMove(const juce::MouseEvent& e) override {
+        sync();
         pointer = e.position; idle = 0;
         const Hit h = find(*pointer);
         if (h.kind != Hit::None && life().exists() && pinned == 0) pinned = life().id;
@@ -88,8 +89,8 @@ public:
         setMouseCursor(edits(h) != kNothing ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
         speak();
     }
-    void mouseExit(const juce::MouseEvent&) override { leave(); repaint(stage()); }
-    void mouseUp(const juce::MouseEvent& e) override { if (e.mouseWasDraggedSinceMouseDown() || ! onEdit) return; if (const int p = edits(find(e.position)); p != kNothing) onEdit(p); }
+    void mouseExit(const juce::MouseEvent&) override { sync(); leave(); repaint(stage()); }
+    void mouseUp(const juce::MouseEvent& e) override { sync(); if (e.mouseWasDraggedSinceMouseDown() || ! onEdit) return; if (const int p = edits(find(e.position)); p != kNothing) onEdit(p); }
 
 private:
     void leave() { pointer.reset(); hover = {}; pinned = 0; }

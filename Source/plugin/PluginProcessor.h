@@ -53,6 +53,8 @@ public:
     const std::array<int, ichor::P::kNumFx>& fxOrder() const { return patch.fxOrder; }
     void moveFx(int unit, int newPosition);
     juce::ChangeBroadcaster structureChanged;                    // async, message thread
+    // Goes up with every structural change, at once: structureChanged arrives later, and a repaint can come in between.
+    uint32_t structureRevision() const { return revision.load(std::memory_order_acquire); }
 
     ichor::Patch capture() const;                                // full current sound (thread-safe)
     void apply(const ichor::Patch&);                             // load a sound (any non-audio thread)
@@ -87,6 +89,7 @@ private:
     ichor::Engine engine;
     std::array<IchorParam*, ichor::kNumParams> params {};
     juce::CriticalSection patchLock;                             // guards patch between message and host threads
+    std::atomic<uint32_t> revision { 1 };
     ichor::Patch patch;                                          // structure + metadata; values are read from params
     PresetManager presetManager;
     juce::MidiKeyboardState keys;

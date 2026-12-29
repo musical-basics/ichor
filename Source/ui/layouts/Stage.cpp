@@ -1043,23 +1043,23 @@ public:
     ~SeePage() override { ctx.proc.presets().removeChangeListener(&edits); ctx.proc.structureChanged.removeChangeListener(&edits); }
     std::function<void(int)> onEdit;
     void sub(int i) override {
-        if (chosen >= 0 && isVisible()) pictures[(size_t) chosen]->shown(false);
+        if (chosen >= 0 && isVisible()) pictures[(size_t) chosen]->close();
         chosen = i; words.choose(i);
         for (int k = 0; k < (int) pictures.size(); ++k) pictures[(size_t) k]->setVisible(k == i);
         if (isVisible()) open();
     }
-    void visibilityChanged() override { if (isVisible()) open(); else { pictures[(size_t) chosen]->shown(false); watch.setActive(false); } }
+    void visibilityChanged() override { if (isVisible()) open(); else { pictures[(size_t) chosen]->close(); watch.setActive(false); } }
 private:
-    void open() { watch.setActive(true); rate = watch.sampleRate(); pictures[(size_t) chosen]->structureChanged(); pictures[(size_t) chosen]->shown(true); }
+    void open() { watch.setActive(true); rate = watch.sampleRate(); watch.update(); pictures[(size_t) chosen]->open(); }
     void tick() override {
         if (! isVisible() || chosen < 0) return;
         watch.update();
         if (std::abs(watch.sampleRate() - rate) > 0.5) { watch.setActive(false); open(); }           // the host changed it: the clock starts again
-        pictures[(size_t) chosen]->advance();
+        pictures[(size_t) chosen]->step();
     }
     struct Edits final : juce::ChangeListener {
         explicit Edits(SeePage& p) : page(p) {}
-        void changeListenerCallback(juce::ChangeBroadcaster*) override { if (page.isVisible()) page.pictures[(size_t) page.chosen]->structureChanged(); }
+        void changeListenerCallback(juce::ChangeBroadcaster*) override { if (page.isVisible()) page.pictures[(size_t) page.chosen]->step(true); }
         SeePage& page;
     };
     viz::Watch watch; Words& words; std::vector<std::unique_ptr<viz::Visual>> pictures; int chosen = -1; double rate = 0; Edits edits { *this };

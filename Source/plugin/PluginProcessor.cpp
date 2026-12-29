@@ -115,6 +115,7 @@ void IchorProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
 
 // ---- structure edits ----
 void IchorProcessor::structureEdited() {
+    revision.fetch_add(1, std::memory_order_release);
     engine.setStructure(patch);
     structureChanged.sendChangeMessage();
     updateHostDisplay(ChangeDetails().withNonParameterStateChanged(true));
@@ -165,6 +166,7 @@ Patch IchorProcessor::capture() const {
 
 void IchorProcessor::apply(const Patch& p) {
     { const juce::ScopedLock l(patchLock); patch = p; }
+    revision.fetch_add(1, std::memory_order_release);
     engine.loadPatch(p);
     for (int i = 0; i < kNumParams; ++i) params[(size_t) i]->sendValueChangedMessageToListeners(params[(size_t) i]->getValue());
     structureChanged.sendChangeMessage();

@@ -154,7 +154,7 @@ float Envelope::process(const float* p, float* out, int n) {
         const double len = std::max(secs * sr, minRamp);
         // The steepest point of a full-scale bent ramp moves up to (1 + |k|) / len per sample. Straightening the
         // curve of very short stages keeps that below the minimum ramp's slope without changing their length.
-        const double kMax = std::min(kMaxBend, len * invMinRamp - 1.0);
+        const double kMax = std::clamp(len * invMinRamp - 1.0, 0.0, kMaxBend);   // rounding can put it just below 0
         const double bend = std::clamp(bendOf(p[st == Attack ? EnvACurve : (st == Decay ? EnvDCurve : EnvRCurve)]), -kMax, kMax);
 
         const double rest = 1.0 - prog, span = target - lv;

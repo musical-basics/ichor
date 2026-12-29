@@ -956,10 +956,11 @@ private:
         if (r < kFar) for (const int u : { (int) P::FxReverb, (int) P::FxDelay }) if (present(PartFx + u)) return { PartFx + u };
         return r < outline + 12 ? Hit { PartOut } : Hit {};
     }
-    void mouseMove(const juce::MouseEvent& e) override { const auto [k, o] = fit(); point(hit((e.position - o) / k)); }
+    void mouseMove(const juce::MouseEvent& e) override { sync(); const auto [k, o] = fit(); point(hit((e.position - o) / k)); }
     void mouseDrag(const juce::MouseEvent& e) override { mouseMove(e); }
-    void mouseExit(const juce::MouseEvent&) override { point({}); }
+    void mouseExit(const juce::MouseEvent&) override { sync(); point({}); }
     void mouseUp(const juce::MouseEvent& e) override {
+        sync();
         if (e.mouseWasDraggedSinceMouseDown() || focus < 0 || ! onEdit) return;
         onEdit(editing(focus));
     }

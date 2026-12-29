@@ -10,7 +10,7 @@ public:
         proc.setRateAndBufferSizeDetails(48000, 160); proc.prepareToPlay(48000, 160); watch.setActive(true);
     }
     void load(const ichor::Patch& p) { proc.apply(p); juce::MessageManager::getInstance()->runDispatchLoopUntil(5); }
-    void open(ui::viz::Visual& v) { v.setSize(984, 520); shown = &v; v.structureChanged(); v.shown(true); }
+    void open(ui::viz::Visual& v) { v.setSize(984, 520); shown = &v; v.open(); }
     void down(int note, float velocity = 0.8f) { midi.addEvent(juce::MidiMessage::noteOn(1, note, velocity), 0); }
     void up(int note) { midi.addEvent(juce::MidiMessage::noteOff(1, note), 0); }
     void wheel(float v) { midi.addEvent(juce::MidiMessage::controllerEvent(1, 1, juce::roundToInt(v * 127)), 0); }
@@ -19,7 +19,7 @@ public:
         for (int f = 0; f < juce::roundToInt(seconds * 30); ++f) {
             for (int i = 0; i < 10; ++i) { juce::AudioBuffer<float> b(2, 160); proc.processBlock(b, midi); midi.clear(); }
             watch.update();
-            if (shown != nullptr) shown->advance();
+            if (shown != nullptr) shown->step();
             if (eachFrame) eachFrame();
         }
     }
@@ -47,4 +47,6 @@ int testWatch();         // the shared groundwork
 int testRiver();
 int testLifeline();
 int testOrganism();
+int testAbrupt();         // repaints and mouse events at the worst moments
+int testWindow();         // the same in a real window; by name only
 int vizTests(const juce::String& only);
