@@ -207,6 +207,18 @@ static void starts() {                                           // the song sta
     CHECK(quiet > 30, "only %d of 48 patches of this test become silent", quiet);
 }
 
+static void firstExport() {                                     // A plugin that was just loaded exports what it exports later on. Vessel's way: silence and a reset before every export, the first note a little late.
+    const int sources[] { SrcVelocity, SrcNote, SrcRandom, SrcEnv1 + 1, SrcLfo1, SrcLfo1 + 1 };
+    for (const int source : sources) for (const float vary : { 0.f, 1.f }) {
+        Patch p; set(p, "global.vary", vary); set(p, "fx.dist.on", 1); set(p, "fx.dist.drive", 0.3f); set(p, "fx.filter.on", 1); set(p, "fx.filter.cutoff", 900); set(p, "lfo2.mode", LfoFree); set(p, "lfo1.delay", 0.05f); set(p, "lfo1.rise", 0.2f); set(p, "amt1", 0.3f); set(p, "amt2", 0.3f);
+        p.routes[0] = { source, P::fx(P::FxFilter, P::FfCutoff), 0, true }; p.routes[1] = { source, P::fx(P::FxDist, P::DistDrive), 0, false };
+        Song s; for (int i = 0; i < 8; ++i) s.push_back({ i + 0.007, i + 0.9, 36 + i * 5 % 12, 0.8f });
+        Host h; h.load(p); Audio out[3]; int lead = 9;
+        for (auto& a : out) { h.e->setOffline(true); h.e->prepare(h.sr); h.play({}, 0, 0.3, false); h.e->reset(); h.play({}, 0, 0.02 * lead++, false); a = h.play(s, 0, 8); }
+        CHECK(difference(out[0], out[1]) == -300 && difference(out[1], out[2]) == -300, "source %s, VARY %g: the first export differs from the second by %.1f dB, that from the third by %.1f dB", modSourceInfo(source).id, (double) vary, difference(out[0], out[1]), difference(out[1], out[2]));
+    }
+}
+
 static void arp() {
     std::array<float, P::kArpCount> v; for (int i = 0; i < P::kArpCount; ++i) v[(size_t) i] = paramDef(P::arp(i)).def;
     v[P::ArpOn] = 1; v[P::ArpModeP] = ArpRandom; const std::array<ArpStep, kArpSteps> steps {};
@@ -249,6 +261,6 @@ static void tables() {                                            // automation 
 }
 
 int main() {
-    versions(); tables(); positions(); sectionsAndBlocks(); controllers(); arp(); starts(); exports();
+    versions(); tables(); positions(); sectionsAndBlocks(); controllers(); arp(); starts(); firstExport(); exports();
     std::printf("%s (%d)\n", fails ? "FAILED" : "all repeat tests passed", fails); return fails != 0;
 }
