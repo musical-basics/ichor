@@ -154,6 +154,24 @@ static void sectionsAndBlocks() {
     CHECK(difference(one, two) > -20, "VARY plays twice the same: %.1f dB", difference(one, two));
 }
 
+static void controllers() {                                      // a host brings the controllers along before an export starts: the section must sound as in the whole song
+    Patch p; set(p, "osc1.rand", 1); p.values[(size_t) P::osc(0, P::OscFiltOn)] = 1; set(p, "osc1.cutoff", 400); set(p, "env1.release", 0.3f);
+    p.routes[0] = { SrcModWheel, P::osc(0, P::OscCutoff), 0, false }; set(p, "amt1", 0.4f); p.routes[1] = { SrcAftertouch, P::osc(0, P::OscRes), 0, false }; set(p, "amt2", 0.5f);
+    const Song s { { 4, 4.5, 48, 0.8f }, { 5, 5.2, 55, 0.8f } }; const auto send = [](Host& h) {
+        h.ev->push({ 0, NoteEvent::Sustain, 0, 1 }); h.ev->push({ 0, NoteEvent::ModWheel, 0, 90 / 127.f }); h.ev->push({ 0, NoteEvent::PitchBend, 0, 0.5f }); h.ev->push({ 0, NoteEvent::Aftertouch, 0, 0.7f }); };
+    const auto silent = [](Host& h, bool playing, int blocks) { Transport t; t.bpm = h.bpm; t.playing = playing; for (int i = 0; i < blocks; ++i) { h.e->process(h.l.data(), h.r.data(), h.block, *h.ev, t); h.ev->clear(); } };
+    Host song(48000, 120, 480), part(48000, 120, 480), later(48000, 120, 480), without(48000, 120, 480); for (auto* h : { &song, &part, &later, &without }) h->load(p);
+    song.e->setOffline(true); song.e->prepare(48000); send(song); silent(song, true, 1); song.play({}, 0.02, 4); const auto whole = song.play(s, 4, 8);
+    const auto section = [&](Host& h, bool before) { h.e->setOffline(true); h.e->prepare(48000); silent(h, false, 2); if (before) send(h); silent(h, false, 8); if (! before) send(h); };
+    section(part, true); const auto a = part.play(s, 4, 8); CHECK(difference(whole, a) < -60, "controllers sent before the start: %.1f dB", difference(whole, a));
+    { // in the very block in which the song starts
+        section(later, false); auto n = std::make_unique<EventList>(*later.ev); Transport t; t.bpm = 120; t.playing = true; t.ppq = 4 - 480 / 24000.; later.e->process(later.l.data(), later.r.data(), 480, *n, t); later.ev->clear();
+        const auto b = later.play(s, 4, 8); CHECK(difference(whole, b) < -60, "controllers sent with the start: %.1f dB", difference(whole, b)); }
+    section(without, true); without.ev->push({ 0, NoteEvent::Sustain, 0, 0 }); without.ev->push({ 0, NoteEvent::ModWheel, 0, 0 }); without.ev->push({ 0, NoteEvent::PitchBend, 0, 0 }); silent(without, false, 1);
+    const auto c = without.play(s, 4, 8); std::printf("controllers held at the start of a section: %.1f dB off; for comparison without them %.1f dB\n", difference(whole, a), difference(whole, c)); CHECK(difference(whole, c) > -10, "this test does not hear the controllers");
+    section(part, true); const auto again = part.play(s, 4, 8); CHECK(difference(a, again) == -300, "exports with controllers differ by %.1f dB", difference(a, again));
+}
+
 static void arp() {
     std::array<float, P::kArpCount> v; for (int i = 0; i < P::kArpCount; ++i) v[(size_t) i] = paramDef(P::arp(i)).def;
     v[P::ArpOn] = 1; v[P::ArpModeP] = ArpRandom; const std::array<ArpStep, kArpSteps> steps {};
@@ -196,6 +214,6 @@ static void tables() {                                            // automation 
 }
 
 int main() {
-    versions(); tables(); positions(); sectionsAndBlocks(); arp(); exports();
+    versions(); tables(); positions(); sectionsAndBlocks(); controllers(); arp(); exports();
     std::printf("%s (%d)\n", fails ? "FAILED" : "all repeat tests passed", fails); return fails != 0;
 }

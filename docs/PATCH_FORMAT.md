@@ -56,7 +56,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   - On: every note is new every time.
 
 **Exports.** When the host says that it renders offline, Ichor starts clean on the first block and again when the song starts: no tails, all free LFOs at their
-beginning, counters at zero, and a wavetable that is not built yet is waited for. Two exports of the same bars with the same block size are therefore equal to the bit,
+beginning, counters at zero, and a wavetable that is not built yet is waited for. Bend, wheel, aftertouch and pedal stay as the host has set them before the song starts. Two exports of the same bars with the same block size are therefore equal to the bit,
 with VARY on or off. An export of a part differs from the same part of the whole in what depends on everything before it: tails, `alternate`, the arpeggiator's place in its
 note order, free LFOs, and the slow sweeps in chorus, flanger and phaser.
 

@@ -55,10 +55,11 @@ void Engine::setOffline(bool now_) {
     offline = now_;
 }
 
-// Everything that an earlier note or an earlier second of playing could have left behind.
+// Forgets everything that an earlier note or an earlier second of playing could have left behind. Not the controllers: a host brings bend, wheel and pedal to where they stand
+// at the start of an export before the song starts.
 void Engine::startOver() {
-    bendTarget = hands.bend; ctx.wheel = hands.wheel; ctx.aftertouch = hands.aftertouch;
-    reset();
+    const bool pedal = sustain;
+    reset(); sustain = pedal;
     for (auto& l : freeLfo) l.prepare(sr);
     noteCount = noteSeed = 0; alternate = false; lastPitch = 60; now = lastDraw = 0; drawn.fill(0);
 }
@@ -229,9 +230,12 @@ void Engine::handle(const NoteEvent& e) {
 void Engine::process(float* L, float* R, int numSamples, const EventList& midi, const Transport& t) {
     const ScopedFlushDenormals noDenormals;
     pullStructure();
+    bool starts = false;
     if (offline && numSamples > 0) {
         bool sounding = numHeld > 0; for (auto& v : voices) sounding |= v.active();
-        if (fresh || (t.playing && ! wasPlaying && ! sounding)) startOver();
+        starts = fresh || (t.playing && ! wasPlaying && ! sounding);
+        if (fresh) { bendTarget = hands.bend; ctx.wheel = hands.wheel; ctx.aftertouch = hands.aftertouch; sustain = false; }
+        if (starts) startOver();
         fresh = false;
     }
     wasPlaying = t.playing;
@@ -266,7 +270,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
             for (int i = 0; i < kNumLfo; ++i) if (asBool(global.val[(size_t) P::lfo(i, P::LfoSync)])) { freeLfo[(size_t) i].restart(); ctx.freePhase[(size_t) i] = 0; }
         const double at = t.ppq + (double) pos * t.bpm / (60.0 * sr);
         place = at < t.loopTo - 1e-6 ? at : at - t.loopLength;
-        while (next < events.n && events.e[(size_t) next].offset <= pos) handle(events.e[(size_t) next++]);
+        while (next < events.n && events.e[(size_t) next].offset <= pos) { handle(events.e[(size_t) next++]); if (starts && pos == 0) ctx.bend = bendTarget; }       // a wheel that is up from the start does not slide there
         int n = std::min(kCtl, numSamples - pos);
         if (next < events.n) n = std::min(n, events.e[(size_t) next].offset - pos);
         if (alignAt > pos) n = std::min(n, alignAt - pos);
