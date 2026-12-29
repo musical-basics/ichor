@@ -13,6 +13,10 @@ void showMenuAt(juce::PopupMenu&, juce::Component& target, juce::Rectangle<int> 
 
 juce::String paramTitle(int param);                              // "Osc A Cutoff"
 juce::String valueText(int param, float norm);                   // "1.20 kHz"
+// Which table an oscillator plays: the chosen one, or the sound's own while OWN is on and there is one.
+bool playsOwnTable(Ctx&, int osc);
+juce::String tableName(Ctx&, int osc);
+bool leaveOwnTable(Ctx&, int param);                             // param is an oscillator's table choice and it played its own: back to the chosen one
 juce::String depthText(float amount, bool bipolar);              // "+25 %" or "±25 %"
 juce::String sourceName(Ctx&, int source);                       // macros use the name the user gave them
 std::optional<float> parseTyped(int param, juce::String, float currentPlain);   // a bare number is read in the unit on display

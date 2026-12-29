@@ -300,6 +300,7 @@ void ParamWidget::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWhe
         const int n = (int) (i.wheel / threshold);
         if (n == 0) return;
         i.wheel = 0;
+        if (leaveOwnTable(ctx, index)) return;
         const auto& def = paramDef(index);
         i.gesture.set(toNorm(index, juce::jlimit(def.min, def.max, param().plain() + (n > 0 ? 1.f : -1.f))));
     } else {
@@ -314,6 +315,7 @@ void ParamWidget::setValue(float norm) {
     repaint(); updateBubble();
 }
 void ParamWidget::step(int delta) {
+    if (leaveOwnTable(ctx, index)) return;
     const auto& d = paramDef(index);
     const int n = (int) (d.max - d.min) + 1;
     int v = juce::roundToInt(param().plain() - d.min) + delta;
@@ -491,6 +493,11 @@ void Toggle::mouseDown(const juce::MouseEvent& e) {
 
 // ================================================================ Choice
 Choice::Choice(Ctx& c, int p, juce::Colour t, bool a) : ParamWidget(c, p, t), arrows(a) {}
+int Choice::tableOf() const { for (int o = 0; o < kNumOsc; ++o) if (index == P::osc(o, P::OscTable)) return o; return -1; }
+void Choice::frame() {
+    if (const int o = tableOf(); o >= 0) if (const bool now = playsOwnTable(ctx, o); now != own) { own = now; repaint(); }
+    ParamWidget::frame();
+}
 int Choice::arrowWidth() const { return arrows && getWidth() >= 56 ? juce::jlimit(12, 20, getHeight()) : 0; }
 void Choice::paint(juce::Graphics& g) {
     auto r = getLocalBounds().toFloat();
@@ -504,7 +511,7 @@ void Choice::paint(juce::Graphics& g) {
         for (const auto& [area, icon] : { std::pair(left, Icon::Left), std::pair(right, Icon::Right) })
             paintIcon(g, icon, area.withSizeKeepingCentre(s, s), isHovered() && area.contains(m) ? ctx.theme.text : ctx.theme.textDim);
     }
-    ctx.theme.paintChoice(g, r, prefix + valueText(index, param().getValue()), isHovered(), tint);
+    ctx.theme.paintChoice(g, r, prefix + (tableOf() >= 0 ? tableName(ctx, tableOf()) : valueText(index, param().getValue())), isHovered(), tint);
     if (fade) g.endTransparencyLayer();
     paintRouteDots(g, r);
 }
@@ -518,8 +525,16 @@ void Choice::mouseDown(const juce::MouseEvent& e) {
     if (paramDef(index).choices == nullptr) return;
     const int current = juce::roundToInt(param().plain());
     juce::PopupMenu m;
-    addChoiceItems(m, *this, index, current, [this](int i) { setValue(toNorm(index, (float) i)); });
-    showMenu(m, *this, current + 1);
+    const int osc = tableOf();
+    const auto mine = osc >= 0 ? ctx.proc.ownTable(osc) : nullptr;
+    const bool playing = osc >= 0 && playsOwnTable(ctx, osc);
+    if (mine != nullptr && mine->valid()) {                      // a table that came with the sound stands above the built-in ones
+        m.addSectionHeader("THIS SOUND");
+        m.addItem(juce::PopupMenu::Item(mine->name.empty() ? String("Own table") : String::fromUTF8(mine->name.c_str())).setID(kOwnTableItem).setTicked(playing)
+                      .setAction([self = juce::Component::SafePointer<Choice>(this), osc] { if (self != nullptr) self->ctx.proc.setParamPlain(P::oscMore(osc, P::OmOwn), 1); }));
+    }
+    addChoiceItems(m, *this, index, playing ? -1 : current, [this](int i) { leaveOwnTable(ctx, index); setValue(toNorm(index, (float) i)); });
+    showMenu(m, *this, playing ? kOwnTableItem : current + 1);
 }
 
 // ================================================================ NumberBox

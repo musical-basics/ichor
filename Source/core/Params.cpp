@@ -306,6 +306,12 @@ std::vector<ParamDef> build() {
       b.lin(fx(u, DisAmount), "amount", "AMOUNT", "Amount", 0, 1, 0.2f);
       b.lin(fx(u, DisPinch), "pinch", "PINCH", "Pinch", 0, 1, 0.3f); }
 
+    for (int i = 0; i < kNumOsc; ++i) {
+        const char L = (char) ('A' + i);
+        b.group("osc" + std::to_string(i + 1) + ".", std::string("Osc ") + L + " ", std::string("Osc ") + L + " More");
+        b.toggle(oscMore(i, OmOwn), "own", "OWN", "Own Table", false).modulatable = false;
+    }
+
     for ([[maybe_unused]] auto& p : b.d) assert(! p.id.empty());
     return std::move(b.d);
 }

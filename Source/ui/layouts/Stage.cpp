@@ -337,6 +337,7 @@ public:
     void resized() override { auto r = getLocalBounds(); back.setBounds(r.removeFromLeft(r.getWidth() / 2)); forward.setBounds(r); }
 private:
     void move(int by) {
+        if (detail::leaveOwnTable(ctx, index)) return;
         const auto& d = paramDef(index); const int n = (int) (d.max - d.min) + 1, v = juce::roundToInt(ctx.proc.param(index).plain() - d.min);
         ctx.proc.setParamPlain(index, d.min + (float) (((v + by) % n + n) % n));
     }
@@ -462,7 +463,7 @@ std::vector<Words::Item> oscWords(Ctx& c, bool withNames) {
     std::vector<Words::Item> w;
     for (int i = 0; i < kNumOsc; ++i)
         w.push_back({ String::charToString((juce::juce_wchar) ('A' + i)), c.proc.param(P::osc(i, P::OscOn)).getValue() >= 0.5f, c.theme.osc[(size_t) i],
-                      withNames ? detail::valueText(P::osc(i, P::OscTable), c.proc.param(P::osc(i, P::OscTable)).getValue()) : String() });
+                      withNames ? detail::tableName(c, i) : String() });
     return w;
 }
 

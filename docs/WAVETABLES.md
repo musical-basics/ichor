@@ -80,3 +80,31 @@ with pitch, so they sound most natural within about an octave of it.
 
 Adding a table: append the name to `wavetableNames()` and a recipe with the same name to `kRecipes` in
 `Source/dsp/Wavetable.cpp`. A name without a recipe falls back to Init Shapes and fails the test.
+
+## Your own tables
+
+`ichor_render --resample in.ichor out.ichor` plays a patch, reads one cycle per frame out of what comes out, effects included, and writes a new patch
+whose oscillator plays that. Turn its knobs, add drive and filters, and resample the result again.
+
+```
+ichor_render --resample growl.ichor growl2.ichor --note 29 --bpm 145 --beats 1       one beat at F1
+ichor_render --resample growl2.ichor growl3.ichor --macro 1=0.7 --into other.ichor --osc 2
+ichor_render --resample voice.wav voice.ichor --note 41                              a WAV that plays F2
+```
+
+* **Position is time.** Without `--into` the new patch sweeps the table once per stretch with LFO 1 (rising saw, restarts on the note), so it starts out close to
+  the sound it came from. With `--into` nothing moves the position until you route something to it.
+* **Phase 0, random 0.** Both are set on the oscillator and matter: with another phase the movement no longer fits the waveform, and fast growls lose level and highs.
+* **Length.** 64 frames cover one beat well. Over four beats the frames are too far apart for a fast growl; `--beats 1 --skip 1` reads the second beat instead.
+* **Note.** Low notes keep more harmonics; 29 (F1) is a good default. A table made at one note plays at every note, its formants move along.
+* **What the bounce leaves out:** the **arp is off** and the **sub is at level 0** (add it again under the table; `--sub 1` keeps it in). A sound of nothing but
+  sub gives "nothing to resample". Pitch envelopes, tuning and fine tuning are taken out, so the table is in tune. It is mono, and one note is held throughout.
+* **Octave.** When something in the patch sounds or modulates below the note, a cycle is two or four note periods long. The command then sets the oscillator's
+  octave to -1 or -2. If you move a table to another oscillator, copy its octave, phase and random too.
+* **Detuned sounds** (unison, chorus, long reverb) do not repeat every cycle. They keep their colour, not their width.
+* **WAV files** need one steady note. The pitch is looked for between 20 and 1000 Hz and printed: check it. Distorted growls often have none that stands out, so
+  give `--note`; the search then stays within a semitone of it, and takes the note itself if nothing is there. Slides are not followed.
+* Nothing above 20 kHz is stored. A generation costs about 0.05 dB of level and 0.1 dB of highs, so what changes is what you do in between.
+* **The bounce runs at 96 kHz**, so that no harmonic is lost. The multiband compressor, some distortion modes, phaser, ring mod and crusher sound a little different there than
+  in a 48 kHz project: three of four test growls differed by 3 to 4 dB in single bands. A new generation is a new sound anyway.
+* **In the plugin** the table shows up under its name in the oscillator's table list ("THIS SOUND"). Choosing a built-in one leaves it, the own table stays with the sound.

@@ -3,7 +3,9 @@
 // See docs/PATCH_FORMAT.md.
 #pragma once
 #include "Params.h"
+#include "TableData.h"
 #include <array>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -70,6 +72,7 @@ struct Patch {
     std::array<std::string, kNumMacro> macroNames {};
     std::array<ArpStep, kArpSteps> arpSteps {};
     std::array<int, P::kNumFx> fxOrder {};
+    std::array<std::shared_ptr<const TableData>, kNumOsc> tables {};       // the sound's own wavetables, played by an oscillator whose OWN is on; never modified, only replaced
 
     Patch();                                             // == init(): defaults, playable saw patch
     std::string toText() const;                          // writes only non-default lines

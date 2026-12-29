@@ -128,9 +128,12 @@ public:
     void mouseDoubleClick(const juce::MouseEvent&) override {}
     void mouseMove(const juce::MouseEvent&) override { if (arrows) repaint(); }
 private:
+    static constexpr int kOwnTableItem = 9999;
+    void frame() override;
     bool showsValue() const override { return true; }
     int arrowWidth() const;
-    bool arrows;
+    int tableOf() const;                     // the oscillator whose table this chooses, or -1; it then offers the sound's own table too
+    bool arrows, own = false;
 };
 
 class NumberBox : public ParamWidget {       // vertical-drag number: OCT / SEM / FIN / VOICES

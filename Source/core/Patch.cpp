@@ -148,6 +148,8 @@ std::string Patch::toText() const {
         for (int i = 0; i < P::kNumFx; ++i) o << (i ? ", " : "") << fxKey(fxOrder[(size_t) i]);
         o << "\n";
     }
+    for (int i = 0; i < kNumOsc; ++i)
+        if (const auto& t = tables[(size_t) i]; t != nullptr && t->valid()) o << "osc" << (i + 1) << ".owntable = " << t->toText() << "\n";
     return o.str();
 }
 
@@ -198,6 +200,12 @@ bool Patch::fromText(std::string_view text, std::string* errors) {
             if (! good || s.pts.size() < 2 || s.pts.size() > (size_t) kMaxShapePoints || s.pts.front().x != 0 || s.pts.back().x != 1)
                 fail("bad LFO shape (named shape, or 2-64 ascending 'x,y,curve;' points from x=0 to x=1)");
             else shape = s;
+        }
+        else if (key.size() == 13 && key.compare(0, 3, "osc") == 0 && key.compare(4, 9, ".owntable") == 0) {
+            const int n = key[3] - '0'; auto t = std::make_shared<TableData>();
+            if (n < 1 || n > kNumOsc) fail("bad oscillator in '" + key + "'");
+            else if (! t->fromText(val)) fail("damaged table in '" + key + "'");
+            else tables[(size_t) n - 1] = std::move(t);
         }
         else if (key == "arp.steps") {
             size_t i = 0; bool good = true;

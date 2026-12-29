@@ -1,4 +1,6 @@
 #include "Engine.h"
+#include "Resample.h"
+#include <algorithm>
 #include <cfenv>
 #include <cstring>
 #include <optional>
@@ -54,13 +56,21 @@ void Engine::watch() {
 }
 
 void Engine::setStructure(const Patch& p) {
+    const std::lock_guard<std::mutex> oneAtATime(structureLock);
     auto s = std::make_unique<Structure>();
     s->routes = p.routes; s->arp = p.arpSteps; s->fxOrder = p.fxOrder;
     for (size_t i = 0; i < (size_t) kNumLfo; ++i) s->lfo[i].bake(p.lfoShapes[i]);
+    s->serial = ++structures;
+    for (size_t i = 0; i < (size_t) kNumOsc; ++i) if (const auto& d = p.tables[i]; d != nullptr) {
+        auto t = std::find_if(ownTables.begin(), ownTables.end(), [&](const OwnTable& o) { return o.data == d; });
+        if (t == ownTables.end()) { ownTables.push_back({ d, buildTable(*d), 0 }); t = ownTables.end() - 1; }
+        t->lastUsed = s->serial; s->tables[i] = t->table.get();
+    }
     while (pendingLock.test_and_set(std::memory_order_acquire)) {}     // audio thread only ever try-locks
     pending = *s;
     hasPending.store(true, std::memory_order_release);
     pendingLock.clear(std::memory_order_release);
+    std::erase_if(ownTables, [now = adopted.load(std::memory_order_acquire)](const OwnTable& o) { return o.lastUsed < now; });
 }
 
 void Engine::loadPatch(const Patch& p) {
@@ -231,6 +241,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
         pos += n;
     }
     while (next < events.n) handle(events.e[(size_t) next++]);
+    if (numSamples > 0) adopted.store(st.serial, std::memory_order_release);          // nothing here points into an older structure's tables any more
     publish();
 }
 
@@ -240,9 +251,11 @@ void Engine::renderBlock(float* L, float* R, int n) {
     for (int i = 0; i < kNumLfo; ++i)
         ctx.freePhase[(size_t) i] = freeLfo[(size_t) i].process(&global.val[(size_t) P::lfo(i, 0)], ctx.t, n);
     for (int i = 0; i < kNumOsc; ++i) {
+        auto& t = tables[(size_t) i]; auto& lent = lentTable[(size_t) i];
+        if (const auto* own = asBool(plain[(size_t) P::oscMore(i, P::OmOwn)]) ? st.tables[(size_t) i] : nullptr; own != nullptr) { t = own; lent = true; continue; }
         const auto* w = WavetableBank::instance().get(asInt(plain[(size_t) P::osc(i, P::OscTable)]));
-        if (w != nullptr) tables[(size_t) i] = w;              // keep the old table until the new one is built
-        else if (tables[(size_t) i] == nullptr) tables[(size_t) i] = WavetableBank::instance().get(2);
+        if (w == nullptr && t != nullptr && ! lent) continue;  // keep the old table until the new one is built
+        t = w != nullptr ? w : WavetableBank::instance().get(2); lent = false;
     }
 
     Probe* const watching = watchers.load(std::memory_order_relaxed) > 0 ? probePtr.load(std::memory_order_acquire) : nullptr;

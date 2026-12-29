@@ -171,7 +171,7 @@ private:
     std::vector<int> wanted() const {                                 // everything the course depends on
         std::vector<int> v;
         for (int s = 0; s < kSprings; ++s) { v.push_back(springOn(s)); v.push_back(routeOf(s)); }
-        for (int i = 0; i < kNumOsc; ++i) { v.push_back(isOn(P::osc(i, P::OscFiltOn))); v.push_back(asInt(ctx.proc.param(P::osc(i, P::OscFiltType)).plain())); v.push_back(asInt(ctx.proc.param(P::osc(i, P::OscTable)).plain())); }
+        for (int i = 0; i < kNumOsc; ++i) { v.push_back(isOn(P::osc(i, P::OscFiltOn))); v.push_back(asInt(ctx.proc.param(P::osc(i, P::OscFiltType)).plain())); v.push_back(detail::playsOwnTable(ctx, i) ? -1 : asInt(ctx.proc.param(P::osc(i, P::OscTable)).plain())); }
         for (int p : { P::sub(P::SubShape), P::noise(P::NoiType), P::filt(P::FltOn), P::filt(P::FltType) }) v.push_back(asInt(ctx.proc.param(p).plain()));
         for (int u : ctx.proc.fxOrder()) v.push_back(isOn(P::fx(u, P::FxOn)) ? u : -1);
         v.push_back(getWidth()); v.push_back(getHeight());
@@ -189,7 +189,7 @@ private:
             (route == RouteFilter ? nFilter : (route == RouteFx ? nFx : nDirect))++;
             own += s < kNumOsc && isOn(P::osc(s, P::OscFiltOn));
             springs.push_back({ s, route, s < kNumOsc ? "Osc " + String::charToString((juce::juce_wchar) ('A' + s)) : (s == kNumOsc ? "Sub" : "Noise"),
-                                choice(s < kNumOsc ? P::osc(s, P::OscTable) : (s == kNumOsc ? P::sub(P::SubShape) : P::noise(P::NoiType))) });
+                                s < kNumOsc ? detail::tableName(ctx, s) : choice(s == kNumOsc ? P::sub(P::SubShape) : P::noise(P::NoiType)) });
         }
         const int n = (int) springs.size(), nf = (int) fx.size();
         const bool mainGate = gate && nFilter > 0, main = nFilter + nFx > 0 || nf > 0 || n == 0, direct = nDirect > 0;

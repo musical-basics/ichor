@@ -15,9 +15,11 @@
 #include <IchorPresets.h>
 #include <CoreGraphics/CGGeometry.h>
 #include <cxxabi.h>
+#include <atomic>
 #include <map>
 #include <objc/runtime.h>
 #include <set>
+#include <thread>
 
 // Nothing here may open a window on the user's screen: a test once opened thousands of menus and blocked the window manager of the
 // whole Mac. macOS makes every window, menus and tooltips included, through this one method, and the program ends before one too many exists.
@@ -80,6 +82,27 @@ static int selfTest() {
         a.processBlock(buf, m); a.processBlock(buf, m);
         check(std::isfinite(buf.getMagnitude(0, size)), "non-finite output");
     }
+    {   // sounds with their own tables: kept by a session, and swapped by the host's thread while another one plays them
+        auto withTable = [](const char* name, int harmonics) {
+            auto t = std::make_shared<ichor::TableData>(); t->name = name; t->frames = 3; t->harmonics = harmonics;
+            t->amp.assign((size_t) (3 * harmonics), 200); t->phase.assign(t->amp.size(), 64); t->amp[0] = 255;
+            ichor::Patch p; p.name = name; p.tables[1] = t; p.values[(size_t) ichor::P::osc(1, ichor::P::OscOn)] = 1; p.values[(size_t) ichor::P::oscMore(1, ichor::P::OmOwn)] = 1; return p;
+        };
+        const ichor::Patch one = withTable("One", 9), two = withTable("Two", 300), plain;
+        juce::MemoryBlock state[3]; const ichor::Patch* sounds[] { &one, &two, &plain };
+        for (int i = 0; i < 3; ++i) { a.apply(*sounds[i]); a.getStateInformation(state[i]); b.setStateInformation(state[i].getData(), (int) state[i].getSize()); check(b.capture().toText() == a.capture().toText(), "own table lost in session state"); }
+        b.setStateInformation(state[0].getData(), (int) state[0].getSize());
+        check(b.ownTable(1) != nullptr && b.ownTable(1)->name == "One" && b.ownTable(0) == nullptr, "own table is not where it was");
+        std::atomic<bool> stop { false }; std::atomic<int> bad { 0 }, blocks { 0 };
+        std::thread audio([&] {
+            juce::AudioBuffer<float> buf(2, 128); juce::MidiBuffer m;
+            while (! stop) { m.clear(); if (blocks % 40 == 0) m.addEvent(juce::MidiMessage::noteOn(1, 40 + blocks / 40 % 12, 0.8f), 0); b.processBlock(buf, m); bad += ! std::isfinite(buf.getMagnitude(0, 128)); ++blocks; }
+        });
+        std::thread host([&] { for (int i = 0; i < 400; ++i) { const auto& s = state[(size_t) i % 3]; b.setStateInformation(s.getData(), (int) s.getSize()); } });
+        {   IchorEditor ed(b); for (int i = 0; i < 60; ++i) { ed.setLayout(i / 6 % ui::kNumLayouts); ed.tick(); pump(5); } }
+        host.join(); stop = true; audio.join();
+        check(bad == 0 && blocks > 100, "swapping own tables while playing: " + juce::String(bad.load()) + " bad blocks of " + juce::String(blocks.load()));
+    }
     a.param(ichor::P::osc(0, ichor::P::OscTable)).setValueNotifyingHost(1.f);       // automate to a table that isn't built yet
     juce::AudioBuffer<float> buf(2, 128); juce::MidiBuffer none; a.processBlock(buf, none); pump(200); a.processBlock(buf, none);
     check(ichor::WavetableBank::instance().get(ichor::WavetableBank::count() - 1) != nullptr, "automated wavetable was never built");
@@ -112,11 +135,12 @@ static juce::String describe(juce::Component& c) {
 }
 struct LayoutWalk {
     std::set<int> reached; std::set<juce::String> problems; juce::String where;
+    void reach(int p) { reached.insert(p); for (int o = 0; o < ichor::kNumOsc; ++o) if (p == ichor::P::osc(o, ichor::P::OscTable)) reached.insert(ichor::P::oscMore(o, ichor::P::OmOwn)); }      // the table choice lists the sound's own table too
     void operator()(juce::Component& parent) {
         std::vector<juce::Component*> kids;
         for (auto* c : parent.getChildren()) if (c->isVisible() && ! dynamic_cast<ui::ParamWidget*>(&parent)) kids.push_back(c);
         for (auto* c : kids) {
-            if (auto* w = dynamic_cast<ui::ParamWidget*>(c)) reached.insert(w->paramIndex());
+            if (auto* w = dynamic_cast<ui::ParamWidget*>(c)) reach(w->paramIndex());
             const bool ownLayout = dynamic_cast<ui::MacroKnob*>(c) || dynamic_cast<ui::MatrixView*>(c) || dynamic_cast<ui::PresetBar*>(c) || dynamic_cast<ui::KeyboardStrip*>(c)
                 || dynamic_cast<ui::PresetBrowser*>(c) || dynamic_cast<juce::Viewport*>(c);
             if (c->getLocalBounds().isEmpty()) problems.insert("EMPTY    " + where + describe(*c) + " in " + describe(parent));
@@ -126,7 +150,7 @@ struct LayoutWalk {
             if (ownLayout) collect(*c); else (*this)(*c);
         }
     }
-    void collect(juce::Component& c) { if (auto* w = dynamic_cast<ui::ParamWidget*>(&c)) reached.insert(w->paramIndex()); for (auto* k : c.getChildren()) collect(*k); }
+    void collect(juce::Component& c) { if (auto* w = dynamic_cast<ui::ParamWidget*>(&c)) reach(w->paramIndex()); for (auto* k : c.getChildren()) collect(*k); }
 };
 
 // JUCE only repaints around a component that moves or goes away while it is showing, and nothing is showing without a real window. This does it instead.

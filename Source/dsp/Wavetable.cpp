@@ -740,60 +740,71 @@ double earWeight(int h) {
 
 constexpr double kLoudness = 0.30, kPeak = 0.97;
 
-std::vector<Spectrum> makeSpectra(int index) {
-    const auto& r = recipeFor(index);
-    std::vector<Spectrum> out((size_t) r.frames);
-    for (int f = 0; f < r.frames; ++f) r.fill(r.frames > 1 ? (double) f / (r.frames - 1) : 0.0, out[(size_t) f]);
+struct Level { double loud, peak; };                                     // of one frame; the peak is the highest of all mips
 
+std::vector<Level> measure(const std::vector<Spectrum>& frames) {
     std::array<double, (size_t) kTop + 1> weight {};
     for (int h = 1; h <= kTop; ++h) weight[(size_t) h] = earWeight(h);
     std::vector<double> a(2 * Wavetable::kFrameSize), b(a.size());       // 2x oversampled to catch inter-sample peaks
     const Spectrum silence;
-    for (size_t f = 0; f < out.size(); f += 2) {
-        const bool pair = f + 1 < out.size();
+    std::vector<Level> out(frames.size());
+    for (size_t f = 0; f < frames.size(); f += 2) {
+        const bool pair = f + 1 < frames.size();
         double peaks[2] { 1e-10, 1e-10 };
         for (int m = 0; m < Wavetable::kMips; ++m) {                     // losing upper harmonics can raise the peak, so ask every mip
             const int n = std::clamp(8192 >> m, 256, (int) a.size());
-            synthesise(out[f], pair ? out[f + 1] : silence, 1024 >> m, log2i(n), a.data(), b.data());
+            synthesise(frames[f], pair ? frames[f + 1] : silence, 1024 >> m, log2i(n), a.data(), b.data());
             for (int i = 0; i < n; ++i) {
                 peaks[0] = std::max(peaks[0], std::abs(a[(size_t) i]));
                 peaks[1] = std::max(peaks[1], std::abs(b[(size_t) i]));
             }
         }
         for (size_t k = 0; k < (pair ? 2u : 1u); ++k) {
-            auto& s = out[f + k];
+            const auto& s = frames[f + k];
             double loud = 1e-20;
             for (int h = 1; h <= kTop; ++h) loud += 0.5 * std::norm(s[h]) * weight[(size_t) h] * weight[(size_t) h];
-            const double g = std::min(kLoudness / std::sqrt(loud), kPeak / peaks[k]);
-            for (auto& c : s.c) c *= g;
+            out[f + k] = { std::sqrt(loud), peaks[k] };
         }
+    }
+    return out;
+}
+
+std::vector<Spectrum> makeSpectra(int index) {
+    const auto& r = recipeFor(index);
+    std::vector<Spectrum> out((size_t) r.frames);
+    for (int f = 0; f < r.frames; ++f) r.fill(r.frames > 1 ? (double) f / (r.frames - 1) : 0.0, out[(size_t) f]);
+    const auto levels = measure(out);
+    for (size_t f = 0; f < out.size(); ++f) {
+        const double g = std::min(kLoudness / levels[f].loud, kPeak / levels[f].peak);
+        for (auto& c : out[f].c) c *= g;
     }
     return out;
 }
 
 // ------------------------------------------------------------------ mip layout
 
-// Sizes trade memory against Hermite interpolation noise, which falls about 20 dB per doubling. Tables with many
-// frames use the leaner row. Mip 1 may exceed mip 0: it serves 20-45 Hz notes, mip 0 only what lies below.
+// Sizes trade memory against Hermite interpolation noise, which falls about 20 dB per doubling. Factory tables with many
+// frames use the first row, the others the second. Mip 1 may exceed mip 0: it serves 20-45 Hz notes, mip 0 only what lies below.
+// Own tables use the third: they are read at 96 kHz when they are resampled again, where mip 0 plays those notes too.
 constexpr int kGuard = 4;                                                // one before, three after
 constexpr int kRichFrames = 29;
-constexpr int kSizes[2][Wavetable::kMips] {
+constexpr int kSizes[3][Wavetable::kMips] {
     { 2048, 2048, 2048, 1024, 1024, 512, 256, 256, 128, 128, 64 },
     { 2048, 4096, 2048, 2048, 1024, 512, 512, 256, 128, 128, 64 },
+    { 4096, 4096, 2048, 2048, 1024, 512, 512, 256, 128, 128, 64 },
 };
 constexpr auto kOffsets = [] {
-    std::array<std::array<int, Wavetable::kMips + 1>, 2> o {};
-    for (size_t l = 0; l < 2; ++l)
+    std::array<std::array<int, Wavetable::kMips + 1>, 3> o {};
+    for (size_t l = 0; l < 3; ++l)
         for (size_t m = 0; m < (size_t) Wavetable::kMips; ++m) o[l][m + 1] = o[l][m] + kSizes[l][m] + kGuard;
     return o;
 }();
-size_t layoutOf(int frames) { return frames <= kRichFrames ? 1 : 0; }
 
-std::unique_ptr<Wavetable> buildTable(int index) {
-    const auto spectra = makeSpectra(index);
+std::unique_ptr<Wavetable> assemble(const std::vector<Spectrum>& spectra, int sizes) {
     auto t = std::make_unique<Wavetable>();
     t->frames = (int) spectra.size();
-    const size_t layout = layoutOf(t->frames);
+    t->sizes = sizes;
+    const auto layout = (size_t) sizes;
     t->data.resize((size_t) t->frames * (size_t) kOffsets[layout][Wavetable::kMips]);
 
     std::vector<double> a(4096), b(4096);
@@ -817,10 +828,10 @@ std::unique_ptr<Wavetable> buildTable(int index) {
 
 // ------------------------------------------------------------------ public
 
-int Wavetable::mipSize(int m) const { return kSizes[layoutOf(frames)][m]; }
+int Wavetable::mipSize(int m) const { return kSizes[sizes][m]; }
 
 const float* Wavetable::frame(int m, int f) const {
-    const auto& off = kOffsets[layoutOf(frames)];
+    const auto& off = kOffsets[(size_t) sizes];
     return data.data() + (ptrdiff_t) off[(size_t) m] * frames + (ptrdiff_t) f * (mipSize(m) + kGuard) + 1;
 }
 
@@ -840,9 +851,10 @@ void Wavetable::display(float pos, float* out, int n) const {
     const float mixF = x - (float) f0;
     const float* a = frame(0, f0);
     const float* b = frame(0, f1);
+    const int size = mipSize(0);
     for (int i = 0; i < n; ++i) {
-        const float ph = (float) i * (float) kFrameSize / (float) n;
-        const int k = std::min((int) ph, kFrameSize - 1);
+        const float ph = (float) i * (float) size / (float) n;
+        const int k = std::min((int) ph, size - 1);
         const float t = ph - (float) k;
         out[i] = lerp(lerp(a[k], a[k + 1], t), lerp(b[k], b[k + 1], t), mixF);
     }
@@ -873,7 +885,7 @@ bool WavetableBank::build(size_t i) {
     building[i] = true;
     lock.unlock();
     std::unique_ptr<Wavetable> made;
-    try { made = buildTable((int) i); }
+    try { const auto spectra = makeSpectra((int) i); made = assemble(spectra, (int) spectra.size() <= kRichFrames ? 1 : 0); }
     catch (...) { lock.lock(); building[i] = false; builtSignal.notify_all(); throw; }
     lock.lock();
     owned[i] = std::move(made);
@@ -888,6 +900,30 @@ int WavetableBank::buildWanted() {
     for (size_t i = 0; i < (size_t) count(); ++i)
         if (wanted[i].exchange(false, std::memory_order_relaxed) && ready[i].load(std::memory_order_acquire) == nullptr && build(i)) ++built;
     return built;
+}
+
+std::unique_ptr<Wavetable> tableFromHarmonics(const std::vector<std::complex<float>>& c, int frames) {
+    if (frames < 1 || c.size() < (size_t) frames) return nullptr;
+    const size_t harmonics = c.size() / (size_t) frames;
+    std::vector<Spectrum> s((size_t) frames);
+    for (size_t f = 0; f < s.size(); ++f)
+        for (size_t h = 1; h <= std::min(harmonics, (size_t) kTop); ++h) s[f].c[h] = c[f * harmonics + h - 1];
+
+    // Loudness counts where the table is loud: frames within 10 dB of the average, as loudness meters do it
+    const auto levels = measure(s);
+    double power = 0, peak = 0;
+    for (const bool gated : { false, true }) {
+        double sum = 0; int n = 0;
+        for (const auto& l : levels) if (! gated || l.loud * l.loud >= 0.1 * power) { sum += l.loud * l.loud; ++n; }
+        power = sum / std::max(1, n);
+    }
+    for (const auto& l : levels) peak = std::max(peak, l.peak);
+    // Spiky frames may cost the whole table 3 dB; what still sticks out after that is turned down frame by frame.
+    double g = kLoudness / std::sqrt(power);
+    g /= std::clamp(g * peak / kPeak, 1.0, 1.413);
+    if (peak > 1e-9)
+        for (size_t f = 0; f < s.size(); ++f) for (auto& x : s[f].c) x *= std::min(g, kPeak / levels[f].peak);
+    return assemble(s, 2);
 }
 
 std::vector<std::vector<float>> generateWavetable(int index) {

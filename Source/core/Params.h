@@ -106,12 +106,17 @@ constexpr int glo(int p)          { return GloBase + p; }
 constexpr int fxBase(int unit)    { int b = FxBase; for (int i = 0; i < unit; ++i) b += kFxCounts[i]; return b; }
 constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
 
+// ---- since 1.2: more for the oscillators, behind everything older ----
+enum OscMoreP : int { OmOwn, kOscMoreCount };            // OmOwn: play the patch's own table instead of the chosen one
+constexpr int OscMoreBase = FxBase + [] { int n = 0; for (int c : kFxCounts) n += c; return n; }();
+constexpr int oscMore(int i, int p) { return OscMoreBase + i * kOscMoreCount + p; }
+
 } // namespace P
 
-constexpr int kNumParams = P::fxBase(P::kNumFx);
+constexpr int kNumParams = P::oscMore(kNumOsc, 0);
 // Modulated separately in every voice. The others (effects, arp, most global parameters) have one value for the whole synth.
 constexpr bool perVoice(int p) {
-    return p < P::ArpBase || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
+    return p < P::ArpBase || p >= P::OscMoreBase || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
         || p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch);
 }
 

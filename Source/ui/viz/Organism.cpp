@@ -126,7 +126,7 @@ private:
     uint64_t activeKey() const {
         uint64_t k = 1469598103934665603ull;
         auto add = [&](int v) { k = (k ^ (uint64_t) (uint32_t) v) * 1099511628211ull; };
-        for (int i = 0; i < kNumOsc; ++i) for (const int p : { P::OscOn, P::OscFiltOn, P::OscRoute, P::OscTable }) add(asInt(plain(P::osc(i, p))));
+        for (int i = 0; i < kNumOsc; ++i) { for (const int p : { P::OscOn, P::OscFiltOn, P::OscRoute, P::OscTable }) add(asInt(plain(P::osc(i, p)))); add(isOn(P::oscMore(i, P::OmOwn))); }
         for (const int p : { P::sub(P::SubOn), P::sub(P::SubRoute), P::sub(P::SubShape), P::noise(P::NoiOn), P::noise(P::NoiRoute), P::noise(P::NoiType), P::filt(P::FltOn), P::filt(P::FltType) }) add(asInt(plain(p)));
         for (const int u : ctx.proc.fxOrder()) if (isOn(P::fx(u, P::FxOn))) add(u + 1);
         return k;
@@ -890,7 +890,7 @@ private:
     static String seconds(double s) { return s < 0.9995 ? String(juce::roundToInt(s * 1000)) + " ms" : number((float) s) + " s"; }
     void describe(int part, String& name, String& value) const {
         const auto choice = [&](int p) { return String::fromUTF8(formatValue(p, plain(p)).c_str()); };
-        if (part < kNumOsc) { name = String("Osc ") + String::charToString((juce::juce_wchar) ('A' + part)); value = choice(P::osc(part, P::OscTable)); return; }
+        if (part < kNumOsc) { name = String("Osc ") + String::charToString((juce::juce_wchar) ('A' + part)); value = detail::tableName(ctx, part); return; }
         if (part == kSub) { name = "Sub"; value = choice(P::sub(P::SubShape)); return; }
         if (part == kNoise) { name = "Noise"; value = choice(P::noise(P::NoiType)); return; }
         if (part == PartWall) { name = "Main filter"; value = hertz(mainFilter.set.cutoff); return; }

@@ -1,4 +1,5 @@
 #include "DisplaysUtil.h"
+#include "dsp/Resample.h"
 
 namespace ui {
 
@@ -10,6 +11,7 @@ namespace P = ichor::P;
 struct WavetableView::Impl {
     const ichor::Wavetable* table = nullptr;
     int tableIndex = -1;
+    std::shared_ptr<const ichor::TableData> ownData; std::shared_ptr<const ichor::Wavetable> own;      // the sound's own table, if that is what plays
     float base = -1, live = -1;
     bool on = false;
     Gesture gesture;
@@ -183,7 +185,14 @@ void WavetableView::frame() {
     const int index = ichor::asInt(basePlain(ctx, P::osc(osc, OscTable)));
     const float base = baseNorm(ctx, P::osc(osc, OscPos)), live = liveNorm(ctx, P::osc(osc, OscPos));
     const bool on = isOn(ctx, P::osc(osc, OscOn));
-    if (index != m.tableIndex || m.table == nullptr) { m.table = ichor::WavetableBank::instance().ensure(index); m.tableIndex = index; m.live = -1; }
+    auto mine = isOn(ctx, P::oscMore(osc, P::OmOwn)) ? ctx.proc.ownTable(osc) : nullptr;
+    if (mine != m.ownData) {
+        m.ownData = std::move(mine);
+        m.own = m.ownData != nullptr ? ichor::buildTable(*m.ownData) : nullptr;
+        m.stackTable = m.ribbonTable = nullptr;                  // the next table may stand where a freed one stood
+        m.table = m.own.get(); m.tableIndex = -1; m.live = -1;
+    }
+    if (m.own == nullptr && (index != m.tableIndex || m.table == nullptr)) { m.table = ichor::WavetableBank::instance().ensure(index); m.tableIndex = index; m.live = -1; }
     if (on == m.on && base == m.base && std::abs(live - m.live) < 0.0015f && (live == m.live || (live > 0 && live < 1))) return;
     m.on = on; m.base = base; m.live = live;
     repaint();

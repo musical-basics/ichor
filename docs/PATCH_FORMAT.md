@@ -37,5 +37,11 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
 * `fx.order = dist, eq, reverb` units not listed follow in default order. Since 1.2 there are a second distortion (`dist2`) and a second
   filter (`filter2`), with the same parameters as the first ones, and a disperser (`disp`),
   in the default order `filter, disp, dist2, filter2`.
+* `oscN.owntable = Sump r2 | 64x460 | AAEC...` is a wavetable that belongs to this sound; the oscillator plays it while `oscN.own = On`
+  (off: the table chosen in `oscN.table`; the own table stays in the file). It is one line, typically 60 to 80 KB for a growl in 64 frames, at most 175 KB.
+  - `64x460`: frames (1 to 64) x harmonics per frame (1 to 1023). Harmonics above the last audible one of a frame are not stored.
+  - The rest is unpadded base64. For every frame: the number of harmonics (two bytes, low one first), an amplitude byte for each (255 = loudest harmonic
+    of the table, 1/3 dB per step, 0 = silent) and a phase byte for each that is not silent (1/256 turn, 0 = sine). A checksum of 4 bytes ends it.
+  - It is written by `ichor_render --resample`, not by hand. A damaged one is reported with its line and left out; the rest of the sound loads.
 
 Per-parameter ids, ranges and defaults: run `ichor_render --params`.

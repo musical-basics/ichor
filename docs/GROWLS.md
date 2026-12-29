@@ -82,3 +82,5 @@ Three growls, one phrase, to choose a direction from: `listening_set.py ichor_re
 - `measure.py`: ringing tails raise `swing`, and `rate` ends at 25 Hz.
 - 04 is 02 with the disperser (400 Hz, 16 sections, 23 ms: about one cycle) between the mouth and the second distortion. In the spectrogram every step becomes a line falling
   from 1.5 kHz to 350 Hz. Behind it the distortion gives less presence (16.5 to 9.1 %). On the talker and the roar the same settings hardly changed any number.
+- Resampled (two beats, 64 frames), the three come back within 1.5 to 1.8 dB of themselves by `measure.py`'s distance, at a tenth to a fifth of the CPU. That is the
+  starting point for a second mouth and clip: `ichor_render --resample`, see docs/WAVETABLES.md.

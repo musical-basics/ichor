@@ -3,6 +3,7 @@
 #pragma once
 #include "Common.h"
 #include <atomic>
+#include <complex>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -11,10 +12,11 @@
 namespace ichor {
 
 struct Wavetable {
-    static constexpr int kFrameSize = 2048;     // samples per cycle at mip 0
+    static constexpr int kFrameSize = 2048;     // samples per cycle at mip 0 of a factory table
     static constexpr int kMips = 11;            // mip m keeps harmonics 1..(1024 >> m)
 
     int frames = 0;                             // 1..64
+    int sizes = 0;                              // which set of mip sizes the data uses
 
     // Samples in one cycle of mip m (power of two). Implementer's choice, but keep oversampling
     // high enough that interpolation noise stays below about -90 dB.
@@ -57,5 +59,9 @@ private:
 
 // Builds the raw frames for a table: frames x 2048 samples, DC-free, peak normalised to <= 1. Exposed for tests.
 std::vector<std::vector<float>> generateWavetable(int index);
+
+// The same for harmonics from elsewhere: frames x n amplitudes, harmonic 1 of the first frame first, each standing for
+// Im(c exp(i 2 pi h t)). Frames keep their levels against each other; the table as a whole is as loud as a factory table.
+std::unique_ptr<Wavetable> tableFromHarmonics(const std::vector<std::complex<float>>&, int frames);
 
 } // namespace ichor

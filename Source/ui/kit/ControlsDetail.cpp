@@ -98,6 +98,18 @@ void showMenuAt(juce::PopupMenu& m, juce::Component& target, juce::Rectangle<int
 // ---- text ----
 String paramTitle(int p) { return String(paramDef(p).name); }
 String valueText(int p, float norm) { return String(formatValue(p, toPlain(p, norm))); }
+bool playsOwnTable(Ctx& ctx, int osc) {
+    if (ctx.proc.param(P::oscMore(osc, P::OmOwn)).getValue() < 0.5f) return false;
+    const auto t = ctx.proc.ownTable(osc); return t != nullptr && t->valid();
+}
+String tableName(Ctx& ctx, int osc) {
+    if (playsOwnTable(ctx, osc)) if (const auto t = ctx.proc.ownTable(osc)) return t->name.empty() ? String("Own table") : String::fromUTF8(t->name.c_str());
+    return valueText(P::osc(osc, P::OscTable), ctx.proc.param(P::osc(osc, P::OscTable)).getValue());
+}
+bool leaveOwnTable(Ctx& ctx, int param) {
+    for (int o = 0; o < kNumOsc; ++o) if (param == P::osc(o, P::OscTable) && playsOwnTable(ctx, o)) { ctx.proc.setParamPlain(P::oscMore(o, P::OmOwn), 0); return true; }
+    return false;
+}
 String depthText(float amount, bool bipolar) {
     const int pc = juce::roundToInt(amount * 100);
     if (bipolar) return String::fromUTF8("\xc2\xb1") + String(std::abs(pc)) + (pc < 0 ? " % inv" : " %");

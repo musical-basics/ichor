@@ -7,6 +7,8 @@
 #include "fx/FxChain.h"
 #include <atomic>
 #include <memory>
+#include <mutex>
+#include <vector>
 
 namespace ichor {
 
@@ -68,6 +70,11 @@ private:
     std::array<bool, kNumParams> stepped {};
     std::atomic<bool> snap { true }, flush { false };
 
+    // Tables of the patch, built when it is set (message thread, or a host thread that restores a session); freed only after the audio thread has moved on to a newer structure.
+    struct OwnTable { std::shared_ptr<const TableData> data; std::shared_ptr<const Wavetable> table; uint32_t lastUsed; };
+    std::vector<OwnTable> ownTables; std::mutex structureLock;
+    std::atomic<uint32_t> adopted { 0 }; uint32_t structures = 0;
+
     Structure st, pending;
     std::atomic<bool> hasPending { false };
     std::atomic_flag pendingLock = ATOMIC_FLAG_INIT;
@@ -76,6 +83,7 @@ private:
     ModBank global;
     std::array<GlobalLfoPhase, kNumLfo> freeLfo;
     std::array<const Wavetable*, kNumOsc> tables {};
+    std::array<bool, kNumOsc> lentTable {};            // points into ownTables, which may be freed once a newer structure is in use
     Arpeggiator arp;
     EventList events;
     FxChain fx;

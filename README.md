@@ -6,6 +6,7 @@ A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, unive
   oscillators), 16-voice unison and **its own filter** (24 types), plus sub, noise and a main filter
 * **4 envelopes, 8 drawable LFOs, 8 macros**, velocity, wheel, aftertouch and more, through a 32-slot matrix. Drag a source onto any control; almost every
   parameter is a destination, including FX, LFO rates, envelope times and the matrix amounts themselves
+* **Resampling**: `ichor_render --resample` turns a sound, effects included, into a wavetable that is saved inside the new sound
 * **17 effects**, reorderable: hyper/dimension, two distortions, bitcrusher, two filters, disperser, flanger, phaser, chorus, frequency shifter, tremolo/gate, compressor/multiband,
   delay, reverb, EQ, utility
 * **Arpeggiator** with ten modes and a 32-step pattern editor

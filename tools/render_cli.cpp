@@ -4,7 +4,13 @@
 //                                    --seq 36@0:0.4,48@0.5:0.4:1.0   timed notes instead of a chord: note@start:length[:velocity], in seconds
 //   --watch file-or-dir ...         renders each patch with and without the visualisation probe: must be bit-identical; prints the cost
 //   --check file-or-dir ...          render each patch's category phrase, print measurements, flag problems
+//   --resample in out.ichor [opts]   turns a patch or a WAV file into a wavetable inside a new patch, ready to be resampled again
+//                                    in = patch: --note 29  --vel 0.8  --wheel 0  --macro 1=0.8 (repeatable)  --sub 1 (keeps the sub in)
+//                                    in = WAV:   --note n   the note it plays; without it the pitch is looked for
+//                                    --bpm 145  --beats 1  --skip 0   the stretch to read (WAV without --beats: all but silent ends)
+//                                    --frames 64  --osc 1  --into patch.ichor (else a plain patch that sweeps the table)  --name "..."
 #include "dsp/Engine.h"
+#include "dsp/Resample.h"
 #include <chrono>
 #include <complex>
 #include <cstdio>
@@ -149,9 +155,121 @@ static Report analyse(const fs::path& f) {
     return r;
 }
 
+// ---- resampling ----
+static bool readWav(const fs::path& f, std::vector<float>& mono, double& rate) {
+    std::ifstream in(f, std::ios::binary); std::stringstream all; all << in.rdbuf();
+    const std::string b = all.str();
+    auto u = [&](size_t at, int bytes) { uint32_t v = 0; for (int i = 0; i < bytes; ++i) v |= (uint32_t) (uint8_t) b[at + (size_t) i] << 8 * i; return v; };
+    if (b.size() < 12 || b.compare(0, 4, "RIFF") != 0 || b.compare(8, 4, "WAVE") != 0) return false;
+    uint32_t kind = 0, channels = 0, bits = 0; rate = 0;
+    for (size_t p = 12; p + 8 <= b.size();) {
+        const size_t size = std::min((size_t) u(p + 4, 4), b.size() - p - 8), at = p + 8;
+        if (b.compare(p, 4, "fmt ") == 0 && size >= 16) {
+            kind = u(at, 2); channels = u(at + 2, 2); rate = u(at + 4, 4); bits = u(at + 14, 2);
+            if (kind == 0xFFFE && size >= 26) kind = u(at + 24, 2);                       // extensible: the real format follows
+        }
+        if (b.compare(p, 4, "data") == 0) {
+            const size_t bytes = bits / 8, frame = bytes * channels;
+            if (channels < 1 || channels > 64 || ! (rate >= 8000 && rate <= 400000) || ! ((kind == 1 && (bits == 16 || bits == 24 || bits == 32)) || (kind == 3 && bits == 32))) return false;
+            mono.assign(size / frame, 0);
+            for (size_t i = 0; i < mono.size(); ++i) for (size_t c = 0; c < channels; ++c) {
+                const uint32_t raw = u(at + i * frame + c * bytes, (int) bytes);
+                float v;
+                if (kind == 3) std::memcpy(&v, &raw, 4); else v = (float) (int32_t) (raw << (32 - bits)) / 2147483648.f;
+                mono[i] += (std::isfinite(v) ? v : 0.f) / (float) channels;
+            }
+            return ! mono.empty();
+        }
+        p = at + size + (size & 1);
+    }
+    return false;
+}
+
+// "Growl" -> "Growl r2" -> "Growl r3": the generation
+static std::string nextName(const std::string& n) {
+    const auto r = n.rfind(" r"); int k = 0;
+    if (r != n.npos && r + 2 < n.size() && n.size() - r < 6 && std::all_of(n.begin() + (long) r + 2, n.end(), [](char c) { return c >= '0' && c <= '9'; })) k = std::atoi(n.c_str() + r + 2);
+    return k >= 2 ? n.substr(0, r) + " r" + std::to_string(k + 1) : n + " r2";
+}
+
+static int resample(const std::vector<std::string>& args) {
+    BounceSettings b; int osc = 1, note = -1; bool beatsGiven = false; std::string into, name; std::vector<std::pair<int, float>> macros;
+    for (size_t i = 3; i < args.size(); i += 2) {
+        const auto& k = args[i];
+        if (i + 1 == args.size()) { std::fprintf(stderr, "%s wants a value\n", k.c_str()); return 2; }
+        const auto& v = args[i + 1]; const double x = std::atof(v.c_str());
+        if (k == "--osc") osc = (int) x; else if (k == "--note") b.note = note = (int) x; else if (k == "--bpm") b.bpm = x; else if (k == "--beats") { b.beats = x; beatsGiven = true; }
+        else if (k == "--skip") b.skip = x; else if (k == "--frames") b.frames = (int) x; else if (k == "--wheel") b.wheel = (float) x; else if (k == "--vel") b.velocity = (float) x;
+        else if (k == "--sub") b.withSub = x != 0; else if (k == "--into") into = v; else if (k == "--name") name = v;
+        else if (k == "--macro") { const int m = std::atoi(v.c_str()); const auto eq = v.find('='); if (m < 1 || m > kNumMacro || eq == v.npos) { std::fputs("--macro wants n=value, n from 1 to 8\n", stderr); return 2; } macros.push_back({ m - 1, std::clamp((float) std::atof(v.c_str() + eq + 1), 0.f, 1.f) }); }
+        else { std::fprintf(stderr, "unknown option %s\n", k.c_str()); return 2; }
+    }
+    if (osc < 1 || osc > kNumOsc || b.frames < 1 || b.frames > 64 || ! (b.beats > 0) || ! (b.skip >= 0) || ! (b.bpm >= 20 && b.bpm <= 999) || b.note < 0 || b.note > 127) { std::fputs("out of range: --osc 1..3, --frames 1..64, --beats above 0, --skip from 0, --bpm 20..999, --note 0..127\n", stderr); return 2; }
+
+    const fs::path in(args[1]);
+    TableData t; std::string source, err; int octave = 0; double seconds = b.beats * 60 / b.bpm, hz = 0;
+    if (in.extension() == ".wav" || in.extension() == ".WAV") {
+        std::vector<float> mono; SliceSettings s;
+        if (! readWav(in, mono, s.sampleRate)) { std::fprintf(stderr, "%s: not a WAV file I can read (16, 24 or 32 bit, or 32 bit float)\n", args[1].c_str()); return 1; }
+        source = in.stem().string();
+        const double beat = 60 / b.bpm; const int block = std::max(1, (int) (0.003 * s.sampleRate)), n = (int) mono.size();
+        s.from = b.skip * beat; s.to = beatsGiven ? s.from + seconds : 0;
+        if (! beatsGiven) {                                                       // silent ends would only waste frames
+            float peak = 0; for (float v : mono) peak = std::max(peak, std::abs(v));
+            auto loud = [&](int i) { for (int k = i; k < std::min(n, i + block); ++k) if (std::abs(mono[(size_t) k]) > 0.003f * peak) return true; return false; };
+            int first = (int) (s.from * s.sampleRate), last = n;
+            while (first + block < n && ! loud(first)) first += block;
+            while (last - block > first && ! loud(last - block)) last -= block;
+            s.from = first / s.sampleRate; s.to = last / s.sampleRate;
+        }
+        const int from = std::clamp((int) (s.from * s.sampleRate), 0, n), to = std::clamp((int) (s.to * s.sampleRate), from, n);
+        hz = findPitch(mono.data() + from, to - from, s.sampleRate, note >= 0 ? noteToHz((float) note) : 0);
+        const bool found = hz > 0;
+        if (! found && note >= 0) hz = noteToHz((float) note);
+        if (hz <= 0) { std::fputs("no clear pitch found; say which note it is with --note\n", stderr); return 1; }
+        std::printf("pitch %.2f Hz, %s\n", hz, found ? "found in the sound" : "taken from --note (none stands out in the sound)");
+        s.hz = hz; s.frames = b.frames; seconds = std::max((to - from) / s.sampleRate, 1 / hz);
+        t = sliceTable(mono.data(), n, s);
+    }
+    else {
+        Patch p; if (! load(in, p, err)) { std::fprintf(stderr, "%s: %s", args[1].c_str(), err.c_str()); return 1; }
+        for (auto& [m, v] : macros) p.values[(size_t) P::macro(m)] = v;
+        source = p.name;
+        t = bounceTable(p, b, &octave);
+        hz = noteToHz((float) (b.note + 12 * octave));
+    }
+    if (! t.valid()) { std::fputs("nothing to resample: the sound is silent there (the sub alone does not count, see --sub)\n", stderr); return 1; }
+
+    Patch out;
+    auto set = [&](int i, float v) { out.values[(size_t) i] = v; };
+    if (! into.empty()) { if (! load(into, out, err)) { std::fprintf(stderr, "%s: %s", into.c_str(), err.c_str()); return 1; } }
+    else {                                                                        // plays the table once through in the time it was made of
+        out.category = "Bass";
+        for (int i = 0; i < kNumOsc; ++i) set(P::osc(i, P::OscOn), 0);
+        set(P::osc(osc - 1, P::OscPos), 0); set(P::osc(osc - 1, P::OscLevel), 1); set(P::glo(P::GloVolume), 0);
+        out.lfoShapes[0] = LfoShape::named("sawup");
+        const double beats = seconds * b.bpm / 60; int div = -1;
+        for (int i = 0; i < (int) divisionNames().size(); ++i) if (std::abs(divisionBeats(i) / beats - 1) < 0.002) div = i;
+        set(P::lfo(0, P::LfoSync), div >= 0); if (div >= 0) set(P::lfo(0, P::LfoDiv), (float) div); else set(P::lfo(0, P::LfoRate), (float) (1 / seconds));
+        out.routes[0] = { SrcLfo1, P::osc(osc - 1, P::OscPos), SrcNone, false }; set(P::amt(0), 1);
+    }
+    out.name = ! name.empty() ? name : nextName(source);
+    t.name = out.name;
+    set(P::osc(osc - 1, P::OscPhase), 0); set(P::osc(osc - 1, P::OscPhaseRand), 0);         // waveform and movement in step, as they were recorded
+    set(P::osc(osc - 1, P::OscOn), 1); set(P::osc(osc - 1, P::OscOctave), (float) octave); set(P::oscMore(osc - 1, P::OmOwn), 1);
+    set(P::glo(P::GloVoiceMode), VmMono);
+    const int frames = t.frames, harmonics = t.harmonics;
+    out.tables[(size_t) osc - 1] = std::make_shared<const TableData>(std::move(t));
+    const std::string text = out.toText();
+    std::ofstream o(args[2], std::ios::binary); o << text; o.close();
+    if (! o) { std::fprintf(stderr, "cannot write %s\n", args[2].c_str()); return 1; }
+    std::printf("%s: %d frames x %d harmonics (up to %.1f kHz) from %.0f ms, oscillator %d, octave %d, %zu KB\n", args[2].c_str(), frames, harmonics, harmonics * hz / 1000, seconds * 1000, osc, octave, text.size() / 1024);
+    return 0;
+}
+
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
-    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] | --check paths... | --watch paths..."); return 2; }
+    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] | --check paths... | --watch paths... | --resample in.ichor|in.wav out.ichor [--osc n] [--note n] [--bpm n] [--beats x] [--skip x] [--frames n] [--vel v] [--wheel v] [--macro n=v] [--sub 1] [--into patch.ichor] [--name \"...\"]"); return 2; }
     if (args[0] == "--params") {
         for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i);
             std::printf("%-22s %-26s %s..%s  default %s%s", d.id.c_str(), d.name.c_str(), d.choices ? "" : formatValue(i, d.min).c_str(), d.choices ? "" : formatValue(i, d.max).c_str(), formatValue(i, d.def).c_str(), d.modulatable ? "" : "  [no mod]");
@@ -174,6 +292,7 @@ int main(int argc, char** argv) {
         std::printf("%s: %.1f%% of realtime, limiter %.1f dB\n", args[2].c_str(), a.cpu * 100, gainToDb(a.minLimiter));
         return 0;
     }
+    if (args[0] == "--resample" && args.size() >= 3) return resample(args);
     std::vector<fs::path> files;
     if (args[0] == "--check" || args[0] == "--watch") {
         for (size_t i = 1; i < args.size(); ++i) { if (fs::is_directory(args[i])) { for (auto& e : fs::recursive_directory_iterator(args[i])) if (e.path().extension() == ".ichor") files.push_back(e.path()); } else files.push_back(args[i]); }
