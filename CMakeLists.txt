@@ -84,6 +84,7 @@ if(APPLE)
         set_target_properties(Ichor_${kind} PROPERTIES LINK_DEPENDS ${list})
         add_custom_command(TARGET Ichor_${kind} POST_BUILD COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:Ichor_${kind}>" VERBATIM)
     endforeach()
+    add_custom_command(TARGET Ichor_Standalone POST_BUILD COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:Ichor_Standalone>" VERBATIM)
 endif()
 
 if(ICHOR_TOOLS)
