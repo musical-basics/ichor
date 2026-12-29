@@ -37,8 +37,12 @@ clip, bits and rate, a driven low-pass. Gestures (macros): OPEN how far it slams
 modulation at 185 Hz and the comb 2 octaves up, HOLD no bounce, one long tear, TEAR the FM source climbs up to 26 semitones, DARK everything above 500 Hz
 gone, CRACK the noise in front.
 
-**02 Chain.** *Metallic robot chop, the child of Robot.* Clipped pulse through two combs that disagree (one in tune, one a tritone or 1.41 off), teeth jumping every 1/16T, ring modulation on every other tooth. Chatter
-one octave lower than in `growls0b`, 170 to 340 Hz, chest moves with it. Printed once and torn again. Gestures: tooth pattern, detune of the second comb, last third of the hit falls an octave.
+**02 Chain.** *Metallic robot chop, the child of Robot.* First print: clipped pulse with FM through a comb in tune and one a tritone off, ring modulation on
+every other tooth, a peak that chatters, hard clip; two beats of it are one wavetable. Second round: the table plays forwards, held, backwards or faster, bent
+by a sine six semitones up (1:1.41) and by noise, then destroyed in this order: driven comb (tritone against the table), driven notches, ring modulation on
+every other link, diode clip, bits and rate, a steep band-pass that jumps every 1/16T, hard clip, a driven low-pass that shuts with every link. The chest is
+its own driven square, its filter jumping 85 to 450 Hz with the teeth. Gestures (macros): PLACE where in the table, RUN how fast it travels, SPEED 1/16T to
+1/64, APART the second comb up 1.6 octaves, RING, TEAR more FM, CRUSH, HOLD no chop. A hit can sag an octave (pitch bend).
 
 **03 Gun.** *Machine gun.* One held note is chopped into shots that speed up inside it: 1/16, 1/16T, 1/32, 1/64 until it is a tone. Every shot has its own front (2 ms noise), its own dive (12 to 24 semitones in 25 ms) and
 a chest thump. 6 to 8 bits. Gestures: speed curve (up, down, broken), pitch of the shots, empty shots.
