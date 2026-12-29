@@ -1,0 +1,164 @@
+ichor 1
+name = Gun
+# listen: A machine gun: one held note is chopped into shots that come faster and faster until they melt into a tone, or run out like a motor that dies.
+category = Bass
+author = Ichor
+desc = Machine gun from one held note. Every shot has a torn front, falls up to 21 semitones onto its note and thumps; the firing rate is a macro, 1/16 up to a tone. FM and noise into a screaming low-pass, bits and rate, an asymmetric clip, a short metal ring, folding and a last clip.
+
+osc1.table = PWM
+osc1.pos = 0.3
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.2
+osc1.warp2 = FM Noise
+osc1.warp2amt = 0.12
+
+osc2.on = On
+osc2.table = Init Shapes
+osc2.pos = 0.3
+osc2.octave = 0
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.2
+osc2.filter = On
+osc2.ftype = BP 12
+osc2.cutoff = 120
+osc2.res = 0.25
+osc2.drive = 0.9
+osc2.route = Direct Out
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.semi = 7
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.route = FX
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 1
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Grit LP
+filter.cutoff = 360
+filter.key = 0
+filter.res = 0.6
+filter.var = 0.3
+filter.drive = 0.8
+
+env1.attack = 0.0005
+env1.release = 0.01
+
+lfo1.div = 1/16
+lfo1.mode = Trigger
+lfo1.shape = 0,1,-0.55; 0.4,0.12,0; 0.6,0,0; 1,0,0
+lfo2.div = 1/16
+lfo2.mode = Trigger
+lfo2.shape = 0,1,0; 0.45,0.9,0; 0.7,0,0; 0.975,0,0; 1,1,0
+lfo3.div = 1/16
+lfo3.mode = Trigger
+lfo3.shape = 0,1,0; 0.12,0.9,0; 0.2,0,0; 1,0,0
+lfo4.div = 1/4
+lfo4.mode = Trigger
+lfo4.shape = 0,0,0; 0.25,0,0; 0.25,1,0; 0.5,1,0; 0.5,0,0; 0.75,0,0; 0.75,0.6,0; 1,0.6,0
+lfo5.div = 1/16
+lfo5.mode = Trigger
+lfo5.shape = 0,0,0; 0.45,0.1,0; 0.7,1,0; 0.975,1,0; 1,0,0
+
+mod1 = macro1 -> lfo1.div : 0.25
+mod2 = macro1 -> lfo2.div : 0.25
+mod3 = macro1 -> lfo3.div : 0.25
+mod4 = lfo1 -> global.pitch : 0.22 aux=macro2
+mod5 = lfo1 -> osc1.warp1amt : 0.5 aux=macro5
+mod6 = lfo1 -> filter.cutoff : 0.4
+mod7 = lfo3 -> osc1.warp2amt : 0.88
+mod8 = lfo2 -> fx.util.gain : 0.5 aux=env1
+mod9 = lfo2 -> osc2.level : 0.75
+mod10 = lfo5 -> sub.level : -1
+mod11 = lfo4 -> fx.util.gain : -0.5 aux=macro4
+mod12 = lfo4 -> osc2.level : -0.6 aux=macro4
+mod13 = lfo4 -> sub.level : -1 aux=macro4
+mod14 = macro6 -> fx.crush.rate : -0.45
+mod15 = macro6 -> fx.crush.bits : -0.25
+mod16 = macro3 -> osc3.pitch : 0.25
+mod17 = macro3 -> filter.cutoff : 0.2
+mod18 = macro7 -> fx.filter.cutoff : 0.35
+mod19 = macro7 -> osc2.level : -0.5
+mod20 = macro8 -> fx.filter2.cutoff : -0.45
+mod21 = lfo1 -> osc2.cutoff : 0.15
+mod22 = lfo1 -> fx.filter.cutoff : 0.12
+mod23 = macro1 -> lfo5.div : 0.25
+
+macro1 = 0
+macro1.name = SPEED
+macro2 = 0.8
+macro2.name = DIVE
+macro3 = 0
+macro3.name = CALIBRE
+macro4 = 0
+macro4.name = EMPTY
+macro5 = 0.7
+macro5.name = BLAST
+macro6 = 0.3
+macro6.name = CRUSH
+macro7 = 0
+macro7.name = THIN
+macro8 = 0
+macro8.name = MUFFLE
+
+global.mode = Mono
+global.glide = 0
+global.bendup = 24
+global.benddown = 24
+global.velsens = 0.2
+global.volume = 0.5
+
+fx.order = crush, dist, filter, dist2, eq, filter2, util
+fx.crush.on = On
+fx.crush.bits = 8
+fx.crush.rate = 13000
+fx.crush.tone = 15000
+fx.dist.on = On
+fx.dist.mode = Asym
+fx.dist.drive = 0.7
+fx.filter.on = On
+fx.filter.type = Comb -
+fx.filter.res = 0.72
+fx.filter.cutoff = 330
+fx.dist2.on = On
+fx.dist2.mode = Linear Fold
+fx.dist2.drive = 0.6
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 170
+fx.eq.lowq = 0.3
+fx.eq.lowgain = 5
+fx.eq.highgain = 3
+fx.eq.highfreq = 3000
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.res = 0
+fx.filter2.cutoff = 8000
+fx.filter2.drive = 0.8
+fx.util.on = On
+fx.util.width = 0
+fx.util.gain = -24
+fx.dist2.filter = Post
+fx.dist2.morph = 1
+fx.dist2.freq = 90
+fx.dist2.q = 0.15
+fx.filter.mix = 0.5
+fx.dist2.out = -1.5

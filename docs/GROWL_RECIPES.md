@@ -44,8 +44,11 @@ every other link, diode clip, bits and rate, a steep band-pass that jumps every 
 its own driven square, its filter jumping 85 to 450 Hz with the teeth. Gestures (macros): PLACE where in the table, RUN how fast it travels, SPEED 1/16T to
 1/64, APART the second comb up 1.6 octaves, RING, TEAR more FM, CRUSH, HOLD no chop. A hit can sag an octave (pitch bend).
 
-**03 Gun.** *Machine gun.* One held note is chopped into shots that speed up inside it: 1/16, 1/16T, 1/32, 1/64 until it is a tone. Every shot has its own front (2 ms noise), its own dive (12 to 24 semitones in 25 ms) and
-a chest thump. 6 to 8 bits. Gestures: speed curve (up, down, broken), pitch of the shots, empty shots.
+**03 Gun.** *Machine gun.* One held note is chopped into shots; the firing rate is a macro and moves inside the note: 1/16, 1/32, 1/64 until it is a tone, or
+back again like a motor running out. Every shot has a torn front (noise in the FM for a fifth of the shot), falls up to 21 semitones onto its note with the
+sub, and thumps (a driven triangle, band-passed at 120 to 340 Hz). Destroyed in this order: FM from a twelfth above, a screaming low-pass that falls with the
+shot, 8 down to 4 bits and rate, asymmetric clip, a short metal ring that falls with the shot, linear fold, a driven low-pass. Gestures (macros): SPEED, DIVE
+how far a shot falls, CALIBRE pitch of the metal, EMPTY holes in the burst, BLAST FM at the front, CRUSH, THIN no thump, small calibre, MUFFLE far away.
 
 **04 Maul.** *Tearout sustain.* Saw and folded sine, FM and ring modulation at 1:1.41, noise pulled into the first clip so that it breathes with the wave. Notch, fold, notch the other way, clip. Twice around the
 resampler. Slow opening over 1/2, chatter 1/16T that changes to 1/32 in the last third, chest swells against the mids. Gestures: which half of the table, chatter depth, rate reduction.
