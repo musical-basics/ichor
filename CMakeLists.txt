@@ -14,7 +14,7 @@ if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()
 
-option(ICHOR_INSTALL "Copy the plugins into ~/Library/Audio/Plug-Ins after building" ON)
+option(ICHOR_INSTALL "Copy the plugins into ~/Library/Audio/Plug-Ins after building, over the ones that are there" OFF)
 option(ICHOR_TOOLS "Build command line tools and tests" ON)
 
 set(CMAKE_CXX_STANDARD 20)

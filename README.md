@@ -50,7 +50,10 @@ cmake -S . -B build
 cmake --build build --config Release -j
 ```
 
-This installs `Ichor.component` and `Ichor.vst3` into `~/Library/Audio/Plug-Ins`. Add `-DICHOR_INSTALL=OFF` to only build.
+This only builds: the plugins lie in `build/Ichor_artefacts/Release`, in `AU` and `VST3`. To install them, ask for it with
+`cmake -S . -B build -DICHOR_INSTALL=ON` and build again. That copies them into `~/Library/Audio/Plug-Ins`, **over the ones that are there**.
+
+On Lionel's Mac only the Mac debugger installs. Build in your scratch folder, with `nice -n 10` and `-j 2` (rules: `WORKERS.md` in the folder above the plugins).
 
 * **Logic Pro**: software instrument track > AU Instruments > Musicalbasics > Ichor. If it is missing, open the Plug-in Manager and rescan.
 * **Ableton Live** (10.1+): Settings > Plug-Ins, enable *VST3 System Folders* or *Audio Units v2*, then Rescan. Ichor appears under Plug-Ins.
