@@ -12,7 +12,7 @@
 * Comments: only for non-obvious reasoning. No filler.
 * Tests: a self-contained `tests/test_<module>.cpp` with its own main(), returning non-zero on failure, that measures behaviour
   (spectra, levels, timing), not just that it runs.
-* Do not run git. Build only in the scratch directory given in your brief, never inside the repo.
+* Commit and push every single finished change yourself, only your own files: rule 7 in `../WORKERS.md` ("Git after every change"). Build only in the scratch directory given in your brief, never inside the repo.
 * User interface: macOS repaints and sends mouse events whenever it likes, including before the first frame and between a change to
   the sound and the message about it. `paint()` and every mouse handler must be right in those moments (1.1.0 crashed Live this
   way). In `Source/ui/viz`, call `sync()` first in mouse handlers, and let pages drive a picture only through `open()`, `step()` and
