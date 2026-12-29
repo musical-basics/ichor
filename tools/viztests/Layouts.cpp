@@ -408,6 +408,7 @@ int testLayoutWindow(int only) {
     count.setInterceptsMouseClicks(false, false);
     int opened = 0, painted = 0;
     const auto window = [&](int layout) {
+        b.close(); pump(600);                                   // macOS keeps a closed window for about half a second: never more than two at once
         b.open(layout); auto& ed = *b.ed; count.setBounds(ed.getLocalBounds()); ed.addAndMakeVisible(count);
         ed.setAlpha(0.02f); ed.setTopLeftPosition(40, 60);
         ed.addToDesktop(juce::ComponentPeer::windowIgnoresMouseClicks | juce::ComponentPeer::windowIgnoresKeyPresses | juce::ComponentPeer::windowIsTemporary); ed.setVisible(true);
