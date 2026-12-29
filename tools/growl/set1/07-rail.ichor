@@ -1,0 +1,173 @@
+ichor 1
+name = Rail
+# listen: Train brakes: steel squeals slip downwards in crooked steps, single sparks jump out at the top, and a heavy growl fills the gaps between them.
+category = Bass
+author = Ichor
+desc = Two combs near the edge of ringing, one fed by a synced saw, one by noise, step in wrong intervals against each other, then ring modulation, a crusher and three kinds of clipping. HEIGHT slides the metal, RAIL swaps growl for metal, STEPS makes it stumble, SCRAPE adds noise, SPEED the stumbling, STUTTER chops.
+
+osc1.table = Hard Sync Saw
+osc1.pos = 0.4
+osc1.octave = 3
+osc1.level = 0
+osc1.phase = 0
+osc1.rand = 0
+osc1.filter = On
+osc1.ftype = Comb +
+osc1.cutoff = 1100
+osc1.res = 0.97
+osc1.var = 0.1
+osc1.drive = 0.4
+osc1.route = FX
+
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0
+osc2.level = 0.6
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.1
+osc2.filter = On
+osc2.ftype = Comb -
+osc2.cutoff = 87.3
+osc2.res = 0.8
+osc2.var = 0.3
+osc2.drive = 0.6
+osc2.fkey = 0
+osc2.route = FX
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.semi = 6
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.width = 0
+noise.tone = 0.6
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.9
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Comb -
+filter.cutoff = 1560
+filter.res = 0.96
+filter.var = 0.1
+filter.drive = 0.7
+filter.mix = 1
+
+env1.attack = 0.002
+env1.release = 0.012
+env3.attack = 0
+env3.decay = 0.015
+env4.attack = 0
+env4.sustain = 1
+env4.release = 0.008
+
+lfo1.div = 1/4
+lfo1.mode = Trigger
+lfo1.shape = 0,0.5; 0.16667,0.5; 0.16667,0.62; 0.33333,0.62; 0.33333,0.2; 0.5,0.2; 0.5,0.86; 0.66667,0.86; 0.66667,0.4; 0.83333,0.4; 0.83333,1; 1,1
+lfo2.div = 1/8T
+lfo2.mode = Trigger
+lfo2.shape = 0,1,-0.4; 0.5,0.1; 0.5,0.7,-0.3; 1,0
+lfo2.smooth = 0.02
+lfo3.div = 1/16
+lfo3.mode = Trigger
+lfo3.shape = 0,0; 0.5,0; 0.55,1; 0.97,1; 1,0
+
+mod1 = macro1 -> osc1.cutoff : 0.17 bi
+mod2 = macro1 -> filter.cutoff : 0.15 bi
+mod3 = macro1 -> fx.filter.cutoff : 0.16 bi
+mod4 = lfo1 -> osc1.cutoff : 0.07 bi aux=macro3
+mod5 = lfo1 -> filter.cutoff : -0.05 bi aux=macro3
+mod6 = macro6 -> lfo1.div : 0.45
+mod7 = macro2 -> osc1.level : 1
+mod8 = macro2 -> osc2.level : -0.6
+mod9 = macro2 -> fx.filter.mix : -0.65
+mod10 = macro2 -> fx.filter.cutoff : 0.3
+mod11 = macro4 -> noise.level : 0.7 aux=macro2
+mod12 = macro4 -> osc1.level : -0.5
+mod13 = macro5 -> fx.crush.rate : -0.6
+mod14 = macro7 -> fx.shift.mix : 0.6
+mod15 = macro7 -> osc2.warp1amt : 0.4
+mod16 = lfo2 -> fx.filter.cutoff : 0.2
+mod17 = macro2 -> amt16 : -0.1
+mod18 = lfo2 -> osc2.cutoff : 0.12
+mod19 = lfo2 -> osc2.warp1amt : 0.25
+mod20 = lfo2 -> osc2.level : 0.34
+mod21 = macro2 -> amt20 : -0.15
+mod22 = macro6 -> lfo2.div : 0.3
+mod23 = env3 -> noise.level : 0.2
+mod24 = env4 -> fx.util.gain : 0.44
+mod25 = lfo3 -> fx.util.gain : 0
+mod26 = macro8 -> amt25 : -1
+mod27 = macro8 -> lfo3.div : 0.35
+mod28 = lfo2 -> fx.filter2.cutoff : 0.17
+mod29 = macro2 -> fx.filter2.cutoff : 0.17
+mod30 = lfo2 -> fx.eq.lowgain : 0.2
+mod31 = macro2 -> noise.level : 0.3
+mod32 = macro2 -> fx.util.gain : -0.02
+
+macro1 = 0.5
+macro1.name = HEIGHT
+macro2 = 1
+macro2.name = RAIL
+macro3 = 0.5
+macro3.name = STEPS
+macro4 = 0.2
+macro4.name = SCRAPE
+macro5 = 0.4
+macro5.name = RUST
+macro6 = 0.3
+macro6.name = SPEED
+macro7 = 0.3
+macro7.name = TWIST
+macro8 = 0
+macro8.name = STUTTER
+
+global.mode = Mono
+global.velsens = 0.2
+global.volume = 3.4
+
+fx.order = dist, shift, filter, crush, dist2, eq, filter2, util
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.9
+fx.shift.on = On
+fx.shift.mode = Ring Mod
+fx.shift.freq = 61.7
+fx.shift.mix = 0.36
+fx.shift.feedback = 0.3
+fx.filter.on = On
+fx.filter.type = BP 24
+fx.filter.cutoff = 300
+fx.filter.res = 0.7
+fx.filter.mix = 0.85
+fx.crush.on = On
+fx.crush.bits = 5
+fx.crush.rate = 26000
+fx.crush.tone = 12000
+fx.dist2.on = On
+fx.dist2.mode = Zero-Square
+fx.dist2.drive = 0.72
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 110
+fx.eq.lowq = 0.3
+fx.eq.lowgain = 10
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.cutoff = 1500
+fx.filter2.res = 0
+fx.filter2.drive = 0.7
+fx.util.on = On
+fx.util.width = 0
+fx.util.gain = -24

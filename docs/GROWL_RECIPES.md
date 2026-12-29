@@ -61,8 +61,10 @@ opposite way. It shares one path with a growl and metal noise: fuzz, a band-pass
 down as a second, opposite line), a last clip. Without the scream the same blade drops to 250 to 1000 Hz and is the growl's mouth, 1/8T up to 1/32T. The chest (120 Hz) swells with that chatter. Gestures: fall of 22
 semitones that ends in a shake, yelp up, long climb, high and low bark, siren that stutters from 1/16 to 1/64, collapse into the growl.
 
-**07 Rail.** *Metal on metal, train brakes.* Noise and a saw into two combs near the edge of ringing, their pitch stepping in small wrong intervals; rate reduction folds the ring back down as a second, opposite screech.
-Bass below answers in the gaps. Gestures: brake (falls and slows), scrape (noisy), spark (30 ms at the very top).
+**07 Rail.** *Metal on metal, train brakes.* Two combs near the edge of ringing (97 % and 96 % feedback), 1.4 apart, one fed by a synced saw three octaves up, one by noise. An LFO steps them against each other in small
+wrong intervals, 1/16T each, so the squeal stumbles while it slides. Then hard clip, ring modulation at 62 Hz (1.41 times the bass), 5 bits and a sample rate that falls to about 1 kHz, a zero-square stage, a last clip whose
+low-pass sticks and slips 1/8T to 1/16. A comb growl at 87 Hz with FM from the tritone answers in the gaps, 1/8T or 1/16, through a band-pass as its mouth, and stays under the metal at a lower level. Gestures: long brake,
+spark (2 steps, at the very top, in pairs), scrape (noise), squeal that climbs, stutter that slows down, and a brake that sinks into the growl.
 
 **08 Break.** *Growl that breaks into a screech.* First half: low growl, FM 1:1, chest full. Then sync and FM depth run away, the band-pass climbs from 300 Hz to 3 kHz in 100 to 200 ms, it flips up and screams, and falls back
 into the sub before the snare. Gestures: when it breaks (early, late, not at all), how high, whether it comes back.
