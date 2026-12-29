@@ -1,6 +1,7 @@
 // Our plugins together in one program, as they stand in one song:   plugin_family A.vst3 B.vst3 C.component ...
 // Loads all of them, in the order given and backwards, for playing and for an export; lets them sound in turns, saves and restores their states, unloads them in both orders and starts
-// again. What each plays must be finite, loud enough and the same as when it is alone. No window, no sound device, nothing is installed.
+// again. What each plays must be finite and loud enough. Then a song is exported twice, with somebody playing in between: Ichor must give the same file, to the bit.
+// No window, no sound device, nothing is installed.
 #include <AudioToolbox/AudioToolbox.h>
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <cstdio>
@@ -52,6 +53,26 @@ void talk(Loaded& x) {
     CHECK(all.isNotEmpty(), "%s has no parameter texts", x.name.toRawUTF8());
     juce::MemoryBlock s; x.p->getStateInformation(s); CHECK(s.getSize() > 20, "%s has no state", x.name.toRawUTF8()); x.p->setStateInformation(s.getData(), (int) s.getSize()); pump(10);
 }
+
+// Exports, as Vessel makes them: prepared for rendering offline, a few silent blocks with the song standing still, then the song.
+struct Song final : juce::AudioPlayHead {
+    bool playing = false; double beat = 0;
+    juce::Optional<PositionInfo> getPosition() const override { PositionInfo p; p.setBpm(120.0); p.setIsPlaying(playing); p.setPpqPosition(beat); p.setTimeInSamples((juce::int64) std::llround(beat * kRate / 2)); p.setTimeInSeconds(beat / 2); p.setTimeSignature(TimeSignature {}); return p; }
+};
+void run(Loaded& x, Song& s, double from, int blocks) { x.out.clear(); s.playing = true; for (int k = 0; k < blocks; ++k) { s.beat = from + k * kBlock * 2 / kRate; block(x, k); } s.playing = false; }
+double difference(const std::vector<float>& a, const std::vector<float>& b) { double d = 0, e = 0; for (size_t i = 0; i < a.size(); ++i) { const double q = a[i] - (double) b[i]; d += q * q; e += a[i] * (double) a[i]; } return d == 0 ? -300 : 10 * std::log10(d / (e + 1e-20)); }
+void exports(const juce::File& f) {
+    Song song; Loaded x { f.getFileName(), load(f), 0, {} }; if (x.p == nullptr) return;
+    x.p->setPlayHead(&song); start(x, false); run(x, song, 0, kBlocks); const auto heard = x.out; std::vector<float> files[2];
+    for (auto& out : files) {
+        start(x, false); run(x, song, 3.3, 41); for (int k = 0; k < 7; ++k) block(x, k);                       // somebody plays, and leaves with the keys down
+        start(x, true); juce::MidiBuffer none; juce::AudioBuffer<float> b(juce::jmax(2, x.p->getTotalNumInputChannels(), x.p->getTotalNumOutputChannels()), kBlock); for (int k = 0; k < 5; ++k) { b.clear(); x.p->processBlock(b, none); }
+        run(x, song, 0, kBlocks); out = x.out; sound(x, "in an export");
+    }
+    const double same = difference(files[0], files[1]); std::printf("%s: two exports differ by %.1f dB, an export and what was heard by %.1f dB (-300: not at all)\n", x.name.toRawUTF8(), same, difference(heard, files[0]));
+    if (x.name.startsWith("Ichor")) CHECK(same == -300 && difference(heard, files[0]) < -60, "%s: exports are not repeatable", x.name.toRawUTF8());
+    x.p->setPlayHead(nullptr);
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -71,5 +92,6 @@ int main(int argc, char** argv) {
         if (round == 0) std::reverse(all.begin(), all.end());    // unload in both orders
         while (! all.empty()) { all.pop_back(); pump(10); for (auto& x : all) { x.peak = 0; for (int k = 0; k < 16; ++k) block(x, k); sound(x, "after another one was removed"); } }
     }
+    for (const auto& f : files) exports(f);
     pump(100); std::printf("%d faults\n", fails); return fails != 0;
 }
