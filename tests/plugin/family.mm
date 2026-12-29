@@ -82,14 +82,15 @@ void run(Loaded& x, Song& s, double from, int blocks) { x.out.clear(); s.playing
 double difference(const std::vector<float>& a, const std::vector<float>& b) { double d = 0, e = 0; for (size_t i = 0; i < a.size(); ++i) { const double q = a[i] - (double) b[i]; d += q * q; e += a[i] * (double) a[i]; } return d == 0 ? -300 : 10 * std::log10(d / (e + 1e-20)); }
 void exports(const juce::File& f) {
     Song song; Loaded x { f.getFileName(), load(f), 0, {}, {}, nil }; if (x.p == nullptr) return;
-    x.p->setPlayHead(&song); start(x, false); run(x, song, 0, kBlocks); const auto heard = x.out; std::vector<float> files[2];
+    x.p->setPlayHead(&song); start(x, false); run(x, song, 0, kBlocks); const auto heard = x.out; std::vector<float> files[3]; bool told = true;             // the last one without a word about it: some hosts do not say that they render offline
     for (auto& out : files) {
+        told = &out != &files[2];
         start(x, false); run(x, song, 3.3, 41); for (int k = 0; k < 7; ++k) block(x, k);                       // somebody plays, and leaves with the keys down
-        start(x, true); juce::MidiBuffer none; juce::AudioBuffer<float> b(juce::jmax(2, x.p->getTotalNumInputChannels(), x.p->getTotalNumOutputChannels()), kBlock); for (int k = 0; k < 5; ++k) { b.clear(); x.p->processBlock(b, none); }
+        start(x, told); juce::MidiBuffer none; juce::AudioBuffer<float> b(juce::jmax(2, x.p->getTotalNumInputChannels(), x.p->getTotalNumOutputChannels()), kBlock); for (int k = 0; k < 5; ++k) { b.clear(); x.p->processBlock(b, none); }
         run(x, song, 0, kBlocks); out = x.out; sound(x, "in an export");
     }
     const double same = difference(files[0], files[1]); std::printf("%s: two exports differ by %.1f dB, an export and what was heard by %.1f dB (-300: not at all)\n", x.name.toRawUTF8(), same, difference(heard, files[0]));
-    if (x.name.startsWith("Ichor")) CHECK(same == -300 && difference(heard, files[0]) < -60, "%s: exports are not repeatable", x.name.toRawUTF8());
+    if (x.name.startsWith("Ichor")) CHECK(same == -300 && difference(files[0], files[2]) == -300 && difference(heard, files[0]) < -60, "%s: exports are not repeatable", x.name.toRawUTF8());
     x.p->setPlayHead(nullptr);
 }
 // The raw list of an Audio Unit begins with the parameters of the stored one, in that order: hosts may go by the place.
