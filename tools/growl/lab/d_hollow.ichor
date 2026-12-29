@@ -1,0 +1,92 @@
+ichor 1
+name = Lab D Hollow
+category = Bass
+author = Ichor lab
+desc = Evidence patch for riddim growls. Hollow growl: a clipped odd-harmonic stack, the holes after the clip: two notches swept in triplets and an eight-stage phaser held still and moved by a slower curve. High-pass last.
+
+osc1.table = Odd Even
+osc1.pos = 0.1
+osc1.level = 1
+osc1.phase = 237
+osc1.rand = 0
+osc1.warp1 = Fold
+osc1.warp1amt = 0.3
+osc1.filter = On
+osc1.ftype = Dual Notch
+osc1.cutoff = 500
+osc1.res = 0
+osc1.var = 0.4
+osc1.drive = 0.7
+
+osc2.on = On
+osc2.table = Hard Sync Square
+osc2.pos = 0.25
+osc2.level = 0.7
+osc2.phase = 0
+osc2.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 1
+sub.route = Direct Out
+
+filter.on = Off
+filter.type = Notch
+filter.cutoff = 700
+filter.res = 0
+filter.drive = 0.4
+
+env1.attack = 0.001
+env1.release = 0.03
+
+lfo1.div = 1/8T
+lfo1.mode = Trigger
+lfo1.shape = 0,1,-0.2; 0.75,0,0; 1,1,0
+lfo2.div = 1/4
+lfo2.mode = Trigger
+lfo2.shape = 0,0,0.2; 0.6,1,-0.3; 1,0.2,0
+
+mod1 = lfo1 -> osc1.cutoff : 0.26
+mod2 = lfo1 -> osc2.pos : 0.35
+mod3 = lfo2 -> filter.cutoff : 0.24
+mod4 = lfo1 -> fx.filter.cutoff : 0.28
+mod5 = lfo2 -> osc1.warp1amt : 0.3
+mod7 = lfo2 -> fx.phaser.freq : 0.2
+
+global.mode = Mono
+global.glide = 0.04
+global.glidemode = Always
+global.velsens = 0.2
+global.volume = -3.2
+
+fx.order = dist, comp, filter, phaser, eq, util
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.6
+fx.dist.bias = 0.15
+fx.filter.on = On
+fx.filter.type = Dual Notch
+fx.filter.cutoff = 500
+fx.filter.res = 0
+fx.filter.drive = 1
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.5
+fx.comp.ratio = 5
+fx.comp.high = -2
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 140
+fx.eq.lowq = 0.7
+fx.util.on = On
+fx.util.width = 0
+fx.filter.var = 0.35
+fx.phaser.on = On
+fx.phaser.mix = 0.5
+fx.phaser.feedback = 0
+fx.phaser.depth = 0
+fx.phaser.stages = 8
+fx.phaser.freq = 900
+fx.phaser.stereo = 0
+fx.util.gain = 2.1

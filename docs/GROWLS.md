@@ -27,18 +27,37 @@ arturia.com "Virtual Riot", bassgorilla.com, kilohearts.com/docs/disperser. Thes
 
 ## What we can measure
 
-Nobody here can listen. `tools/growl/measure.py` (numpy) reads a WAV **without drums**:
+Nobody here can listen. `tools/growl/measure.py` (numpy, `--selftest`) reads a WAV **without drums**, best with `sub.level = 0`. Its windows are two
+cycles of the lowest note long. (Its first version, `ec1cb0e`, was wrong for low notes: it called a flat square "peaky", counted the wave itself as movement and
+found a rhythm in a sound that stands still. Its crest and flux numbers do not count any more.)
 
-| column | what | the two rejected ones | aim | how sure |
+| column | what | Sump Growler / Tunnel Preacher | aim | how sure |
 |---|---|---|---|---|
+| dens | loudness of the growl alone when its peak sits at -1 dBFS, LUFS | -10.8 / -11.0 | -6 or more | follows from steps 3 to 5 |
+| mouth | how far the strongest colour stands out of the others, dB | 6.7 / 11.1 | 15 or more for talkers | tried: below 10 it is one broad buzz |
+| swing | how much each colour comes and goes, dB | 13 / 10 | 17 or more | from our own four trials |
 | pres% | energy 2 to 5 kHz, whole sound | 8.7 / 0.6 | 8 to 18 | published figure for commercial tracks |
 | air% | energy above 5 kHz | 0.2 / 0.0 | 2 to 6 | the same |
-| crest | peak over average in 20 ms, growl alone, dB | 10.4 / 9.2 | 4 to 7 | follows from steps 3 to 5 |
-| flux | how much the colour changes in 20 ms, dB | 5.2 / 2.5 | 6 or more | guess |
-| reach | how far the strongest resonance travels, octaves | 1.9 / 0.6 | 2 or more for talkers | from the vowel table |
-| speed | how far in 100 ms, octaves | 1.4 / 0.5 | 1.5 or more | guess |
-| holes | moving notches at a time | 0.1 / 0.6 | 1 or more for hollow and comb types | guess |
-| rate | fastest strong movement | 1/8 | at least one with 1/8T, one with 1/16 or faster | write-ups |
-| sub%, side% | sub share, width of the growl | 36, 2 to 6 | sub 25 to 50, side under 10 | write-ups |
+| flux | how much the colour changes in 20 ms, dB | 3.6 / 1.7 | 4 or more | guess |
+| reach, speed | how far the strongest resonance travels in all, and within 100 ms, octaves | 2.0, 1.7 / 0.6, 0.5 | reach 2 or more for talkers | from the vowel table |
+| holes | moving notches at a time | 0.0 / 0.4 | 1 or more for hollow and comb types | guess |
+| rate | strongest rhythm of the colour, "-" if it stands still | 1/8 / 1/4 | not the same for all in a set | write-ups |
+| sub%, side% | sub share, width of the growl | 36, 6 / 33, 2 | sub 25 to 50, side under 10 | write-ups |
 
-A number in range proves nothing about whether a growl is good, only that it is not wrong in that way. Say so in reports.
+A number in range proves nothing about whether a growl is good, only that it is not wrong in that way. The tool does not hear the order of events
+or phase either (so the disperser is invisible to it). Say so in reports.
+
+## What trying showed (Ichor 1.1.2, December 2026; measured, not heard)
+
+Four growls (`tools/growl/lab`: talking, robot, roar, hollow) were pushed as far as 1.1.2 goes, then parts that were missing were tried outside of it.
+
+- **Much of the gap was patching.** The plain engine reaches a density of -0.4 to -2.5 (three of four) and a mouth of 12 to 21 dB. What does it: *clip,
+  then the mouth, then clip again*. An FX filter with DRIVE at 0.7 to 0.9 is a usable last clip.
+- **A second distortion after the mouth** is the best single addition: mouth 19.6 to 25.9 dB on the talker, 11.5 to 18.9 on the robot, density up 5 dB on the hollow
+  one. After notches it has to be gentle (Soft Clip, DRIVE 0.2 to 0.3), or it fills the holes again.
+- **Resampling**: one round (64 single cycles over one LFO cycle, through a new mouth and clip) beat its source on 34 of 48 random chains. A second round brought nothing dependable.
+- **High-pass 24 dB/oct at 100 to 150 Hz as the very last step** keeps the sub's room free but costs 4 to 7 dB of density. Not for every growl.
+- **Not worth it now**: a second multiband compressor, filters moved at audio rate, a formant shifter (`Sync Soft` already shifts formants up, by 2^(4 x amount)).
+- Undecided, only ears can tell: the disperser.
+- `Talkbox` is very dark on "ah"; MIX 0.8 helps.
+- Still too thin: the hollow one, almost nothing above 300 Hz.

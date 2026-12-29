@@ -1,0 +1,102 @@
+ichor 1
+name = Lab A Yoi
+category = Bass
+author = Ichor lab
+desc = Evidence patch for riddim growls. One yoi per hit: a vowel table torn by FM, its formants slid up by Sync Soft, then four mouth stages on one curve (osc talkbox, main peak, band-pass after the clip, EQ bell), last clip from the FX filter's drive.
+
+osc1.table = Vowels
+osc1.pos = 0.3
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.18
+osc1.filter = On
+osc1.ftype = Talkbox
+osc1.cutoff = 1000
+osc1.res = 0.55
+osc1.drive = 0.6
+osc1.var = 0.05
+osc1.warp2 = Sync Soft
+osc1.warp2amt = 0
+
+osc2.on = On
+osc2.table = Growl 2
+osc2.pos = 0.1
+osc2.level = 0.2
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.12
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 1
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Peak
+filter.cutoff = 420
+filter.res = 0.7
+filter.drive = 0.3
+
+env1.attack = 0.002
+env1.release = 0.03
+
+lfo1.div = 1/4
+lfo1.mode = One-Shot
+lfo1.shape = 0,1,-0.35; 0.34,0,0; 0.44,0,0.3; 0.86,1,0; 1,0.9,0
+lfo1.smooth = 0.05
+
+mod1 = lfo1 -> osc1.var : 0.95
+mod2 = lfo1 -> filter.cutoff : 0.28
+mod3 = lfo1 -> osc1.warp1amt : 0.26
+mod4 = lfo1 -> osc2.pos : 0.6
+mod5 = lfo1 -> osc2.warp1amt : 0.2
+mod6 = lfo1 -> fx.dist.drive : 0.25
+mod7 = lfo1 -> fx.dist.freq : 0.27
+mod8 = lfo1 -> fx.eq.midfreq : 0.24
+mod9 = lfo1 -> osc1.warp2amt : 0.3
+
+global.mode = Mono
+global.glide = 0.045
+global.glidemode = Always
+global.velsens = 0.2
+global.volume = 2.8
+
+fx.order = dist, eq, comp, filter, util
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.6
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.3
+fx.comp.ratio = 5
+fx.comp.high = 3
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 120
+fx.eq.lowq = 0.5
+fx.util.on = On
+fx.util.width = 0
+fx.filter.on = On
+fx.filter.type = LP 12
+fx.filter.res = 0
+fx.filter.drive = 0.7
+fx.filter.cutoff = 15000
+fx.dist.filter = Post
+fx.dist.morph = 0.5
+fx.dist.q = 0.3
+fx.dist.freq = 480
+fx.eq.midgain = 15
+fx.eq.midq = 0.55
+fx.eq.midfreq = 480
+fx.util.gain = -2.1

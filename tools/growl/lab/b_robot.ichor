@@ -1,0 +1,100 @@
+ichor 1
+name = Lab B Robot
+category = Bass
+author = Ichor lab
+desc = Evidence patch for riddim growls. Metallic robot voice: a clipped pulse in a comb tuned to the note, its teeth stepping in sixteenths, a second resonator after the distortion, last clip from the FX filter drive.
+
+osc1.table = Analog Square
+osc1.pos = 0.3
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.22
+osc1.filter = On
+osc1.ftype = Vowel
+osc1.cutoff = 1100
+osc1.res = 0.6
+osc1.drive = 0.5
+osc1.var = 0.1
+
+osc2.on = On
+osc2.table = Hard Sync Saw
+osc2.pos = 0.2
+osc2.level = 0.7
+osc2.phase = 0
+osc2.rand = 0
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 1
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Comb +
+filter.cutoff = 523.25
+filter.key = 1
+filter.res = 0.95
+filter.var = 0.1
+filter.drive = 0.3
+filter.mix = 1
+
+env1.attack = 0.002
+env1.release = 0.03
+
+lfo1.div = 1/4
+lfo1.mode = Trigger
+lfo1.shape = 0,0.2,0; 0.25,0.2,0; 0.25,1,0; 0.5,1,0; 0.5,0.5,0; 0.75,0.5,0; 0.75,0.8,0; 1,0.8,0
+lfo1.smooth = 0.06
+lfo2.div = 1/8
+lfo2.mode = Trigger
+lfo2.shape = 0,0,-0.3; 0.4,1,0.3; 1,0,0
+
+mod1 = lfo1 -> filter.cutoff : 0.3
+mod2 = lfo1 -> osc2.pos : 0.6
+mod3 = lfo2 -> osc1.var : 0.45
+mod4 = lfo2 -> osc1.warp1amt : 0.2
+mod5 = lfo2 -> fx.flanger.delay : 0.25
+
+global.mode = Mono
+global.glide = 0.03
+global.glidemode = Always
+global.velsens = 0.2
+global.volume = 2.4
+
+fx.order = dist, eq, flanger, comp, filter, util
+fx.dist.on = On
+fx.dist.mode = Diode 2
+fx.dist.drive = 0.5
+fx.flanger.on = On
+fx.flanger.mix = 0.5
+fx.flanger.depth = 0
+fx.flanger.delay = 0.0012
+fx.flanger.feedback = 0.92
+fx.flanger.stereo = 0
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.6
+fx.comp.ratio = 5
+fx.comp.high = 1
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 120
+fx.eq.lowq = 0.5
+fx.util.on = On
+fx.util.width = 0
+fx.filter.on = On
+fx.filter.type = LP 12
+fx.filter.res = 0
+fx.filter.drive = 0.9
+fx.filter.cutoff = 15000
+fx.util.gain = 0.0
