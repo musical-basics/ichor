@@ -4,6 +4,10 @@
 //                                    --seq 36@0:0.4,48@0.5:0.4:1.0   timed notes instead of a chord: note@start:length[:velocity], in seconds
 //                                    --moves file   knobs turned while it plays, one line each: seconds id value (id also bend, -1..1, or wheel, 0..1)
 //                                    --loop 16:3    these notes are 16 beats of a song that is looped, three times: the song position goes back to 0 every time
+//   --serve patch [the options of --render]    for programs that try many settings (tools/growl/target.py): stays open, reads one job per line, answers on stdout.
+//                                    First it lists the parameters: id, position 0..1, stepped, choices, name, value; then an empty line. Jobs:
+//                                    render [change;change;...]   change: a line of patch text, or @id 0.5 for a position. Answer: number of frames (int32), then stereo float32
+//                                    text id 0.5                  the line of patch text for that position
 //   --watch file-or-dir ...         renders each patch with and without the visualisation probe: must be bit-identical; prints the cost
 //   --check file-or-dir ...          render each patch's category phrase, print measurements, flag problems
 //   --resample in out.ichor [opts]   turns a patch or a WAV file into a wavetable inside a new patch, ready to be resampled again
@@ -19,6 +23,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <thread>
 
@@ -276,9 +281,39 @@ static int resample(const std::vector<std::string>& args) {
     return 0;
 }
 
+static std::string line(int i, float norm) {               // as it would stand in a patch
+    const auto& d = paramDef(i); const float v = toPlain(i, norm); char b[64];
+    if (d.choices) return d.id + " = " + (*d.choices)[(size_t) std::clamp((int) std::lround(v), 0, (int) d.choices->size() - 1)];
+    if (d.curve == Curve::Bool) return d.id + (v >= 0.5f ? " = On" : " = Off");
+    std::snprintf(b, sizeof b, "%.6g", (double) v); return d.id + " = " + b;
+}
+
+static int serve(const std::string& file, const std::vector<TimedNote>& notes, double length, double bpm, float wheel, const std::vector<Move>& moves) {
+    std::ifstream in(file, std::ios::binary); std::stringstream s; s << in.rdbuf(); const std::string text = s.str(); Patch base; std::string err; if (! base.fromText(text, &err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
+    for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i); const float n = toNorm(i, base.values[(size_t) i]);
+        std::printf("%s\t%.7f\t%d\t%d\t%s\t%s\n", d.id.c_str(), (double) n, d.stepped() ? 1 : 0, d.choices ? (int) d.choices->size() : 0, d.name.c_str(), formatValue(i, base.values[(size_t) i]).c_str()); }
+    std::puts(""); std::fflush(stdout);
+    for (std::string job; std::getline(std::cin, job);) {
+        std::stringstream j(job); std::string what; j >> what;
+        if (what == "text") { std::string id; float n = 0; j >> id >> n; const int i = paramIndex(id); std::puts(i < 0 ? "?" : line(i, n).c_str()); std::fflush(stdout); continue; }
+        if (what != "render") { std::fprintf(stderr, "unknown job '%s'\n", job.c_str()); return 2; }
+        std::string rest, change, more; std::getline(j, rest); std::vector<std::pair<int, float>> at; std::stringstream c(rest);
+        while (std::getline(c, change, ';')) {
+            const auto from = change.find_first_not_of(' '); if (from == std::string::npos) continue; change.erase(0, from);
+            if (change[0] != '@') { more += "\n" + change; continue; }
+            std::stringstream q(change.substr(1)); std::string id; float n = 0; q >> id >> n; const int i = paramIndex(id); if (i < 0) { std::fprintf(stderr, "unknown parameter '%s'\n", id.c_str()); return 2; } at.push_back({ i, n });
+        }
+        Patch p = base; if (! more.empty() && ! p.fromText(text + more, &err)) { std::fprintf(stderr, "%s", err.c_str()); return 2; }
+        for (const auto& [i, n] : at) p.values[(size_t) i] = toPlain(i, std::clamp(n, 0.f, 1.f));
+        const auto a = render(p, notes, length, bpm, wheel, false, moves); const auto n = (int32_t) a.l.size(); std::vector<float> o; o.reserve(a.l.size() * 2); for (size_t i = 0; i < a.l.size(); ++i) { o.push_back(a.l[i]); o.push_back(a.r[i]); }
+        std::fwrite(&n, 4, 1, stdout); std::fwrite(o.data(), 4, o.size(), stdout); std::fflush(stdout);
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
-    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] [--moves file of lines: seconds id value] [--loop beats:times] | --check paths... | --watch paths... | --resample in.ichor|in.wav out.ichor [--osc n] [--note n] [--bpm n] [--beats x] [--skip x] [--frames n] [--vel v] [--wheel v] [--macro n=v] [--sub 1] [--into patch.ichor] [--name \"...\"]"); return 2; }
+    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] [--moves file of lines: seconds id value] [--loop beats:times] | --serve patch [the same options] | --check paths... | --watch paths... | --resample in.ichor|in.wav out.ichor [--osc n] [--note n] [--bpm n] [--beats x] [--skip x] [--frames n] [--vel v] [--wheel v] [--macro n=v] [--sub 1] [--into patch.ichor] [--name \"...\"]"); return 2; }
     if (args[0] == "--params") {
         for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i);
             std::printf("%-22s %-26s %s..%s  default %s%s", d.id.c_str(), d.name.c_str(), d.choices ? "" : formatValue(i, d.min).c_str(), d.choices ? "" : formatValue(i, d.max).c_str(), formatValue(i, d.def).c_str(), d.modulatable ? "" : "  [no mod]");
@@ -286,7 +321,8 @@ int main(int argc, char** argv) {
             std::puts(""); }
         return 0;
     }
-    if (args[0] == "--render" && args.size() >= 3) {
+    const bool serving = args[0] == "--serve" && args.size() >= 2; if (serving) args.insert(args.begin() + 2, "-");
+    if (serving || (args[0] == "--render" && args.size() >= 3)) {
         Patch p; std::string err; if (! load(args[1], p, err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
         std::vector<int> notes { 60 }; std::vector<TimedNote> n; std::vector<Move> moves; double hold = 2, tail = 2, bpm = 120; float vel = 0.8f, wheel = 0; double loop = 0; int passes = 1;
         for (size_t i = 3; i + 1 < args.size(); i += 2) { const auto& k = args[i]; const auto& v = args[i + 1];
@@ -309,6 +345,7 @@ int main(int argc, char** argv) {
         if (n.empty()) for (int x : notes) n.push_back({ 0, hold, x, vel });
         if (loop > 0) { const auto once = n; for (int q = 1; q < passes; ++q) for (auto x : once) { const double by = std::lround(q * loop * 60 / bpm * kSr) / kSr; x.on += by; x.off += by; n.push_back(x); } }
         double end = 0; for (auto& x : n) { end = std::max(end, x.off); if (x.vel < 0) x.vel = vel; }
+        if (serving) return serve(args[1], n, end + tail, bpm, wheel, moves);
         const auto a = render(p, n, end + tail, bpm, wheel, false, moves, loop); writeWav(args[2], a);
         std::printf("%s: %.1f%% of realtime, limiter %.1f dB\n", args[2].c_str(), a.cpu * 100, gainToDb(a.minLimiter));
         return 0;
