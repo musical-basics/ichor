@@ -943,7 +943,8 @@ private:
         title.set({ { fxName(u), false, {}, {} } });
         title.shrink();
         power.setParam(P::fx(u, P::FxOn)); power.setTopLeftPosition(title.getRight() + 2, power.getY());
-        eq.setVisible(u == P::FxEq); filter.setVisible(u == P::FxFilter); scope.setVisible(u != P::FxEq && u != P::FxFilter);
+        eq.setVisible(u == P::FxEq); filter.setVisible(P::fxKind(u) == P::FxFilter); scope.setVisible(! eq.isVisible() && ! filter.isVisible());
+        if (filter.isVisible()) filter.setWhich(FilterView::whichFx(u), ctx.theme.accent);
         panel = std::make_unique<FxPanel>(ctx, u, false);
         addAndMakeVisible(*panel);
         settle();
@@ -970,7 +971,7 @@ private:
             if (const auto* k = dynamic_cast<const Knob*>(c)) {
                 const auto b = getLocalArea(k, k->getLocalBounds()).toFloat();
                 const float d = jmin(b.getWidth(), (b.getHeight() - 13.f) / 0.92f);           // Knob::dial()
-                const bool on = passes({ P::fx(unit, P::FxOn) }) && (unit != P::FxComp || k->paramIndex() < P::fx(unit, P::CompLow) || k->paramIndex() > P::fx(unit, P::CompHigh) || passes({ P::fx(unit, P::CompMulti) }));
+                const bool on = passes({ P::fx(unit, P::FxOn) }) && (P::fxKind(unit) != P::FxComp || k->paramIndex() < P::fx(unit, P::CompLow) || k->paramIndex() > P::fx(unit, P::CompHigh) || passes({ P::fx(unit, P::CompMulti) }));
                 paintValue(g, ctx.theme, { b.getCentreX() - d * 0.5f, b.getY() + (b.getHeight() - d * 0.92f - 13.f) * 0.5f, d, d }, k->paramIndex(), ctx.proc.param(k->paramIndex()).getValue(), on);
             } else values(g, *c);
         }

@@ -745,7 +745,7 @@ public:
         power = std::make_unique<Toggle>(ctx, P::fx(u, P::FxOn), ctx.theme.fx);
         panel = std::make_unique<FxPanel>(ctx, u, false);
         if (u == P::FxEq) graph = std::make_unique<EqView>(ctx);
-        else if (u == P::FxFilter) graph = std::make_unique<FilterView>(ctx, FilterView::Fx, ctx.theme.fx);
+        else if (P::fxKind(u) == P::FxFilter) graph = std::make_unique<FilterView>(ctx, FilterView::whichFx(u), ctx.theme.fx);
         else graph = std::make_unique<ScopeView>(ctx, ScopeView::Mode::Spectrum, ctx.theme.accent);
         for (auto* k : { (juce::Component*) power.get(), (juce::Component*) panel.get(), graph.get() }) addAndMakeVisible(k);
         resized(); repaint();
@@ -761,7 +761,7 @@ public:
     void paint(Graphics& g) override {
         const auto& t = ctx.theme;
         g.setColour(t.text); drawFit(g, fxName(unit), Rect(30, 0, 260, 22), t.font(15.f, Weight::Medium), Just::centredLeft);
-        caption(g, t, unit == P::FxEq ? "Drag a band; wheel changes its width" : (unit == P::FxFilter ? "Drag for cutoff and resonance" : "Output spectrum; click for the waveform"), Rect((float) (getWidth() - kGraph), 0, (float) kGraph, 14), Just::centredLeft, 10.5f);
+        caption(g, t, unit == P::FxEq ? "Drag a band; wheel changes its width" : (P::fxKind(unit) == P::FxFilter ? "Drag for cutoff and resonance" : "Output spectrum; click for the waveform"), Rect((float) (getWidth() - kGraph), 0, (float) kGraph, 14), Just::centredLeft, 10.5f);
     }
 private:
     static constexpr int kGraph = 300;

@@ -14,7 +14,8 @@ struct FxIdent { const char* key; const char* name; };
 constexpr FxIdent kFxIdents[P::kNumFx] {
     { "hyper", "Hyper / Dimension" }, { "dist", "Distortion" }, { "flanger", "Flanger" }, { "phaser", "Phaser" },
     { "chorus", "Chorus" }, { "delay", "Delay" }, { "comp", "Compressor" }, { "reverb", "Reverb" }, { "eq", "Equalizer" },
-    { "filter", "FX Filter" }, { "crush", "Bitcrusher" }, { "trem", "Tremolo / Gate" }, { "shift", "Freq Shifter" }, { "util", "Utility" }
+    { "filter", "FX Filter" }, { "crush", "Bitcrusher" }, { "trem", "Tremolo / Gate" }, { "shift", "Freq Shifter" }, { "util", "Utility" },
+    { "dist2", "Distortion 2" }, { "filter2", "FX Filter 2" }
 };
 
 struct Builder {
@@ -203,7 +204,7 @@ std::vector<ParamDef> build() {
       b.integer(fx(u, HypVoices), "voices", "VOICES", "Voices", 1, 8, 4);
       b.lin(fx(u, HypDimSize), "dimsize", "DIM SIZE", "Dimension Size", 0, 1, 0.3f);
       b.lin(fx(u, HypDimMix), "dimmix", "DIM MIX", "Dimension Mix", 0, 1, 0); }
-    { int u = FxDist; unit(u); mix(u, 1);
+    for (const int u : { (int) FxDist, (int) FxDist2 }) { unit(u); mix(u, 1);
       b.choice(fx(u, DistMode), "mode", "MODE", "Mode", distModeNames(), 0);
       b.lin(fx(u, DistDrive), "drive", "DRIVE", "Drive", 0, 1, 0.25f);
       b.lin(fx(u, DistBias), "bias", "BIAS", "Bias", -1, 1, 0, Unit::Bipolar);
@@ -273,7 +274,7 @@ std::vector<ParamDef> build() {
       b.log(fx(u, EqHighFreq), "highfreq", "FREQ", "High Freq", 20, 20000, 6000);
       b.lin(fx(u, EqHighGain), "highgain", "GAIN", "High Gain", -24, 24, 0, Unit::Db);
       b.lin(fx(u, EqHighQ), "highq", "Q", "High Q", 0, 1, 0.4f); }
-    { int u = FxFilter; unit(u); mix(u, 1);
+    for (const int u : { (int) FxFilter, (int) FxFilter2 }) { unit(u); mix(u, 1);
       b.choice(fx(u, FfType), "type", "TYPE", "Type", filterNames(), FtLP24);
       b.log(fx(u, FfCutoff), "cutoff", "CUTOFF", "Cutoff", 20, 20000, 20000);
       b.lin(fx(u, FfRes), "res", "RES", "Resonance", 0, 1, 0.1f);

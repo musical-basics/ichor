@@ -720,7 +720,7 @@ public:
         panel.setMaxDial(38);                       // the units stand in one rack, so their dials should match
         panel.addMouseListener(this, true);
         if (u == P::FxEq) view = std::make_unique<EqView>(c);
-        if (u == P::FxFilter) view = std::make_unique<FilterView>(c, FilterView::Fx, look(c).amber);
+        if (P::fxKind(u) == P::FxFilter) view = std::make_unique<FilterView>(c, FilterView::whichFx(u), look(c).amber);
         if (view) addAndMakeVisible(*view);
         ctx.selection.addChangeListener(this); ctx.clock.add(this);
     }

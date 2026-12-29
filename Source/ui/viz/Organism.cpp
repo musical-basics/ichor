@@ -898,7 +898,7 @@ private:
         if (part == PartOut) { name = "Output"; value = audible ? String::fromUTF8("\xe2\x88\x92") + String(juce::roundToInt(jmax(0.f, -watch.level(TapOut)))) + " dB" : String("silent"); return; }
         const int u = part - PartFx; name = String(fxName(u)).upToFirstOccurrenceOf(" /", false, false);
         const Coat* c = nullptr; for (const auto& x : coats) if (x.unit == u) c = &x;
-        switch (u) {
+        switch (P::fxKind(u)) {
             case P::FxDelay: value = seconds(delayTime(0)); return;
             case P::FxReverb: value = seconds((double) plain(P::fx(u, P::RevDecay))); return;
             case P::FxFilter: value = hertz(plain(P::fx(u, P::FfCutoff))); return;
@@ -1092,7 +1092,7 @@ private:
         if (c == nullptr) return;
         const float mix = plain(P::fx(u, P::FxMix));
         const String most = std::abs(c->most) < 0.4f ? who + " changes next to nothing right now." : who + (c->most > 0 ? " adds " : " takes ") + (std::abs(c->most) > 23.5f ? String("more than 24") : number(std::abs(c->most))) + " dB at " + hertz(c->mostHz) + " right now.";
-        switch (u) {
+        switch (P::fxKind(u)) {
             case P::FxDelay: line = "The delay repeats the sound every " + seconds(delayTime(0)) + (std::abs(delayTime(0) - delayTime(1)) > 0.002 ? " on the left and every " + seconds(delayTime(1)) + " on the right" : String()) + "; each repeat keeps " + percent(plain(P::fx(u, P::DelFeedback))) + " of the last."; break;
             case P::FxReverb: line = "The reverb is the haze: a room that needs " + seconds((double) plain(P::fx(u, P::RevDecay))) + " to fall silent" + (audible ? ", now at " + level(jmax(wetReverb[0], wetReverb[1])) + "." : String(".")); break;
             case P::FxDist: case P::FxCrush: line = ! audible ? who + " will add partials that no oscillator made." : c->born > 0 ? who + " adds " + String(c->born) + (c->born == 1 ? " partial" : " partials") + " that no oscillator made." : most; break;

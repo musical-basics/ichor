@@ -42,7 +42,8 @@ private:
 // Response curve; drag = cutoff (x) and resonance (y). Draws a second, dimmer live curve when modulated.
 class FilterView : public juce::Component, private FrameClock::Listener {
 public:
-    enum Which { OscA, OscB, OscC, Main, Fx };
+    enum Which { OscA, OscB, OscC, Main, Fx, Fx2 };
+    static int whichFx(int unit) { return unit == ichor::P::FxFilter2 ? Fx2 : Fx; }
     FilterView(Ctx&, int which, juce::Colour tint);
     ~FilterView() override;
     void setWhich(int, juce::Colour tint);

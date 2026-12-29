@@ -9,7 +9,8 @@ using Rect = juce::Rectangle<float>;
 
 namespace {
 
-constexpr std::array<const char*, P::kNumFx> kShortNames { "HYPER", "DIST", "FLANGER", "PHASER", "CHORUS", "DELAY", "COMP", "REVERB", "EQ", "FILTER", "CRUSH", "TREM", "SHIFT", "UTILITY" };
+constexpr std::array<const char*, P::kNumFx> kShortNames { "HYPER", "DIST", "FLANGER", "PHASER", "CHORUS", "DELAY", "COMP", "REVERB", "EQ", "FILTER", "CRUSH", "TREM", "SHIFT", "UTILITY",
+                                                                 "DIST 2", "FILTER 2" };
 
 constexpr int kCaption = 20, kGroupGap = 14, kRowGap = 6;
 constexpr float kMaxDial = 84.f, kMaxCell = 118.f;
@@ -30,7 +31,7 @@ Ctl flip(int p, const char* label) { return { Ctl::Switch, p, -1, -1, label, Sho
 std::vector<GroupSpec> specFor(int unit) {
     using namespace P;
     const GroupSpec mix { "", {}, { dial(FxMix) } };
-    switch (unit) {
+    switch (fxKind(unit)) {
         case FxHyper:   return { { "HYPER", {}, { dial(HypRate), dial(HypDetune), dial(HypVoices) } }, { "DIMENSION", {}, { dial(HypDimSize, "SIZE", Show::Always, "DIM SIZE"), dial(HypDimMix, "AMOUNT", Show::Always, "DIM MIX") } }, mix };
         case FxDist:    return { { "DRIVE", { pick(DistMode) }, { dial(DistDrive), dial(DistBias), dial(DistOut) } },
                                  { "FILTER", { pick(DistFilt, "Filter: ") }, { dial(DistFreq, "", Show::DistFilterOn), dial(DistMorph, "", Show::DistFilterOn), dial(DistQ, "", Show::DistFilterOn) } }, mix };
@@ -104,8 +105,8 @@ struct FxPanel::Impl final : private FrameClock::Listener {
     // Everything that changes which controls are shown or dimmed.
     int stateBits() const {
         int b = value(P::FxOn) >= 0.5f ? 1 : 0;
-        if (unit == P::FxDist && value(P::DistFilt) > 0.5f) b |= 2;
-        if (unit == P::FxComp && value(P::CompMulti) >= 0.5f) b |= 2;
+        if (P::fxKind(unit) == P::FxDist && value(P::DistFilt) > 0.5f) b |= 2;
+        if (P::fxKind(unit) == P::FxComp && value(P::CompMulti) >= 0.5f) b |= 2;
         if (unit == P::FxEq) { if (value(P::EqLowType) < 1.5f) b |= 2; if (value(P::EqHighType) < 1.5f) b |= 4; }
         return b;
     }

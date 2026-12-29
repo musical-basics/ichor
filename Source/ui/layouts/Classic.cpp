@@ -470,7 +470,7 @@ public:
         setInterceptsMouseClicks(false, true);
         addAndMakeVisible(panel);
         if (unit == P::FxEq) view = std::make_unique<EqView>(c);
-        if (unit == P::FxFilter) view = std::make_unique<FilterView>(c, FilterView::Fx, c.theme.fx);
+        if (P::fxKind(unit) == P::FxFilter) view = std::make_unique<FilterView>(c, FilterView::whichFx(unit), c.theme.fx);
         if (view) addChildComponent(*view);
     }
     void resized() override {
@@ -487,7 +487,7 @@ private:
     FxPanel panel; std::unique_ptr<juce::Component> view;
 };
 
-// Left: the chain, always all fourteen units. Right: a rack that holds what is in use, in chain order, as large as the space allows.
+// Left: the chain, always all units. Right: a rack that holds what is in use, in chain order, as large as the space allows.
 // A unit switched off stays in the rack until the page is left, so it can be compared; an unused one appears while it is selected.
 class FxPage final : public Block, private juce::ChangeListener {
 public:

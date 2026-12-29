@@ -504,7 +504,7 @@ public:
     FxSheet(Ctx& c, int u) : ctx(c), unit(u) {
         using namespace P;
         const int S = 1, L = 3;                        // rows
-        switch (unit) {
+        switch (fxKind(unit)) {
             case FxHyper:   dial(HypRate, 0, 0, L); dial(HypDetune, 1, 0, L); dial(HypVoices, 2, 0, L); dial(HypDimSize, 0, 3, L, "DIM SIZE"); dial(HypDimMix, 1, 3, L, "DIM MIX"); break;
             case FxDist:    pick(DistMode, 0, 0); pick(DistFilt, 0, 1, "FILTER"); dial(DistDrive, 1, 0, L); dial(DistBias, 2, 0, L); dial(DistOut, 3, 0, L, "OUTPUT");
                             dial(DistFreq, 0, 3, L, "", DistFilt); dial(DistMorph, 1, 3, L, "", DistFilt); dial(DistQ, 2, 3, L, "", DistFilt); break;
@@ -521,7 +521,7 @@ public:
                             pick(EqLowType, 0, 3); dial(EqLowFreq, 1, 3, S, "LOW FREQ"); lowGain = dial(EqLowGain, 2, 3, S); dial(EqLowQ, 3, 3, S);
                             dial(EqMidFreq, 1, 4, S, "MID FREQ"); dial(EqMidGain, 2, 4, S); dial(EqMidQ, 3, 4, S);
                             pick(EqHighType, 0, 5); dial(EqHighFreq, 1, 5, S, "HIGH FREQ"); highGain = dial(EqHighGain, 2, 5, S); dial(EqHighQ, 3, 5, S); dial(EqMix, 0, 4, S); break;
-            case FxFilter:  view(std::make_unique<FilterView>(ctx, FilterView::Fx, ctx.theme.fx));
+            case FxFilter:  view(std::make_unique<FilterView>(ctx, FilterView::whichFx(unit), ctx.theme.fx));
                             dial(FfCutoff, 1, 3, L); pick(FfType, 0, 3); dial(FfDrive, 0, 4, S); dial(FfVar, 0, 5, S); dial(FfRes, 2, 3, L); break;
             case FxCrush:   dial(CruBits, 0, 0, L); dial(CruRate, 1, 0, L); dial(CruJitter, 2, 0, L); dial(CruTone, 3, 0, L); break;
             case FxTrem:    pick(TreMode, 0, 0); flip(TreSync, 0, 1); rate(TreRate, TreDiv, TreSync, 1, 0); dial(TreDepth, 2, 0, L); dial(TreShape, 3, 0, L); dial(TreStereo, 0, 3, L); break;

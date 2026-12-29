@@ -55,7 +55,11 @@ enum ArpP : int { ArpOn, ArpModeP, ArpDiv, ArpGate, ArpOctaves, ArpSwing, ArpLat
 enum GloP : int { GloVolume, GloPolyphony, GloVoiceMode, GloGlide, GloGlideMode, GloBendUp, GloBendDown, GloVelSens, GloTune, GloTranspose, GloLimiter, GloPitch, kGloCount };
 
 // ---- FX units. Index 0 is always On, index 1 is always Mix ----
-enum FxId : int { FxHyper, FxDist, FxFlanger, FxPhaser, FxChorus, FxDelay, FxComp, FxReverb, FxEq, FxFilter, FxCrush, FxTrem, FxShift, FxUtil, kNumFx };
+enum FxId : int { FxHyper, FxDist, FxFlanger, FxPhaser, FxChorus, FxDelay, FxComp, FxReverb, FxEq, FxFilter, FxCrush, FxTrem, FxShift, FxUtil,
+                  FxDist2, FxFilter2,          // since 1.2: new units go here, so that no older parameter changes its place
+                  kNumFx };
+// What a unit is: the second distortion is a distortion too, with the same parameters.
+constexpr int fxKind(int unit) { return unit == FxDist2 ? FxDist : (unit == FxFilter2 ? FxFilter : unit); }
 enum FxCommon : int { FxOn, FxMix };
 enum HypP : int { HypOn, HypMix, HypRate, HypDetune, HypVoices, HypDimSize, HypDimMix, kHypCount };
 enum DistP : int { DistOn, DistMix, DistMode, DistDrive, DistBias, DistFilt, DistFreq, DistMorph, DistQ, DistOut, kDistCount };
@@ -73,7 +77,8 @@ enum ShiP : int { ShiOn, ShiMix, ShiMode, ShiFreq, ShiFeedback, ShiStereo, kShiC
 enum UtiP : int { UtiOn, UtiMix, UtiWidth, UtiBassMono, UtiPan, UtiGain, kUtiCount };
 
 constexpr int kFxCounts[kNumFx] { kHypCount, kDistCount, kFlaCount, kPhaCount, kChoCount, kDelCount, kCompCount,
-                                  kRevCount, kEqCount, kFfCount, kCruCount, kTreCount, kShiCount, kUtiCount };
+                                  kRevCount, kEqCount, kFfCount, kCruCount, kTreCount, kShiCount, kUtiCount,
+                                  kDistCount, kFfCount };
 
 constexpr int OscBase   = 0;
 constexpr int SubBase   = OscBase + kNumOsc * kOscCount;

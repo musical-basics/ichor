@@ -34,6 +34,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   or breakpoints `x,y,curve; ...` from x=0 to x=1 (curve bends the segment that starts there, >0 slow start, <0 fast start).
 * `macroN = 0.3` sets the knob, `macroN.name = WOBBLE` labels it.
 * `arp.steps = x:1:0 x:0.6:12 -:0:0 t:1:0 ...` up to 32 steps: `x` play, `-` rest, `t` play and tie into next; velocity; semitones. Needs `arp.pattern = On`.
-* `fx.order = dist, eq, reverb` units not listed follow in default order.
+* `fx.order = dist, eq, reverb` units not listed follow in default order. Since 1.2 there are a second distortion (`dist2`) and a second
+  filter (`filter2`), with the same parameters as the first ones, right behind `filter` in the default order.
 
 Per-parameter ids, ranges and defaults: run `ichor_render --params`.

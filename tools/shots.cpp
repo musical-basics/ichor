@@ -255,7 +255,7 @@ static int layoutTest(float zoom, const juce::File& saveTo) {
         for (const char* sound : { "init", "all on, free", "all on, synced" }) {
             const bool everythingOn = *sound == 'a', synced = juce::String(sound).endsWith("synced");
             Patch p;
-            if (everythingOn) for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i); if (d.curve == Curve::Bool || i == P::fx(P::FxDist, P::DistFilt)) p.values[(size_t) i] = juce::String(d.id).endsWith(".sync") && ! synced ? 0.f : 1.f; }
+            if (everythingOn) for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i); if (d.curve == Curve::Bool || i == P::fx(P::FxDist, P::DistFilt) || i == P::fx(P::FxDist2, P::DistFilt)) p.values[(size_t) i] = juce::String(d.id).endsWith(".sync") && ! synced ? 0.f : 1.f; }
             if (everythingOn) for (int o = 0; o < kNumOsc; ++o) { p.values[(size_t) P::osc(o, P::OscWarp1)] = WarpSineRemap; p.values[(size_t) P::osc(o, P::OscWarp2)] = WarpFmNoise; p.values[(size_t) P::osc(o, P::OscUnison)] = 7; }
             proc.apply(p); settle();
             const auto pages = ed.layout()->pages();

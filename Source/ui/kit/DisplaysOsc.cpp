@@ -351,7 +351,7 @@ void FilterView::setWhich(int w, Colour c) {
     if (w != which) {
         which = w;
         if (w == Main) m.id = { filt(FltOn), filt(FltType), filt(FltCutoff), filt(FltRes), filt(FltDrive), filt(FltVar), filt(FltMix), -1 };
-        else if (w == Fx) m.id = { fx(FxFilter, FfOn), fx(FxFilter, FfType), fx(FxFilter, FfCutoff), fx(FxFilter, FfRes), fx(FxFilter, FfDrive), fx(FxFilter, FfVar), fx(FxFilter, FfMix), -1 };
+        else if (w == Fx || w == Fx2) { const int u = w == Fx ? FxFilter : FxFilter2; m.id = { fx(u, FfOn), fx(u, FfType), fx(u, FfCutoff), fx(u, FfRes), fx(u, FfDrive), fx(u, FfVar), fx(u, FfMix), -1 }; }
         else { const int o = jlimit(0, ichor::kNumOsc - 1, w); auto i = [o](int p) { return P::osc(o, p); };
                m.id = { i(OscFiltOn), i(OscFiltType), i(OscCutoff), i(OscRes), i(OscDrive), i(OscVar), i(OscFiltMix), i(OscOn) }; }
         m.dirty = true; m.known = false;

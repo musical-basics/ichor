@@ -3,7 +3,7 @@
 namespace ichor {
 
 std::unique_ptr<FxUnit> makeFx(int unit) {
-    switch (unit) {
+    switch (P::fxKind(unit)) {
         case P::FxHyper: return makeHyper();       case P::FxDist: return makeDistortion();
         case P::FxFlanger: return makeFlanger();   case P::FxPhaser: return makePhaser();
         case P::FxChorus: return makeChorus();     case P::FxDelay: return makeDelay();

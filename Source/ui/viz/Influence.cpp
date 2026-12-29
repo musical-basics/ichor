@@ -15,7 +15,7 @@ bool isEnv(int s) { return s >= SrcEnv1 && s <= SrcEnv4; }
 bool isLfo(int s) { return s >= SrcLfo1 && s <= SrcLfo8; }
 bool isMacro(int s) { return s >= SrcMacro1 && s <= SrcMacro8; }
 bool isCutoff(int p) {
-    if (p == P::filt(P::FltCutoff) || p == P::fx(P::FxFilter, P::FfCutoff)) return true;
+    if (p == P::filt(P::FltCutoff) || p == P::fx(P::FxFilter, P::FfCutoff) || p == P::fx(P::FxFilter2, P::FfCutoff)) return true;
     for (int i = 0; i < kNumOsc; ++i) if (p == P::osc(i, P::OscCutoff)) return true;
     return false;
 }
@@ -31,6 +31,7 @@ String Influence::name(int p) {
     if (p == kLoudness) return "the loudness";
     if (p == P::filt(P::FltCutoff)) return "the main filter";
     if (p == P::fx(P::FxFilter, P::FfCutoff)) return "the FX filter";
+    if (p == P::fx(P::FxFilter2, P::FfCutoff)) return "the second FX filter";
     for (int i = 0; i < kNumOsc; ++i) if (p == P::osc(i, P::OscCutoff)) return "Osc " + String::charToString((juce::juce_wchar) ('A' + i)) + "'s filter";
     if (p >= P::AmtBase && p < P::ArpBase) return "matrix slot " + String(p - P::AmtBase + 1) + "'s depth";
     if (p >= P::MacroBase && p < P::MacroBase + kNumMacro) return "macro " + String(p - P::MacroBase + 1);

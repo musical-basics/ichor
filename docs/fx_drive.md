@@ -5,7 +5,7 @@ MIX 0 is always the untouched input. In Distortion and the multiband compressor 
 so partial MIX does not hollow out the sound. The settings are derived from measurements, not from listening: treat them as
 starting points.
 
-## Distortion (`fx.dist.*`)
+## Distortion (`fx.dist.*`, and a second one: `fx.dist2.*`)
 
 DRIVE is level matched: at normal input levels loudness stays within about 5 dB of the dry sound (usually 2 dB) from 0 to
 100 %. Very spiky waves can gain up to 9 dB. Quiet input is still pushed up at high DRIVE (up to +14 dB for a part 12 dB softer), so distortion also evens out dynamics.
@@ -62,7 +62,7 @@ Mode changes fade over about 18 ms. Audio-rate mode modulation will not work; st
 * Bells and shelves keep their analog shape up to about 16 kHz at 44.1 kHz.
 * All frequencies modulate cleanly: MID +12 dB, Q 70 %, swept by an LFO is a usable formant or wah.
 
-## FX Filter (`fx.filter.*`)
+## FX Filter (`fx.filter.*`, and a second one: `fx.filter2.*`)
 
 The voice filter, all types, once for the whole patch. Use it for sweeps that should include the effects before it.
 

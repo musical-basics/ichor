@@ -41,7 +41,7 @@ const std::vector<Cut>& cuts() {
     static const auto t = [] {
         std::vector<Cut> v { { P::filt(P::FltCutoff) } };
         for (int i = 0; i < kNumOsc; ++i) v.push_back({ P::osc(i, P::OscCutoff) });
-        v.push_back({ P::fx(P::FxFilter, P::FfCutoff) });
+        v.push_back({ P::fx(P::FxFilter, P::FfCutoff) }); v.push_back({ P::fx(P::FxFilter2, P::FfCutoff) });
         return v;
     }();
     return t;
