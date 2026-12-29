@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-project(Ichor VERSION 1.0.1 LANGUAGES C CXX)
+project(Ichor VERSION 1.1.0 LANGUAGES C CXX)
 if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()
@@ -80,8 +80,9 @@ if(ICHOR_TOOLS)
 
     # Renders the real plugin editor to PNG files without a host.
     juce_add_console_app(ichor_shots PRODUCT_NAME "ichor_shots")
-    target_sources(ichor_shots PRIVATE tools/shots.cpp ${ICHOR_UI})
-    target_include_directories(ichor_shots PRIVATE Source)
+    file(GLOB ICHOR_VIZTESTS CONFIGURE_DEPENDS tools/viztests/*.cpp)
+    target_sources(ichor_shots PRIVATE tools/shots.cpp ${ICHOR_VIZTESTS} ${ICHOR_UI})
+    target_include_directories(ichor_shots PRIVATE Source tools)
     target_compile_definitions(ichor_shots PRIVATE ${ICHOR_DEFS} JucePlugin_Name="Ichor" ICHOR_SHOTS=1 JUCE_MODAL_LOOPS_PERMITTED=1)
     target_link_libraries(ichor_shots PRIVATE ichor_core IchorPresets juce::juce_audio_utils
         juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)

@@ -11,10 +11,32 @@ A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, unive
 * **Arpeggiator** with ten modes and a 32-step pattern editor
 * **130 factory presets**: basses, leads, synths, pads, arps, FX, each with four named macros
 * **Five interface layouts**: it opens in **Stage**, and the layout menu switches to Classic, Flow, Console or Grid. The choice is remembered
+* **See**: three live pictures of where, when and by whom the sound is changed, with plain sentences for everything you point at
 
 ![The five layouts: Stage, Classic, Flow, Console and Grid](docs/layouts/overview.png)
 
 More pages of each are in [docs/layouts](docs/layouts).
+
+## See: watch how a sound is made
+
+The **See** page in Stage shows the sound you are playing, live, in three ways. Everything drawn is measured from the real signal and the real
+modulation. Point at anything and the rest dims while one plain sentence says what it does; click it to open the page where it is edited.
+
+**River: where does the sound change?** It flows from the oscillators on the left through every filter and effect to the output, bass at the bottom,
+treble at the top. Here the main filter opens and closes, and the result travels on downstream.
+
+![River, playing the preset Concrete Mixer](docs/layouts/4-stage-river.png)
+
+**Lifeline: when does it change?** One note from key down to silence. Thickness is loudness, and every envelope and LFO has a ribbon tied to what it does.
+
+![Lifeline, playing the preset Magnesium Arc](docs/layouts/4-stage-lifeline.png)
+
+**Organism: who is changing it?** Oscillators in the middle, the main filter as a wall, the amp as a skin, a ring for every effect, and on the left
+everything that reaches in.
+
+![Organism, playing the preset Concrete Mixer](docs/layouts/4-stage-organism.png)
+
+How they work and how to read them in detail: [docs/VISUALS.md](docs/VISUALS.md).
 
 ## Build and install
 
@@ -44,9 +66,9 @@ This installs `Ichor.component` and `Ichor.vst3` into `~/Library/Audio/Plug-Ins`
 | `Source/core` | parameter table, patch format (no JUCE) |
 | `Source/dsp` | synth engine (no JUCE): oscillators, filters, modulators, arp, voices, `fx/` |
 | `Source/plugin` | AU/VST3 processor, presets, editor shell |
-| `Source/ui` | widget kit and the five layouts |
+| `Source/ui` | widget kit, the five layouts, and the live pictures in `viz/` |
 | `Presets/Factory` | factory sounds |
-| `tools` | `ichor_render` (offline render and preset checks), `ichor_shots` (UI screenshots, plugin self-test, layout checks, redraw timing) |
+| `tools` | `ichor_render` (offline render and preset checks), `ichor_shots` (UI screenshots, plugin self-test, layout and picture checks, redraw timing) |
 | `tests` | one executable per module: `cmake --build build --target ichor_tests && ctest --test-dir build` |
 
 Sound-design references: [wavetables](docs/WAVETABLES.md), [warp modes](docs/WARP_MODES.md), [filters](docs/FILTERS.md),

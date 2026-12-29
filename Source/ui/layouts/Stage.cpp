@@ -4,6 +4,7 @@
 #include "ui/Layout.h"
 #include "ui/kit/ControlsDetail.h"
 #include "ui/kit/Displays.h"
+#include "ui/viz/Visual.h"
 #include "dsp/SubNoise.h"
 #include <atomic>
 
@@ -1020,6 +1021,50 @@ public:
     }
 };
 
+// ================================================================ SEE
+// Live pictures of how the sound is made. The engine is only listened to while this page is open.
+class SeePage final : public Page {
+public:
+    explicit SeePage(Ctx& c) : Page(c), watch(c), words(addTo<Words>(head, { 0, 0, 660, 48 }, c.theme, 40.f, 26.f)) {
+        std::vector<Words::Item> names;
+        for (const auto& v : viz::visuals()) {
+            names.push_back({ v.name, false, {}, {} });
+            auto p = v.make(c, watch);
+            p->onEdit = [this](int param) { if (onEdit) onEdit(param); };
+            addChildComponent(*p); p->setBounds(kBleed, 0, kWide, kBodyHeight);
+            pictures.push_back(std::move(p));
+        }
+        words.set(std::move(names));
+        words.onChange = [this](int i) { sub(i); };
+        c.proc.structureChanged.addChangeListener(&edits);
+        c.proc.presets().addChangeListener(&edits);
+        sub(0);
+    }
+    ~SeePage() override { ctx.proc.presets().removeChangeListener(&edits); ctx.proc.structureChanged.removeChangeListener(&edits); }
+    std::function<void(int)> onEdit;
+    void sub(int i) override {
+        if (chosen >= 0 && isVisible()) pictures[(size_t) chosen]->shown(false);
+        chosen = i; words.choose(i);
+        for (int k = 0; k < (int) pictures.size(); ++k) pictures[(size_t) k]->setVisible(k == i);
+        if (isVisible()) open();
+    }
+    void visibilityChanged() override { if (isVisible()) open(); else { pictures[(size_t) chosen]->shown(false); watch.setActive(false); } }
+private:
+    void open() { watch.setActive(true); rate = watch.sampleRate(); pictures[(size_t) chosen]->structureChanged(); pictures[(size_t) chosen]->shown(true); }
+    void tick() override {
+        if (! isVisible() || chosen < 0) return;
+        watch.update();
+        if (std::abs(watch.sampleRate() - rate) > 0.5) { watch.setActive(false); open(); }           // the host changed it: the clock starts again
+        pictures[(size_t) chosen]->advance();
+    }
+    struct Edits final : juce::ChangeListener {
+        explicit Edits(SeePage& p) : page(p) {}
+        void changeListenerCallback(juce::ChangeBroadcaster*) override { if (page.isVisible()) page.pictures[(size_t) page.chosen]->structureChanged(); }
+        SeePage& page;
+    };
+    viz::Watch watch; Words& words; std::vector<std::unique_ptr<viz::Visual>> pictures; int chosen = -1; double rate = 0; Edits edits { *this };
+};
+
 // ================================================================ macros
 // Large and centred on the play page, small with a drag handle in the dock. Macros nothing listens to are grey.
 class Macro final : public Component, private juce::ChangeListener {
@@ -1072,7 +1117,9 @@ public:
         play->onOsc = [this, o = osc.get()](int i) { oscShown = i; o->sub(i); };
         osc->onOsc = [this, p = play.get()](int i) { oscShown = i; p->showOsc(i); };
         playPage = play.get(); oscPage = osc.get();
-        pageList.push_back(std::move(play)); pageList.push_back(std::move(osc)); pageList.push_back(std::make_unique<FilterPage>(c)); pageList.push_back(std::make_unique<ModPage>(c, variants));
+        auto see = std::make_unique<SeePage>(c);
+        see->onEdit = [this](int p) { edit(p); };
+        pageList.push_back(std::move(play)); pageList.push_back(std::move(see)); pageList.push_back(std::move(osc)); pageList.push_back(std::make_unique<FilterPage>(c)); pageList.push_back(std::make_unique<ModPage>(c, variants));
         pageList.push_back(std::make_unique<FxPage>(c, variants)); pageList.push_back(std::make_unique<ArpPage>(c)); pageList.push_back(std::make_unique<GlobalPage>(c));
         for (auto& p : pageList) { addChildComponent(p->head); addChildComponent(*p); }
 
@@ -1092,7 +1139,7 @@ public:
         if (! juce::isPositiveAndBelow(i, (int) std::size(kScreens))) return;
         const auto& s = kScreens[i];
         go(s.page);
-        if (s.page == 0) playPage->browse(s.sub == 1); else pageList[(size_t) s.page]->sub(s.sub);
+        if (s.page == Play) playPage->browse(s.sub == 1); else pageList[(size_t) s.page]->sub(s.sub);
     }
 
     void paint(Graphics& g) override {
@@ -1102,7 +1149,7 @@ public:
     }
 
     void resized() override {
-        rail.setBounds(0, 92, kMargin + kRail, 7 * 37);
+        rail.setBounds(0, 92, kMargin + kRail, 8 * 37);
         volume.setBounds(kMargin - 8, 482, kRail + 16, 112);
         scope.setBounds(kMargin, 612, kRail, 44);
         meter.setBounds(kMargin, 664, kRail, 13);
@@ -1123,8 +1170,23 @@ public:
 
 private:
     struct Screen { const char* name; int page, sub; };
-    static constexpr Screen kScreens[] { { "Play", 0, 0 }, { "Browser", 0, 1 }, { "Osc A", 1, 0 }, { "Osc B", 1, 1 }, { "Osc C", 1, 2 }, { "Sub Noise", 1, 3 }, { "Filter Amp", 2, 0 }, { "Mod Shapes", 3, 0 }, { "Mod Matrix", 3, 1 },
-                                         { "FX", 4, -1 }, { "FX EQ", 4, P::FxEq }, { "FX Filter", 4, P::FxFilter }, { "Arp", 5, 0 }, { "Global", 6, 0 } };
+    enum PageId { Play, See, Osc, Filter, Mod, Fx, Arp, Global };                                  // the order of the rail
+    static constexpr Screen kScreens[] { { "Play", Play, 0 }, { "Browser", Play, 1 }, { "River", See, 0 }, { "Lifeline", See, 1 }, { "Organism", See, 2 }, { "Osc A", Osc, 0 }, { "Osc B", Osc, 1 }, { "Osc C", Osc, 2 }, { "Sub Noise", Osc, 3 },
+                                         { "Filter Amp", Filter, 0 }, { "Mod Shapes", Mod, 0 }, { "Mod Matrix", Mod, 1 }, { "FX", Fx, -1 }, { "FX EQ", Fx, P::FxEq }, { "FX Filter", Fx, P::FxFilter }, { "Arp", Arp, 0 }, { "Global", Global, 0 } };
+    // Opens the page where a parameter lives.
+    void edit(int p) {
+        auto open = [this](PageId id, int sub) { go(id); pageList[(size_t) id]->sub(sub); };
+        if (p == viz::kLoudness || (p >= P::FiltBase && p < P::EnvBase)) go(Filter);
+        else if (p < P::SubBase) open(Osc, p / P::kOscCount);
+        else if (p < P::FiltBase) open(Osc, kNumOsc);
+        else if (p < P::LfoBase) { ctx.selection.setSource(SrcEnv1 + (p - P::EnvBase) / P::kEnvCount); open(Mod, 0); }
+        else if (p < P::MacroBase) { ctx.selection.setSource(SrcLfo1 + (p - P::LfoBase) / P::kLfoCount); open(Mod, 0); }
+        else if (p < P::AmtBase) go(Play);
+        else if (p < P::ArpBase) open(Mod, 1);
+        else if (p < P::GloBase) go(Arp);
+        else if (p < P::FxBase) go(Global);
+        else for (int u = 0; u < P::kNumFx; ++u) if (p >= P::fxBase(u) && p < P::fxBase(u) + P::kFxCounts[u]) open(Fx, u);
+    }
     void go(int p) {
         page = p;
         rail.choose(p);
@@ -1152,11 +1214,11 @@ private:
         auto on = [this](int p) { return ctx.proc.param(p).getValue() >= 0.5f; };
         bool fx = false; for (int u = 0; u < P::kNumFx; ++u) fx = fx || on(P::fx(u, P::FxOn));
         const auto mark = ctx.theme.accent;
-        rail.set({ { "Play", false, mark, {} }, { "Osc", false, mark, {} }, { "Filter", on(P::filt(P::FltOn)), mark, {} }, { "Mod", false, mark, {} }, { "FX", fx, mark, {} }, { "Arp", on(P::arp(P::ArpOn)), mark, {} }, { "Global", false, mark, {} } });
+        rail.set({ { "Play", false, mark, {} }, { "See", false, mark, {} }, { "Osc", false, mark, {} }, { "Filter", on(P::filt(P::FltOn)), mark, {} }, { "Mod", false, mark, {} }, { "FX", fx, mark, {} }, { "Arp", on(P::arp(P::ArpOn)), mark, {} }, { "Global", false, mark, {} } });
     }
     void changeListenerCallback(juce::ChangeBroadcaster*) override {
         const auto name = ctx.proc.presets().currentName();
-        if (std::exchange(lastName, name) != name && page != 1) showSounding();
+        if (std::exchange(lastName, name) != name && page != Osc) showSounding();
     }
 
     Variants variants;

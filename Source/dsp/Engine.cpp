@@ -33,6 +33,7 @@ void Engine::prepare(double sampleRate) {
     for (auto& l : freeLfo) l.prepare(sr);
     arp.prepare(sr);
     fx.prepare(sr);
+    watched = false;         // the probe starts afresh, at the new rate
     reset();
 }
 
