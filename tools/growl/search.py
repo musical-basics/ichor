@@ -2,7 +2,7 @@
 
 Every try is a real render by `ichor_render --serve`, measured by growl.py. A control is a parameter by its position 0..1, or one point of an LFO shape.
 """
-import atexit, multiprocessing, os, re, struct, subprocess, sys, tempfile
+import atexit, multiprocessing, os, re, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).parent)); sys.dont_write_bytecode = True
@@ -10,7 +10,7 @@ import growl
 
 HERE = Path(__file__).resolve().parent
 # Not touched: what belongs to the player or the host, what the measure cannot see, how a sound follows the keyboard (one note cannot tell it from a cutoff), and the macros, which are the gestures of a sound and must keep their meaning.
-LEAVE = re.compile(r'.*(\.key|\.fkey|keytrack)$|macro\d|global\.(?!pitch|glide$)|arp\.|.*\.(phase|rand|on|own|table|route|octave|unisonx|unison)$|fx\.reverb|fx\.delay|fx\.util\.(pan|width|bassmono)|.*\.pan$|.*\.width$|.*stereo$|noise\.type|sub\.(shape|semi|pan)')
+LEAVE = re.compile(r'.*(\.key|\.fkey|keytrack)$|macro\d|global\.(?!glide$)|arp\.|.*\.(phase|rand|on|own|table|route|octave|unisonx|unison)$|fx\.reverb|fx\.delay|fx\.util\.(pan|width|bassmono)|.*\.pan$|.*\.width$|.*stereo$|noise\.type|sub\.(shape|semi|pan)')
 
 
 class Player:
@@ -47,15 +47,22 @@ def _try(job):
     d = growl.describe(x, growl.SR, _T['f0']); t = growl.terms(_T, d); return sum(growl.WEIGHTS[k] * t[k] / growl.TYPICAL[k] for k in t), t, float(np.abs(x[::7]).sum()), growl.vector(d, len(_T['P'])) if whole else None
 
 
+def patient():                                                       # the Mac belongs to the person in front of it: no work while the load average is above ICHOR_LOAD (20)
+    while os.getloadavg()[0] > float(os.environ.get('ICHOR_LOAD', 20)): time.sleep(15)
+
+
 class Search:
-    def __init__(self, tool, text, target, jobs=2, **how):
+    def __init__(self, tool, text, target, jobs=1, **how):            # one job: no other process than this one and one ichor_render
         self.tool, self.base, self.how, self.target, self.jobs, self.tries = tool, text, how, target, jobs, 0; self.open()
 
     def open(self, more=''):                                         # more: lines of patch text that are decided from now on
         if hasattr(self, 'pool'): self.close()
-        self.base += more; self.player = Player(self.tool, self.base, **self.how); self.pool = multiprocessing.get_context('spawn').Pool(self.jobs, _open, (self.tool, self.base, self.how, self.target)); self.shapes()
+        self.base += more; self.player = Player(self.tool, self.base, **self.how); self.pool = multiprocessing.get_context('spawn').Pool(self.jobs, _open, (self.tool, self.base, self.how, self.target)) if self.jobs > 1 else None; self.shapes()
+        if not self.pool: globals().update(_P=self.player, _T=self.target)
 
-    def close(self): self.pool.close(); self.pool.join(); self.player.close()
+    def close(self):
+        if self.pool: self.pool.close(); self.pool.join()
+        self.player.close()
 
     def leave(self, i):                                              # also: amounts of lines that start at a macro or at the key. One held note cannot tell them from the setting they add to
         if LEAVE.match(i): return True
@@ -64,7 +71,7 @@ class Search:
 
     def shapes(self):                                                # points of LFO shapes that are written out as points, as controls 'lfo2.shape/3'
         self.points = {}
-        for l, s in re.findall(r'^(lfo\d)\.shape = (.*;.*)$', self.base, re.M): self.points[l] = [[float(v) for v in q.split(',')] for q in s.split(';')]
+        for l, s in re.findall(r'^(lfo\d)\.shape = (.*;.*)$', self.base, re.M): self.points[l] = [([float(v) for v in q.split(',')] + [0.0])[:3] for q in s.split(';')]
 
     def changes(self, pos):                                          # {control: position} as lines for ichor_render
         out, shape = [], {}
@@ -75,7 +82,10 @@ class Search:
 
     def text(self, pos): return '\n'.join(self.player.text(*c[1:].split()[:1], float(c.split()[1])) if c[0] == '@' else c for c in self.changes(pos))
 
-    def costs(self, many, whole=False): self.tries += len(many); return self.pool.map(_try, [(self.changes(p), whole) for p in many], chunksize=1)
+    def costs(self, many, whole=False):
+        out = []; self.tries += len(many)
+        for k in range(0, len(many), 50): patient(); jobs = [(self.changes(p), whole) for p in many[k:k + 50]]; out += self.pool.map(_try, jobs, chunksize=1) if self.pool else map(_try, jobs)
+        return out
 
     def start(self, controls): return {i: self.player.controls[i]['pos'] if '/' not in i else self.points[i[:4]][int(i.split('/')[1])][1] for i in controls}
 
@@ -85,8 +95,8 @@ class Search:
         now = self.costs([{}])[0]; at = self.start(ids); up = self.costs([{i: min(1, at[i] + step)} for i in ids]); down = self.costs([{i: max(0, at[i] - step)} for i in ids])
         return {i: (u[0] - now[0], d[0] - now[0], u[1], d[1]) for i, u, d in zip(ids, up, down) if abs(u[2] - now[2]) + abs(d[2] - now[2]) > 1e-6 * now[2]}, now
 
-    def choices(self, only=None):
-        """Tries every other choice of the stepped controls that matter: list of (distance, control, line of text), best first."""
+    def choices(self, only=None, among=None):
+        """Tries every other choice of the stepped controls that matter (or only the lines in 'among'): list of (distance, control, line of text), best first."""
         c = self.player.controls; tries = []
         for i, d in c.items():
             if re.fullmatch(r'fx\.(?!reverb|delay)\w+\.on', i) and d['pos'] < 0.5 and not (only and not re.match(only, i)): tries.append((i, 1.0, self.player.text(i, 1))); continue          # an effect that is not in use yet
@@ -96,7 +106,7 @@ class Search:
             for k in range(n):
                 line = self.player.text(i, k / max(1, n - 1))
                 if line not in seen: seen.add(line); tries.append((i, k / max(1, n - 1), line))
-        r = self.costs([{i: p} for i, p, _ in tries]); return sorted((q[0], i, line) for q, (i, _, line) in zip(r, tries))
+        tries = [q for q in tries if not among or q[2] in among]; r = self.costs([{i: p} for i, p, _ in tries]); return sorted((q[0], i, line) for q, (i, _, line) in zip(r, tries))
 
     def tune(self, controls, budget, start=None, sigma=0.12, stay=0.0, seed=1, say=None):
         """CMA-ES (Hansen's tutorial, plain version) over the controls. stay: what a control costs for leaving its place, so that nothing moves without need. Returns positions, distance."""
@@ -125,7 +135,7 @@ class Search:
                     if gain[n] > 0.003 * all_: key = tuple(sorted((*used, int(n)))); next_.setdefault(key, (left - gain[n], key, fit - G[n]))
             ways = sorted(next_.values(), key=lambda q: q[0])[:wide]; out += [(q[0], q[1]) for q in ways]
             if not ways: break
-        out = sorted(out, key=lambda q: q[0] + 0.01 * all_ * len(q[1])); return [{jobs[n][0]: jobs[n][1] for n in key} for _, key in out[:wide]], single
+        out = sorted(out, key=lambda q: q[0] + 0.01 * all_ * len(q[1])); return [{jobs[n][0]: jobs[n][1] for n in key} for _, key in out[:wide]], single, {i: float(np.ptp([r[k + 1][0] for n, k in enumerate(ok) if jobs[n][0] == i] + [r[0][0]])) for i in ids}
 
     def approach(self, budget, most=12, only=None, say=print):
         """Rounds: explain what is missing, hear the best guesses, take the best three to the end (finely, all that moved together). Stops when a round gains little.
@@ -133,7 +143,7 @@ class Search:
         Returns the distance before and after; the found patch is self.base."""
         first = now = self.costs([{}])[0][0]; end = self.tries + budget; k = 0; ids = [i for i in self.active(0.2)[0] if not only or only(i)]; home = self.start(ids); toll = 0.01; gone = lambda at, w: toll * sum(abs(w.get(i, at[i]) - home[i]) > 0.02 for i in ids)
         while self.tries < end:
-            k += 1; was = now; at = self.start(ids); guesses, single = self.explain(ids, {i: sorted({*np.linspace(0, 1, 25 if re.search(r'cutoff|freq|delay|pitch', i) else 9)} | ({min(1.0, max(0.0, at[i] + q)) for q in (-0.05, 0.05)} | {home[i]} if k > 1 else set())) for i in ids})
+            k += 1; was = now; at = self.start(ids); guesses, single, reach = self.explain(ids, {i: sorted({*np.linspace(0, 1, 25 if re.search(r'cutoff|freq|delay|pitch', i) else 9)} | ({min(1.0, max(0.0, at[i] + q)) for q in (-0.05, 0.05)} | {home[i]} if k > 1 else set())) for i in ids})
             r = self.costs(guesses); pool = guesses + [q for _, q in single[:5]]; heard = sorted((d + gone(at, w), n) for n, (d, w) in enumerate(zip([q[0] for q in r] + [d for d, _ in single[:5]], pool))); score = now + gone(at, {}); best = (score, now, {}); taken = []
             for d, n in heard:
                 w = pool[n]
@@ -147,4 +157,9 @@ class Search:
             if best[1]: self.open('\n' + self.text(best[1]))
             if say: say('round %d: %.3f -> %.3f (best guess %.3f) with %s (%d tries)' % (k, was, now, heard[0][0], ', '.join(list(best[1])[:8]) + (' ...' if len(best[1]) > 8 else ''), self.tries))
             if now > 0.93 * was: break
+        if end - self.tries > 500:                                   # at last everything that has a say, together
+            fine = sorted(ids, key=lambda i: -reach[i])[:20]; pos, d = self.tune(fine, min(1500, end - self.tries), sigma=0.07, stay=0.004, seed=99)
+            if d < 0.97 * now:
+                if say: say('all together: %.3f -> %.3f (%d tries)' % (now, d, self.tries))
+                now = d; self.open('\n' + self.text(pos))
         return first, now

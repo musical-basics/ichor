@@ -125,7 +125,7 @@ def across(o):
 
 
 def options(a, note=True):
-    a.add_argument('--jobs', type=int, default=2)
+    a.add_argument('--jobs', type=int, default=1)
     if note: a.add_argument('--note', type=int, default=29); a.add_argument('--vel', type=float, default=1.0); a.add_argument('--bpm', type=float, default=145.0); a.add_argument('--hold', type=float)
 
 

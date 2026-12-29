@@ -7,7 +7,7 @@
   tune.py lesson                                     what each request changed against the base, compared with how far the takes of the base lie apart
   tune.py pick G02-1 "Lionel's words"                only a picked sound becomes a target
   tune.py nearest TARGET --render R [PATCH ...]      which of our growls is the best place to start
-  tune.py tune TARGET --from PATCH --to NEW.ichor --name NAME --render R [--tries 6000] [--only osc,fx]
+  tune.py tune TARGET --from PATCH --to NEW.ichor --name NAME --render R [--tries 6000] [--only osc,lfo,fx.dist]
   tune.py pair BEFORE.ichor AFTER.ichor FOLDER --render R      a blind pair, both as loud as each other; which is which stands in KEY.txt only
 
 TARGET is the name of a picked sound (G02-1), or a file: then the new patch says that it was tuned against a stand-in, not against something Lionel picked.
@@ -106,14 +106,27 @@ def pick(o):
     a = json.loads(p.read_text()); a['picked'] = {'words': o.words, 'date': datetime.date.today().isoformat()}; p.write_text(json.dumps(a, indent=1)); print('%s is a target now: "%s"' % (o.name, o.words))
 
 
+def at_pitch(path):                                                  # described as if it stood exactly on a note: a sound a quarter tone off would otherwise look wrong in every partial. At most 3 % faster or slower
+    if Path(path).suffix == '.json': return tg.load(path)
+    x, sr = tg.sound(path); d = growl.describe(x, sr); off = d['facts']['pitch'] - round(d['facts']['pitch'])
+    if abs(off) > 0.08: k = 2 ** (off / 12); n = int(len(x) * k); x = stretch(x, n); d = growl.describe(x, sr)
+    return d
+
+
+def stretch(x, n): X = np.fft.rfft(x, axis=0); Y = np.zeros((n // 2 + 1, x.shape[1]), complex); k = min(len(X), len(Y)); Y[:k] = X[:k]; return np.fft.irfft(Y, n, axis=0) * n / len(x)
+
+
 def goal(o):                                                         # (description, what the preset says about it)
     p = Path(o.store) / (o.target + '.json')
     if p.exists():
         a = json.loads(p.read_text())
         if not a['picked']: sys.exit('%s was not picked by Lionel. Only a picked sound becomes a target: tune.py pick %s "words"' % (o.target, o.target))
-        return tg.load(p.with_name(o.target + '.target.json')), 'reference %s (made by ElevenLabs on %s from our request "%s", sha256 %s), picked by Lionel on %s: "%s"' % (o.target, a['date'][:10], a['title'], a['sha256'][:12], a['picked']['date'], a['picked']['words'])
+        return at_pitch(p.with_name(a['file'])), 'reference %s (made by ElevenLabs on %s from our request "%s", sha256 %s), picked by Lionel on %s: "%s"' % (o.target, a['date'][:10], a['title'], a['sha256'][:12], a['picked']['date'], a['picked']['words'])
     if not Path(o.target).exists(): sys.exit('no such target: ' + o.target)
-    return tg.load(o.target), 'a stand-in (%s), not a sound that Lionel picked' % Path(o.target).stem
+    return at_pitch(o.target), 'a stand-in (%s), not a sound that Lionel picked' % Path(o.target).stem
+
+
+def key(d): return int(round(d['facts']['pitch']))
 
 
 def tempo(d):
@@ -124,7 +137,7 @@ def tempo(d):
 def nearest(o):
     t, _ = goal(o); bpm, div = tempo(t); hold = max(0.2, t['facts']['length'] - 0.05); out = []
     for f in map(Path, o.patches or sorted(HERE.glob('set1/*.ichor')) + sorted(HERE.glob('next/*.ichor')) + sorted(HERE.glob('tuned/*.ichor'))):
-        p = search.Player(o.render, f.read_text(), hold=hold, bpm=bpm); d = growl.describe(p.play(), growl.SR, t['f0']); p.close(); out.append((growl.distance(t, d), f))
+        p = search.Player(o.render, f.read_text(), hold=hold, bpm=bpm, note=key(t)); d = growl.describe(p.play(), growl.SR, t['f0']); p.close(); out.append((growl.distance(t, d), f))
     print('%.1f bpm; the strongest movement is %s' % (bpm, div or '%.1f a second, none of our divisions' % t['facts']['step_rate'])); [print('%.2f  %s' % (v, f)) for v, f in sorted(out)]; return sorted(out)
 
 
@@ -163,22 +176,23 @@ def shapes(s, t, say):
 def tune(o):
     t, against = goal(o); source = Path(o.start); before = source.read_text(); to = Path(o.to); say = lambda q: print(q, flush=True)
     if to.exists(): sys.exit('%s exists already' % to)
-    bpm, div = tempo(t); hold = max(0.2, t['facts']['length'] - 0.05); only = (lambda i: re.match('(' + o.only.replace(',', '|') + r')', i)) if o.only else None; say('%.1f bpm, %.2f s' % (bpm, hold))
-    s = search.Search(o.render, before, t, o.jobs, bpm=bpm, hold=hold); first = now = s.costs([{}])[0][0]; say('start: %.3f' % now)
+    bpm, div = tempo(t); hold = max(0.2, t['facts']['length'] - 0.05); some = '(' + o.only.replace('.', r'\.').replace(',', '|') + ')' if o.only else None; only = (lambda i: re.match(some, i)) if some else None; say('%.1f bpm, %.2f s, note %d%s' % (bpm, hold, key(t), '' if key(t) == 29 else ' (not F1: listen whether that is what Lionel picked)')); how = dict(bpm=bpm, hold=hold, note=key(t))
+    s = search.Search(o.render, before, t, o.jobs, **how); first = now = s.costs([{}])[0][0]; say('start: %.3f' % now)
     for part in range(2):                                            # twice: choices, courses, then the fine work, each with half of the tries
+        among = None
         for _ in range(3):                                           # filter types, kinds of distortion, divisions: the best one, then again with it in place
-            c = [q for q in s.choices() if not only or only(q[1])]
+            c = s.choices(some, among); among = {q[2] for q in c[:30]}          # after the first time only the thirty best
             if not c or c[0][0] > now - 0.02: break
             say('%s: %.3f -> %.3f' % (c[0][2], now, c[0][0])); now = c[0][0]; s.open('\n' + c[0][2])
-        now = min(now, shapes(s, t, say)); now = s.approach(o.tries // 2, only=only, say=say)[1]
+        now = min(now, shapes(s, t, say) if not only or only('lfo') else now); now = s.approach(o.tries // 2, only=only, say=say)[1]
     last = {}                                                        # everything that was decided, the last word on each control
     for l in s.base[len(before):].split('\n'):
         if '=' in l: last[l.split('=', 1)[0].strip()] = l.strip()
-    old = search.Player(o.render, before, hold=hold, bpm=bpm); lines = [l for k, l in last.items() if '.shape' in k or l.split('=', 1)[1].strip() != old.text(k, old.controls[k]['pos']).split('=', 1)[1].strip()]; new = written(before, lines)
+    old = search.Player(o.render, before, **how); lines = [l for k, l in last.items() if '.shape' in k or l.split('=', 1)[1].strip() != old.text(k, old.controls[k]['pos']).split('=', 1)[1].strip()]; new = written(before, lines)
     name = re.search(r'^name = (.+)$', before, re.M)[1]; story = 'Tuned against %s. Started from %s; distance %.2f before, %.2f after (1 = two different growls of ours).' % (against, name, first, now)
-    new = re.sub(r'^name = .+$', lambda _: 'name = ' + o.name, new, count=1, flags=re.M); new = re.sub(r'^desc = (.*)$', lambda m: 'desc = ' + story + ' ' + m[1], new, count=1, flags=re.M); new = re.sub(r'^# listen: .*\n', '', new, flags=re.M)
+    new = re.sub(r'^name = .+$', lambda _: 'name = ' + o.name, new, count=1, flags=re.M); new = re.sub(r'^desc = (.*)$', lambda m: 'desc = ' + story + ' Before the tuning it was: ' + m[1], new, count=1, flags=re.M); new = re.sub(r'^# listen: .*\n', '', new, flags=re.M)
     head, rest = new.split('\n', 1); new = head + '\n# %s\n# Made by tools/growl/tune.py on %s from %s, %d tries, %d settings changed. No sound of the reference is in here, only its figures were used.\n' % (story, datetime.date.today().isoformat(), source.name, s.tries, len(lines)) + rest; s.close(); old.close()
-    check = search.Player(o.render, new, hold=hold, bpm=bpm); d = growl.distance(t, growl.describe(check.play(), growl.SR, t['f0'])); check.close()
+    check = search.Player(o.render, new, **how); d = growl.distance(t, growl.describe(check.play(), growl.SR, t['f0'])); check.close()
     if abs(d - now) > 0.03: sys.exit('the written patch does not measure like the one that was found: %.3f against %.3f' % (d, now))
     to.parent.mkdir(parents=True, exist_ok=True); open(to, 'x').write(new); score = source.with_suffix('.score')
     if score.exists(): shutil.copyfile(score, to.with_suffix('.score'))
@@ -216,7 +230,7 @@ def main():
     b = q.add_parser('ask'); b.add_argument('ids', nargs='*'); b.add_argument('--takes', type=int); b.add_argument('--send', action='store_true'); b.add_argument('--at-most', type=int); b.add_argument('--format'); b.add_argument('--api', default=API); b.add_argument('--keys', default=LABS / 'keys.env')
     b = q.add_parser('take'); b.add_argument('id'); b.add_argument('sounds', nargs='+'); b = q.add_parser('pick'); b.add_argument('name'); b.add_argument('words')
     b = q.add_parser('nearest'); b.add_argument('target'); b.add_argument('patches', nargs='*'); b.add_argument('--render', required=True)
-    b = q.add_parser('tune'); b.add_argument('target'); b.add_argument('--from', dest='start', required=True); b.add_argument('--to', required=True); b.add_argument('--name', required=True); b.add_argument('--render', required=True); b.add_argument('--tries', type=int, default=6000); b.add_argument('--jobs', type=int, default=2); b.add_argument('--only')
+    b = q.add_parser('tune'); b.add_argument('target'); b.add_argument('--from', dest='start', required=True); b.add_argument('--to', required=True); b.add_argument('--name', required=True); b.add_argument('--render', required=True); b.add_argument('--tries', type=int, default=6000); b.add_argument('--jobs', type=int, default=1); b.add_argument('--only')
     b = q.add_parser('pair'); b.add_argument('before'); b.add_argument('after'); b.add_argument('folder'); b.add_argument('--render', required=True); o = a.parse_args()
     if o.what == 'requests':
         r = requests(o); have = records(o)
