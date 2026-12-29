@@ -53,8 +53,10 @@ resampler. Slow opening over 1/2, chatter 1/16T that changes to 1/32 in the last
 **05 Dive.** *Gunshot.* Falls 24 to 36 semitones in 120 ms (short) or 350 ms (long), FM depth falls with it, lands with a thump at 60 to 120 Hz and rattles out in 2 to 4 broken echoes at 1/16T. The sub dives with the last
 octave. Gestures: length, where it lands, rattle or stop, and once backwards (rises out of the sub).
 
-**06 Scream.** *FM screech.* Sine at 2 to 4 octaves over the bass, modulated at 1:1.41 or 1:3.5 with the depth on the pitch envelope; band-pass at 2.5 to 4 kHz, 70 % resonance, distortion in front of it and behind it.
-Rises 7 to 12 semitones or falls 24, then shakes 2 to 4 semitones at 1/32. Under it the sub and a chest growl keep going, choked a little when it opens. Gestures: rise, fall, siren, short yelp.
+**06 Scream.** *FM screech.* Sine four octaves over the bass, modulated at 1:1.41, torn by ring modulation with the bass wave itself (so it rasps at 43 Hz) and by a second ring modulator that moves the
+opposite way. It shares one path with a growl and metal noise: fuzz, a band-pass at 1 to 6 kHz with 70 % resonance that follows the pitch, a fold, 5 bits and a falling sample rate (30 to 5 kHz: the scream comes back
+down as a second, opposite line), a last clip. Without the scream the same blade drops to 250 to 1000 Hz and is the growl's mouth, 1/8T up to 1/32T. The chest (120 Hz) swells with that chatter. Gestures: fall of 22
+semitones that ends in a shake, yelp up, long climb, high and low bark, siren that stutters from 1/16 to 1/64, collapse into the growl.
 
 **07 Rail.** *Metal on metal, train brakes.* Noise and a saw into two combs near the edge of ringing, their pitch stepping in small wrong intervals; rate reduction folds the ring back down as a second, opposite screech.
 Bass below answers in the gaps. Gestures: brake (falls and slows), scrape (noisy), spark (30 ms at the very top).

@@ -1,0 +1,171 @@
+ichor 1
+name = Scream
+# listen: Metal being torn open: it falls, climbs and shakes a different way each time, and a low growl keeps answering it from underneath.
+category = Bass
+author = Ichor
+desc = FM screech over a growl, both through one torn path: fuzz, a resonant blade, a fold, a crusher that folds the scream back down, a last clip. HEIGHT and BLADE move the scream, SCREAM swaps growl for screech, TEAR adds FM and drive, CHEW speeds up the chatter, STUTTER chops faster and faster.
+
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.octave = 4
+osc1.level = 0
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.12
+osc1.warp2 = RM B
+osc1.warp2amt = 0.6
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 4
+osc3.semi = 6
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.3
+osc2.level = 0.3
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM Sub
+osc2.warp1amt = 0.18
+osc2.warp2 = Fold
+osc2.warp2amt = 0.1
+osc2.filter = On
+osc2.ftype = Grit LP
+osc2.cutoff = 600
+osc2.res = 0.5
+osc2.drive = 0.7
+osc2.route = FX
+
+noise.on = On
+noise.type = Metallic
+noise.level = 0.4
+noise.width = 0
+noise.tone = 0.6
+noise.route = FX
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.85
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Ring Mod
+filter.cutoff = 520
+filter.res = 0.35
+filter.var = 0.3
+filter.mix = 0.75
+
+env1.attack = 0.002
+env1.release = 0.012
+env2.attack = 0
+env2.decay = 0.16
+env2.dcurve = -0.6
+env3.attack = 0
+env3.decay = 0.012
+
+lfo1.div = 1/32
+lfo1.mode = Trigger
+lfo1.shape = triangle
+lfo2.div = 1/8T
+lfo2.mode = Trigger
+lfo2.shape = 0,1,-0.35; 0.6,0.05,0; 0.75,0,0; 0.78,0.55,-0.3; 1,0
+lfo2.smooth = 0.02
+lfo3.div = 1/16
+lfo3.mode = Trigger
+lfo3.shape = 0,0; 0.5,0; 0.55,1; 0.97,1; 1,0
+
+
+mod1 = macro1 -> osc1.pitch : 0.25 bi
+mod2 = macro1 -> osc3.pitch : 0.25 bi
+mod3 = macro1 -> fx.filter.cutoff : 0.13 bi
+mod4 = macro1 -> filter.cutoff : -0.12 bi
+mod5 = macro2 -> osc1.level : 0.95
+mod6 = macro2 -> osc2.level : -0.28
+mod7 = macro2 -> fx.filter.mix : 0.12
+mod8 = macro2 -> fx.filter.cutoff : 0.232
+mod9 = lfo1 -> osc1.pitch : 0.04 bi aux=macro3
+mod10 = lfo1 -> osc3.pitch : 0.04 bi aux=macro3
+mod11 = lfo1 -> fx.filter.cutoff : 0.05 bi aux=macro3
+mod12 = macro4 -> osc1.warp1amt : 0.5
+mod13 = env2 -> osc1.warp1amt : 0.12
+mod14 = macro4 -> osc2.warp2amt : 0.3
+mod15 = macro4 -> fx.dist.drive : 0.4
+mod16 = macro5 -> fx.crush.rate : -0.55
+mod17 = macro5 -> fx.crush.bits : -0.16
+mod18 = lfo2 -> noise.level : 1 aux=macro5
+mod19 = macro6 -> lfo2.div : 0.3
+mod20 = macro7 -> fx.filter.cutoff : 0.13
+mod21 = lfo2 -> fx.filter.cutoff : 0.19
+mod22 = macro2 -> amt21 : -0.08
+mod23 = lfo2 -> osc2.warp1amt : 0.3
+mod24 = lfo2 -> osc2.cutoff : 0.12
+mod25 = lfo2 -> osc2.level : 0.45
+mod26 = lfo3 -> fx.util.gain : 0
+mod27 = macro8 -> amt26 : -1
+mod28 = macro8 -> lfo3.div : 0.35
+mod29 = env3 -> noise.level : 0.4
+mod30 = env4 -> fx.util.gain : 0.46
+mod31 = macro2 -> fx.filter2.cutoff : 0.16
+mod32 = lfo2 -> fx.eq.lowgain : 0.22
+
+macro1 = 0.5
+macro1.name = HEIGHT
+macro2 = 0.9
+macro2.name = SCREAM
+macro3 = 0.4
+macro3.name = SHAKE
+macro4 = 0.4
+macro4.name = TEAR
+macro5 = 0.4
+macro5.name = RUST
+macro6 = 0.2
+macro6.name = CHEW
+macro7 = 0.5
+macro7.name = BLADE
+macro8 = 0
+macro8.name = STUTTER
+
+global.mode = Mono
+global.velsens = 0.2
+global.volume = 3.4
+
+fx.order = dist, filter, dist2, crush, eq, filter2, util
+fx.dist.on = On
+fx.dist.mode = Fuzz
+fx.dist.drive = 0.4
+fx.filter.on = On
+fx.filter.type = BP 24
+fx.filter.cutoff = 260
+fx.filter.res = 0.7
+fx.filter.mix = 0.82
+fx.crush.on = On
+fx.crush.bits = 5
+fx.crush.rate = 30000
+fx.crush.tone = 12000
+fx.dist2.on = On
+fx.dist2.mode = Linear Fold
+fx.dist2.drive = 0.7
+fx.dist2.bias = 0.2
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 120
+fx.eq.lowq = 0.3
+fx.eq.lowgain = 5
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.cutoff = 3000
+fx.filter2.res = 0
+fx.filter2.drive = 1
+fx.util.on = On
+fx.util.width = 0
+fx.util.gain = -24
+env4.attack = 0
+env4.sustain = 1
+env4.release = 0.008
