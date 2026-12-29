@@ -14,6 +14,7 @@ struct Transport {
     double bpm = 120;
     double ppq = 0;          // quarter-note position at the start of the current sub-block
     bool playing = false;
+    double loopTo = 1e300, loopLength = 0;       // a host may go back to the start of its loop inside a block: from beat loopTo on, a note's place in the song is loopLength earlier
 };
 
 struct NoteEvent {

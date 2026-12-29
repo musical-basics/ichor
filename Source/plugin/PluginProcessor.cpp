@@ -71,6 +71,7 @@ void IchorProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
             if (const auto b = pos->getBpm(); b && *b > 0) t.bpm = *b;
             t.playing = pos->getIsPlaying();
             if (const auto q = pos->getPpqPosition(); q && t.playing) t.ppq = *q;
+            if (const auto l = pos->getLoopPoints(); l && pos->getIsLooping() && l->ppqEnd > l->ppqStart && t.ppq < l->ppqEnd) { t.loopTo = l->ppqEnd; t.loopLength = l->ppqEnd - l->ppqStart; }
         }
     fallbackPpq = t.ppq + total * t.bpm / (60.0 * getSampleRate());
     engine.setOffline(isNonRealtime());

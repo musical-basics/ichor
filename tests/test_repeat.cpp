@@ -129,6 +129,12 @@ static void positions() {
     CHECK(h.draw(60, 4) != h.draw(61, 4), "two keys share a number");
     const float a = h.draw(60, 8), again = h.draw(60, 8, true, 0, false), later = h.draw(60, 8);
     CHECK(a != again && a == later, "same key twice at one place: %f %f, and after a loop %f", (double) a, (double) again, (double) later);
+    { // the song goes back from beat 8 to beat 4 in the middle of a block
+        Host x; x.load(p); const float first = x.draw(60, 4), inside = x.draw(60, 7.98); Transport t; t.bpm = 120; t.playing = true; t.ppq = 7.99; t.loopTo = 8; t.loopLength = 4;
+        for (const auto& [beat, want] : { std::pair(8.0, first), std::pair(7.98, inside) }) {
+            t.ppq = beat - 0.01; x.ev->push({ (int) std::ceil(0.01 * 24000), NoteEvent::On, 60, 0.8f }); x.ev->push({ 300, NoteEvent::Off, 60, 0 }); x.e->process(x.l.data(), x.r.data(), 512, *x.ev, t); x.ev->clear();
+            const float d = x.e->ui.source[SrcRandom].load(); CHECK(d == want, "a loop inside a block, beat %g: %f, not %f", beat, (double) d, (double) want);
+        } }
     { // a chord: the order in which its keys arrive does not matter
         Host x, y; x.load(p); y.load(p); const Song up { { 1, 2, 60, 0.8f }, { 1, 2, 64, 0.8f } }, down { { 1, 2, 64, 0.8f }, { 1, 2, 60, 0.8f } };
         const double d = difference(x.bounce(up, 0, 3), y.bounce(down, 0, 3)); CHECK(d < -100, "order of a chord changes it by %.1f dB", d); }

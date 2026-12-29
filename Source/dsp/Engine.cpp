@@ -264,12 +264,13 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
     while (pos < numSamples) {
         if (pos == alignAt)
             for (int i = 0; i < kNumLfo; ++i) if (asBool(global.val[(size_t) P::lfo(i, P::LfoSync)])) { freeLfo[(size_t) i].restart(); ctx.freePhase[(size_t) i] = 0; }
-        place = t.ppq + (double) pos * t.bpm / (60.0 * sr);
+        const double at = t.ppq + (double) pos * t.bpm / (60.0 * sr);
+        place = at < t.loopTo - 1e-6 ? at : at - t.loopLength;
         while (next < events.n && events.e[(size_t) next].offset <= pos) handle(events.e[(size_t) next++]);
         int n = std::min(kCtl, numSamples - pos);
         if (next < events.n) n = std::min(n, events.e[(size_t) next].offset - pos);
         if (alignAt > pos) n = std::min(n, alignAt - pos);
-        ctx.t.ppq = place;
+        ctx.t.ppq = at;
         renderBlock(L + pos, R + pos, n);
         pos += n; now += (uint64_t) n;
     }
