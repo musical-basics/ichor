@@ -27,6 +27,9 @@ public:
     void loadPatch(const Patch&);              // builds needed tables, sets every parameter + structure, cuts ringing notes
 
     // ---- audio thread ----
+    // The host renders to a file. Every export then starts from the same clean state, on its first block and when the song starts,
+    // and waits for wavetables that are not built yet, so that two exports of a song are the same.
+    void setOffline(bool);
     void process(float* L, float* R, int numSamples, const EventList& midi, const Transport&);
 
     // ---- UI telemetry: written by the audio thread, relaxed reads anywhere ----
@@ -58,6 +61,8 @@ private:
     void releaseAll();
     void smoothParams(int n);
     void pullStructure();
+    void startOver();
+    uint32_t seedFor(int note);
     Voice& allocate();
     void publish();
     void observe(Probe&, int n, const VoiceTaps&);
@@ -94,6 +99,10 @@ private:
     bool sustain = false, alternate = false;
     float lastPitch = 60, bendTarget = 0;
     uint64_t age = 0; uint32_t noteCount = 0, serials = 0;
+    // Random numbers. With VARY every note gets a new one from noteCount. Without, and while the song plays, they come from the note's place in it.
+    uint32_t noteSeed = 0; uint64_t now = 0, lastDraw = 0; double place = 0; int64_t drawCell = 0; std::array<uint8_t, 128> drawn {};      // drawn: how often each key began in this cell
+    bool offline = false, fresh = true, wasPlaying = false;
+    struct Hands { float bend = 0, wheel = 0, aftertouch = 0; } hands;      // where the controllers were when the last export began
     int newest = -1;
     float volume = -1, limEnv = 0, lowestGain = 1;
     float dcL = 0, dcR = 0, dcxL = 0, dcxR = 0;

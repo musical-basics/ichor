@@ -312,6 +312,9 @@ std::vector<ParamDef> build() {
         b.toggle(oscMore(i, OmOwn), "own", "OWN", "Own Table", false).modulatable = false;
     }
 
+    b.group("global.", "", "Global More");
+    b.toggle(gloMore(GmVary), "vary", "VARY", "Vary Each Time", false).modulatable = false;
+
     for ([[maybe_unused]] auto& p : b.d) assert(! p.id.empty());
     return std::move(b.d);
 }

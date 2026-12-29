@@ -7,6 +7,7 @@ Lines are `key = value`; `#` starts a comment line; anything not mentioned keeps
 ichor 1
 name = Night Bus
 category = Bass            # Bass Lead Synth Pad Arp FX User  (no inline comments in real files)
+sound = 2                  which corrections apply, see below; write 2 in every new sound
 author = Ichor Factory
 desc = One line about the sound and what the macros do
 
@@ -25,7 +26,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   Whole-step parameters (`octave`, `semi`, `transpose`) snap while modulated. For smooth pitch moves (808 and kick drops, risers, dives) use
   `oscN.pitch` or `global.pitch` (everything, sub included): both span 96 semitones, so +12 st is amount 0.125 and -24 st is -0.25.
 * Sources: `env1..4 lfo1..8 macro1..8 velocity note modwheel pitchbend aftertouch random alternate constant`.
-  `note` is (key-60)/60, -1..1. `random` is a new value per note. `alternate` flips 0/1 every note.
+  `note` is (key-60)/60, -1..1. `random` is a new value per note (see `global.vary`). `alternate` flips 0/1 every note.
 * Destinations: any parameter id except those marked not modulatable (tables, polyphony, voice/glide modes, bend ranges, arp on/latch/pattern, limiter).
   Matrix amounts themselves are destinations. They run -1..1, so `mod = macro1 -> amt3 : 0.5` moves slot 3's amount by up to 1.0.
   Macros are destinations too: `mod = modwheel -> macro3 : 1` lets the wheel drive everything macro 3 does.
@@ -34,7 +35,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   or breakpoints `x,y,curve; ...` from x=0 to x=1 (curve bends the segment that starts there, >0 slow start, <0 fast start).
 * `macroN = 0.3` sets the knob, `macroN.name = WOBBLE` labels it.
 * `arp.steps = x:1:0 x:0.6:12 -:0:0 t:1:0 ...` up to 32 steps: `x` play, `-` rest, `t` play and tie into next; velocity; semitones. Needs `arp.pattern = On`.
-* `fx.order = dist, eq, reverb` units not listed follow in default order. Since 1.2 there are a second distortion (`dist2`) and a second
+* `fx.order = dist, eq, reverb` units not listed follow in default order. Since 1.1.3 there are a second distortion (`dist2`) and a second
   filter (`filter2`), with the same parameters as the first ones, and a disperser (`disp`),
   in the default order `filter, disp, dist2, filter2`.
 * `oscN.owntable = Sump r2 | 64x460 | AAEC...` is a wavetable that belongs to this sound; the oscillator plays it while `oscN.own = On`
@@ -43,5 +44,20 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   - The rest is unpadded base64. For every frame: the number of harmonics (two bytes, low one first), an amplitude byte for each (255 = loudest harmonic
     of the table, 1/3 dB per step, 0 = silent) and a phase byte for each that is not silent (1/256 turn, 0 = sine). A checksum of 4 bytes ends it.
   - It is written by `ichor_render --resample`, not by hand. A damaged one is reported with its line and left out; the rest of the sound loads.
+
+* `sound = 2` says from which version on the sound was made. A text without the line is from 1.1.2 or before and keeps sounding as it did then:
+  - its equalizer keeps the old curve. For boosts it is right, but wide, deep cuts above 5 kHz are up to 22 dB off (in extreme settings 28 dB);
+  - `global.vary` is On unless the text says otherwise.
+  The number stays with the sound when it is loaded, changed and saved again. To bring an old sound up to date, add the line.
+* `global.vary` (VARY, beside the limiter): where do random numbers come from? That is RAND of the oscillators, the start of the noise, the `random` source,
+  and CHANCE and Random of the arpeggiator.
+  - Off: from the note's place in the song (to 1/960 of a beat) and its key, whenever the host plays. The same bar sounds the same every time, and an export
+    sounds like what was heard, also when only a part of the song is exported or the host uses other block sizes. With the song stopped every note is new.
+  - On: every note is new every time.
+
+**Exports.** When the host says that it renders offline, Ichor starts clean on the first block and again when the song starts: no tails, all free LFOs at their
+beginning, counters at zero, and a wavetable that is not built yet is waited for. Two exports of the same bars with the same block size are therefore equal to the bit,
+with VARY on or off. An export of a part differs from the same part of the whole in what depends on everything before it: tails, `alternate`, the arpeggiator's place in its
+note order, free LFOs, and the slow sweeps in chorus, flanger and phaser.
 
 Per-parameter ids, ranges and defaults: run `ichor_render --params`.

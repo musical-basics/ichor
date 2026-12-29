@@ -73,6 +73,7 @@ void IchorProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
             if (const auto q = pos->getPpqPosition(); q && t.playing) t.ppq = *q;
         }
     fallbackPpq = t.ppq + total * t.bpm / (60.0 * getSampleRate());
+    engine.setOffline(isNonRealtime());
 
     auto next = midi.cbegin();
     // Hosts may exceed the prepared block size; work in chunks that fit the scratch buffer.

@@ -207,7 +207,9 @@ void Arpeggiator::restart(int s, EventList& out) {
 
 // ---- steps ----
 
-int Arpeggiator::chooseKeys(std::array<uint8_t, 128>& keys, int& octave) {
+float Arpeggiator::drawFor(int64_t k, uint32_t what) const { return (float) (hash32((uint32_t) (k * ticks), (uint32_t) ((k * ticks) >> 32) ^ what) >> 8) / 16777216.f; }
+
+int Arpeggiator::chooseKeys(std::array<uint8_t, 128>& keys, int& octave, int64_t k) {
     std::array<uint8_t, 128> asc;
     int m = 0;
     for (int n = 0; n < 128; ++n) if (inChord[(size_t) n]) asc[(size_t) m++] = (uint8_t) n;
@@ -217,9 +219,21 @@ int Arpeggiator::chooseKeys(std::array<uint8_t, 128>& keys, int& octave) {
         auto pitchAt = [&](int i) { return asc[(size_t) (i % m)] + 12 * (i / m); };
         auto allowed = [&](int i) { return m == 1 || pitchAt(i) != lastRandom; };
         int count = 0, pick = 0;
-        for (int i = 0; i < total; ++i) count += allowed(i);
-        int nth = std::min((int) (rng.uni() * (float) count), count - 1);
-        for (int i = 0; i < total; ++i) if (allowed(i) && nth-- == 0) { pick = i; break; }
+        if (repeatable && hostClock) {                   // No memory of the last note here, or a section would play other notes than the whole song: every second step
+            const auto free = [&](int64_t at) { return std::min((int) (drawFor(at, 2) * (float) total), total - 1); };        // draws freely, the ones between avoid both neighbours.
+            pick = free(k);
+            if (m == 2 && total == 2) pick = (int) (k & 1);
+            else if (m > 1 && (k & 1)) {
+                const int before = pitchAt(free(k - 1)), after = pitchAt(free(k + 1)); const auto fits = [&](int i) { return pitchAt(i) != before && pitchAt(i) != after; };
+                for (int i = 0; i < total; ++i) count += fits(i);
+                int nth = std::min((int) (drawFor(k, 2) * (float) count), count - 1);
+                for (int i = 0; i < total; ++i) if (fits(i) && nth-- == 0) { pick = i; break; }
+            }
+        } else {
+            for (int i = 0; i < total; ++i) count += allowed(i);
+            int nth = std::min((int) (rng.uni() * (float) count), count - 1);
+            for (int i = 0; i < total; ++i) if (allowed(i) && nth-- == 0) { pick = i; break; }
+        }
         lastRandom = pitchAt(pick);
         octave = pick / m;
         keys[0] = asc[(size_t) (pick % m)];
@@ -277,11 +291,11 @@ void Arpeggiator::fire(int s, EventList& out) {
     endDue(s, out);
     if (! st.on) return;
 
-    if (rng.uni() >= cfg.chance) { ++orderPos; tieMuted = st.tie; return; }
+    if ((repeatable && hostClock ? drawFor(k, 1) : rng.uni()) >= cfg.chance) { ++orderPos; tieMuted = st.tie; return; }
 
     std::array<uint8_t, 128> keys;
     int octave = 0;
-    const int n = chooseKeys(keys, octave);
+    const int n = chooseKeys(keys, octave, k);
     ++orderPos;
     strikeShift = 12 * octave + cfg.transpose + st.semis;
     strikeVel = clean(st.vel, 0, 1); strikeOpen = st.tie; strikeEnd = end; strikeValid = true;

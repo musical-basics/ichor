@@ -47,7 +47,31 @@ void Engine::reset() {
     numHeld = 0; sustain = false; newest = -1;
     volume = -1; limEnv = 0; dcL = dcR = dcxL = dcxR = 0;
     ctx.bend = bendTarget;
-    snap = true;
+    snap = true; fresh = true;
+}
+
+void Engine::setOffline(bool now_) {
+    if (now_ && ! offline) { fresh = true; hands = { bendTarget, ctx.wheel, ctx.aftertouch }; }
+    offline = now_;
+}
+
+// Everything that an earlier note or an earlier second of playing could have left behind.
+void Engine::startOver() {
+    bendTarget = hands.bend; ctx.wheel = hands.wheel; ctx.aftertouch = hands.aftertouch;
+    reset();
+    for (auto& l : freeLfo) l.prepare(sr);
+    noteCount = noteSeed = 0; alternate = false; lastPitch = 60; now = lastDraw = 0; drawn.fill(0);
+}
+
+// The song is cut into cells of 1/960 beat, about half a millisecond. The offset keeps notes on any usual grid away from the edges, where rounding could move them.
+uint32_t Engine::seedFor(int note) {
+    if (asBool(plain[(size_t) P::gloMore(P::GmVary)]) || ! ctx.t.playing || ! (std::abs(place) < 1e9)) return noteCount;
+    const auto cell = (int64_t) std::floor(place * 960 + 0.382);
+    const double samples = 60.0 * sr / (960 * std::max(1.0, ctx.t.bpm));
+    if (cell != drawCell || (double) (now - lastDraw) > samples + 1) { drawn.fill(0); drawCell = cell; }        // the second: a loop has come round to the same cell
+    lastDraw = now;
+    const auto nth = (uint32_t) drawn[(size_t) (note & 127)]++;
+    return hash32((uint32_t) cell, (uint32_t) (cell >> 32) * 31 + (uint32_t) (note & 127) + (nth << 7));
 }
 
 void Engine::watch() {
@@ -58,7 +82,7 @@ void Engine::watch() {
 void Engine::setStructure(const Patch& p) {
     const std::lock_guard<std::mutex> oneAtATime(structureLock);
     auto s = std::make_unique<Structure>();
-    s->routes = p.routes; s->arp = p.arpSteps; s->fxOrder = p.fxOrder;
+    s->routes = p.routes; s->arp = p.arpSteps; s->fxOrder = p.fxOrder; s->sound = p.sound;
     for (size_t i = 0; i < (size_t) kNumLfo; ++i) s->lfo[i].bake(p.lfoShapes[i]);
     s->serial = ++structures;
     for (size_t i = 0; i < (size_t) kNumOsc; ++i) if (const auto& d = p.tables[i]; d != nullptr) {
@@ -86,6 +110,7 @@ void Engine::pullStructure() {
     st = pending;
     hasPending.store(false, std::memory_order_relaxed);
     pendingLock.clear(std::memory_order_release);
+    fx.setSound(st.sound);
 }
 
 void Engine::smoothParams(int n) {
@@ -131,15 +156,15 @@ void Engine::noteOn(int note, float velocity) {
         if (held[(size_t) i].note == note) { std::copy(held.begin() + i + 1, held.begin() + numHeld, held.begin() + i); --numHeld; break; }
     if (numHeld < 128) held[(size_t) numHeld++] = { note, velocity };
 
-    ++noteCount; alternate = ! alternate;
-    global.noteOn(ctx, note, velocity, (float) ((noteCount * 2654435761u) >> 8) / 16777216.f, alternate, false);
+    ++noteCount; alternate = ! alternate; noteSeed = seedFor(note);
+    global.noteOn(ctx, note, velocity, (float) ((noteSeed * 2654435761u) >> 8) / 16777216.f, alternate, false);
 
     if (mode != VmPoly) {
         Voice* cur = nullptr;
         for (auto& v : voices) if (v.active() && ! v.fading) { if (cur == nullptr || v.age > cur->age) { if (cur) cur->fadeOut(); cur = &v; } else v.fadeOut(); }
         if (cur != nullptr) {
             const bool retrigger = mode == VmMono || ! overlapping;
-            cur->change(ctx, note, velocity, glide, retrigger, noteCount, alternate);
+            cur->change(ctx, note, velocity, glide, retrigger, noteSeed, alternate);
             cur->serial = ++serials;
             lastPitch = (float) note;
             return;
@@ -148,7 +173,7 @@ void Engine::noteOn(int note, float velocity) {
     float from = lastPitch;
     if (newest >= 0 && voices[(size_t) newest].active()) from = voices[(size_t) newest].currentPitch();
     Voice& v = allocate();
-    v.start(ctx, note, velocity, from, glide, noteCount, alternate, ++age);
+    v.start(ctx, note, velocity, from, glide, noteSeed, alternate, ++age);
     v.serial = ++serials;
     newest = (int) (&v - voices.data());
     lastPitch = (float) note;
@@ -164,7 +189,7 @@ void Engine::noteOff(int note) {
         const auto back = held[(size_t) numHeld - 1];         // fall back to the previous held key
         const bool glide = plain[(size_t) P::glo(P::GloGlide)] > 1e-3f;
         for (auto& v : voices) if (v.active() && ! v.fading && v.gate) {
-            v.change(ctx, back.note, back.vel, glide, asInt(plain[(size_t) P::glo(P::GloVoiceMode)]) == VmMono, noteCount, alternate);
+            v.change(ctx, back.note, back.vel, glide, asInt(plain[(size_t) P::glo(P::GloVoiceMode)]) == VmMono, noteSeed, alternate);
             v.serial = ++serials;
         }
         lastPitch = (float) back.note;
@@ -204,6 +229,12 @@ void Engine::handle(const NoteEvent& e) {
 void Engine::process(float* L, float* R, int numSamples, const EventList& midi, const Transport& t) {
     const ScopedFlushDenormals noDenormals;
     pullStructure();
+    if (offline && numSamples > 0) {
+        bool sounding = numHeld > 0; for (auto& v : voices) sounding |= v.active();
+        if (fresh || (t.playing && ! wasPlaying && ! sounding)) startOver();
+        fresh = false;
+    }
+    wasPlaying = t.playing;
     if (flush.exchange(false)) {
         for (auto& v : voices) if (v.active()) v.fadeOut();
         numHeld = 0;
@@ -225,6 +256,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
     if (numSamples > 0 && ! t.playing && asBool(arpVals[P::ArpOn]) && arp.currentStep() < 0)
         for (int i = 0; i < midi.n && alignAt < 0; ++i) if (midi.e[(size_t) i].type == NoteEvent::On) alignAt = std::clamp(midi.e[(size_t) i].offset, 0, numSamples - 1);
     events.clear();
+    arp.setRepeatable(! asBool(plain[(size_t) P::gloMore(P::GmVary)]));
     arp.process(midi, numSamples, arpVals.data(), st.arp, t, events);
 
     lowestGain = 1;
@@ -232,13 +264,14 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
     while (pos < numSamples) {
         if (pos == alignAt)
             for (int i = 0; i < kNumLfo; ++i) if (asBool(global.val[(size_t) P::lfo(i, P::LfoSync)])) { freeLfo[(size_t) i].restart(); ctx.freePhase[(size_t) i] = 0; }
+        place = t.ppq + (double) pos * t.bpm / (60.0 * sr);
         while (next < events.n && events.e[(size_t) next].offset <= pos) handle(events.e[(size_t) next++]);
         int n = std::min(kCtl, numSamples - pos);
         if (next < events.n) n = std::min(n, events.e[(size_t) next].offset - pos);
         if (alignAt > pos) n = std::min(n, alignAt - pos);
-        ctx.t.ppq = t.ppq + (double) pos * t.bpm / (60.0 * sr);
+        ctx.t.ppq = place;
         renderBlock(L + pos, R + pos, n);
-        pos += n;
+        pos += n; now += (uint64_t) n;
     }
     while (next < events.n) handle(events.e[(size_t) next++]);
     if (numSamples > 0) adopted.store(st.serial, std::memory_order_release);          // nothing here points into an older structure's tables any more
@@ -253,7 +286,9 @@ void Engine::renderBlock(float* L, float* R, int n) {
     for (int i = 0; i < kNumOsc; ++i) {
         auto& t = tables[(size_t) i]; auto& lent = lentTable[(size_t) i];
         if (const auto* own = asBool(plain[(size_t) P::oscMore(i, P::OmOwn)]) ? st.tables[(size_t) i] : nullptr; own != nullptr) { t = own; lent = true; continue; }
-        const auto* w = WavetableBank::instance().get(asInt(plain[(size_t) P::osc(i, P::OscTable)]));
+        const int wanted = asInt(plain[(size_t) P::osc(i, P::OscTable)]);
+        const auto* w = WavetableBank::instance().get(wanted);
+        if (w == nullptr && offline) { WavetableBank::instance().ensure(wanted); w = WavetableBank::instance().get(wanted); }
         if (w == nullptr && t != nullptr && ! lent) continue;  // keep the old table until the new one is built
         t = w != nullptr ? w : WavetableBank::instance().get(2); lent = false;
     }

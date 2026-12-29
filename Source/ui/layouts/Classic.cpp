@@ -652,7 +652,8 @@ public:
         add<BigDial>({ x, 34, 128, 138 }, glo(P::GloVolume), a, "VOLUME");
         add<MeterView>({ x + 140, 34, 26, 138 }, true);
         add<ScopeView>({ x + 178, 34, 170, 106 }, ScopeView::Mode::Wave, a);
-        add<Toggle>({ x + 178, 150, 170, 22 }, glo(P::GloLimiter), a, "OUTPUT LIMITER");
+        add<Toggle>({ x + 178, 150, 88, 22 }, glo(P::GloLimiter), a, "LIMITER");
+        add<Toggle>({ x + 272, 150, 76, 22 }, P::gloMore(P::GmVary), a, "VARY");
         ruleH(x, 190, kSideW);
 
         caption("VOICES", { x, 200, 120, 16 }, theme.textDim);

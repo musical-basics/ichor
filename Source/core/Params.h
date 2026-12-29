@@ -56,7 +56,7 @@ enum GloP : int { GloVolume, GloPolyphony, GloVoiceMode, GloGlide, GloGlideMode,
 
 // ---- FX units. Index 0 is always On, index 1 is always Mix ----
 enum FxId : int { FxHyper, FxDist, FxFlanger, FxPhaser, FxChorus, FxDelay, FxComp, FxReverb, FxEq, FxFilter, FxCrush, FxTrem, FxShift, FxUtil,
-                  FxDist2, FxFilter2, FxDisp,          // since 1.2: new units go here, so that no older parameter changes its place
+                  FxDist2, FxFilter2, FxDisp,          // since 1.1.3: new units go here, so that no older parameter changes its place
                   kNumFx };
 // What a unit is: the second distortion is a distortion too, with the same parameters.
 constexpr int fxKind(int unit) { return unit == FxDist2 ? FxDist : (unit == FxFilter2 ? FxFilter : unit); }
@@ -106,19 +106,27 @@ constexpr int glo(int p)          { return GloBase + p; }
 constexpr int fxBase(int unit)    { int b = FxBase; for (int i = 0; i < unit; ++i) b += kFxCounts[i]; return b; }
 constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
 
-// ---- since 1.2: more for the oscillators, behind everything older ----
+// ---- since 1.1.3: more for the oscillators, behind everything older ----
 enum OscMoreP : int { OmOwn, kOscMoreCount };            // OmOwn: play the patch's own table instead of the chosen one
 constexpr int OscMoreBase = FxBase + [] { int n = 0; for (int c : kFxCounts) n += c; return n; }();
 constexpr int oscMore(int i, int p) { return OscMoreBase + i * kOscMoreCount + p; }
+enum GloMoreP : int { GmVary, kGloMoreCount };           // GmVary: random numbers are new every time; off: they belong to the place in the song
+constexpr int GloMoreBase = oscMore(kNumOsc, 0);
+constexpr int gloMore(int p) { return GloMoreBase + p; }
 
 } // namespace P
 
-constexpr int kNumParams = P::oscMore(kNumOsc, 0);
+constexpr int kNumParams = P::gloMore(P::kGloMoreCount);
 // Modulated separately in every voice. The others (effects, arp, most global parameters) have one value for the whole synth.
 constexpr bool perVoice(int p) {
-    return p < P::ArpBase || p >= P::OscMoreBase || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
+    return p < P::ArpBase || (p >= P::OscMoreBase && p < P::GloMoreBase) || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
         || p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch);
 }
+
+// Corrections that change how a sound comes out get a number here, so that everything saved before them keeps sounding as it did (Patch::sound).
+//   1  everything up to 1.1.2: a text without a number. Its VARY is on unless it says otherwise.
+//   2  since 1.1.3: the equalizer follows its curve above 5 kHz too
+constexpr int kSound = 2;
 
 const std::vector<ParamDef>& paramDefs();              // size() == kNumParams
 inline const ParamDef& paramDef(int i) { return paramDefs()[(size_t) i]; }

@@ -65,6 +65,7 @@ struct ArpStep {
 #endif
 
 struct Patch {
+    int sound = kSound;                                  // see Params.h
     std::string name = "Init", category = "User", author, description;
     std::array<float, kNumParams> values {};             // PLAIN values
     std::array<ModRoute, kNumModSlots> routes {};

@@ -199,6 +199,7 @@ String ParamWidget::getTooltip() {
     String s = SettableTooltipClient::getTooltip();
     if (s.isNotEmpty()) s << "\n";
     s << paramTitle(index) << ": " << valueText(index, param().getValue());
+    if (index == P::gloMore(P::GmVary)) s << "\nOn: random starts and the RANDOM source are new for every note, every time it plays.\nOff: they belong to the note's place in the song, so an export sounds like what you heard.";
     for (const auto& r : impl->routes) {
         s << "\n" << sourceName(ctx, r.route.source) << "  " << depthText(ctx.proc.param(P::amt(r.slot)).plain(), r.route.bipolar);
         if (r.route.aux != SrcNone) s << String::fromUTF8("  \xc3\x97 ") << sourceName(ctx, r.route.aux);

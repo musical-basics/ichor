@@ -18,7 +18,7 @@ All five layouts drive the same synth, so each must reach **everything**, in how
   oscillators and filters are visible; macros 1-8 (knob, name, chip)
 * Matrix, FX order plus every FX unit's panel (use EqView for the EQ and FilterView for the FX filter where there is room)
 * Arpeggiator: on, mode, rate, gate, octaves, swing, latch, pattern, length, velocity amount, chance, transpose, step editor
-* Global: volume, polyphony, voice mode, glide + glide mode, bend up/down, velocity sensitivity, tune, transpose, limiter
+* Global: volume, polyphony, voice mode, glide + glide mode, bend up/down, velocity sensitivity, tune, transpose, limiter, vary
 * PresetBar + PresetBrowser, LayoutSwitcher (always visible), meter, keyboard
 
 Design rules

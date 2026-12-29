@@ -19,6 +19,8 @@ FxChain::FxChain() { for (int i = 0; i < P::kNumFx; ++i) { units[(size_t) i] = m
 void FxChain::prepare(double s) { sr = s; for (auto& u : units) u->prepare(s); reset(); }
 void FxChain::reset() { for (auto& u : units) u->reset(); fade.fill(0); dip = 1; started = false; }
 
+void FxChain::setSound(int version) { for (auto& u : units) u->setSound(version); }
+
 void FxChain::process(float* L, float* R, int n, const float* vals, const std::array<int, P::kNumFx>& order, const Transport& t, Probe* probe) {
     const float step = (float) (1.0 / (0.008 * sr));
     if (! started) { current = order; for (int u = 0; u < P::kNumFx; ++u) fade[(size_t) u] = vals[P::fx(u, P::FxOn)] >= 0.5f ? 1.f : 0.f; started = true; }

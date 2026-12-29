@@ -12,6 +12,7 @@ struct Structure {
     std::array<LfoTable, kNumLfo> lfo {};
     std::array<ArpStep, kArpSteps> arp {};
     std::array<int, P::kNumFx> fxOrder {};
+    int sound = kSound;
     std::array<const Wavetable*, kNumOsc> tables {};         // the patch's own; the engine keeps them alive
     uint32_t serial = 0;
 };

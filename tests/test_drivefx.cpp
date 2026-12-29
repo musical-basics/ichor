@@ -107,8 +107,8 @@ static double toneLevel(const Vec& v, double hz, double sr, size_t a, size_t b) 
     return 2 * std::abs(s) / w;
 }
 // Magnitude response from an impulse small enough to stay linear, after the unit has settled
-static std::vector<double> response(int id, const Vec& p, double sr, size_t n = 32768, float amp = 0.01f) {
-    Runner r(id, sr);
+static std::vector<double> response(int id, const Vec& p, double sr, size_t n = 32768, float amp = 0.01f, int sound = kSound) {
+    Runner r(id, sr); r.u->setSound(sound);
     r(Stereo(4800), p);
     Stereo in(n); in.l[0] = in.r[0] = amp;
     const auto f = fft(r(in, p).l.data(), n);
@@ -420,10 +420,11 @@ static void testEq() {
         Vec p = defaults(P::FxEq);
         for (size_t i = 2; i < p.size(); ++i) p[i] = randomPlain(P::FxEq, (int) i, r);
         if (k % 4 == 0) p[P::EqMix] = r.uni();
-        const auto m = response(P::FxEq, p, sr, kN, 1.f);
+        const int sound = k % 3 == 1 ? 1 : 2;          // the drawn curve is the sounding one, for old sounds too
+        const auto m = response(P::FxEq, p, sr, kN, 1.f, sound);
         for (double hz = 25; hz < std::min(20000.0, sr * 0.49); hz *= 1.07) {
             const size_t i = (size_t) std::lround(hz * (double) kN / sr);
-            const float want = eqMagnitudeDb(p.data(), (float) ((double) i * sr / (double) kN), sr);
+            const float want = eqMagnitudeDb(p.data(), (float) ((double) i * sr / (double) kN), sr, sound);
             if (want < -70) continue;
             const double e = std::abs(m[i] - (double) want); ++count;
             if (e > worst) worst = e;
@@ -451,6 +452,33 @@ static void testEq() {
         CHECK(bell < 1.5 && shelf < 1.5, "EQ cramped at %.0f: %.2f %.2f", f0, bell, shelf);
     }
     std::printf("\n");
+    // All bands, boosts and cuts, narrow and wide, against the analog curves they stand for. Before 1.1.3 wide, deep cuts were up to 22 dB off (Patch::sound 1).
+    double now = 0, before = 0;
+    const auto shape = [](double q, double a, double b, double c) { return std::exp(a + q * (b + q * c)); };
+    for (double sr : { 44100.0, 48000.0, 96000.0, 192000.0 }) for (float gain : { -24.f, -12.f, -3.f, 3.f, 12.f, 24.f }) for (float q : { 0.f, 0.2f, 0.4f, 0.7f, 1.f }) for (float f0 : { 60.f, 1000.f, 3000.f, 5000.f, 8000.f, 12000.f, 16000.f, 20000.f }) {
+        const Vec bell = with(P::FxEq, { { P::EqMidFreq, f0 }, { P::EqMidGain, gain }, { P::EqMidQ, q } }), high = with(P::FxEq, { { P::EqHighFreq, f0 }, { P::EqHighGain, gain }, { P::EqHighQ, q } }),
+                  low = with(P::FxEq, { { P::EqLowFreq, f0 }, { P::EqLowGain, gain }, { P::EqLowQ, q } });
+        const EqCurve b(bell.data(), sr), b1(bell.data(), sr, 1), h(high.data(), sr), l(low.data(), sr);
+        const double A = std::pow(10, gain / 40.0), Q = shape(q, -1.204, 2.557, 1.132), Qs = shape(q, -1.050, 1.7585, 0), sq = std::sqrt(A);
+        for (double hz = 20; hz < 18500; hz *= 1.06) {
+            const std::complex<double> s(0, hz / f0), ss = s * s; const float at = (float) hz;
+            const double wb = db(std::abs((ss + s * A / Q + 1.0) / (ss + s / (A * Q) + 1.0))), wh = db(std::abs(A * (A * ss + sq / Qs * s + 1.0) / (ss + sq / Qs * s + A))), wl = db(std::abs(A * (ss + sq / Qs * s + A) / (A * ss + sq / Qs * s + 1.0)));
+            const double e = std::max({ std::abs(b.db(at) - wb), std::abs(h.db(at) - wh), std::abs(l.db(at) - wl) }); before = std::max(before, std::abs(b1.db(at) - wb));
+            now = std::max(now, e); CHECK(e < 1.0, "EQ %.2f dB off at %.0f Hz (band %.0f Hz, %+.0f dB, Q %.1f, %.0f)", e, hz, (double) f0, (double) gain, (double) q, sr);
+        }
+    }
+    double pass = 0;
+    for (double sr : { 44100.0, 48000.0, 96000.0, 192000.0 }) for (float q : { 0.f, 0.2f, 0.4f, 0.7f, 1.f }) for (float f0 : { 30.f, 200.f, 1000.f, 3000.f, 5000.f, 8000.f, 12000.f, 16000.f, 20000.f }) {
+        const Vec lo = with(P::FxEq, { { P::EqLowType, 2 }, { P::EqLowFreq, f0 }, { P::EqLowQ, q } }), hi = with(P::FxEq, { { P::EqHighType, 2 }, { P::EqHighFreq, f0 }, { P::EqHighQ, q } });
+        const EqCurve l(lo.data(), sr), h(hi.data(), sr); const double Q = shape(q, -0.916, 0.374, 2.621);
+        for (double hz = 20; hz < 18500; hz *= 1.06) {
+            const std::complex<double> s(0, hz / f0), den = s * s + s / Q + 1.0; const double wl = db(std::abs(s * s / den)), wh = db(std::abs(1.0 / den));
+            if (wl > -36) pass = std::max(pass, std::abs(l.db((float) hz) - wl));
+            if (wh > -36) pass = std::max(pass, std::abs(h.db((float) hz) - wh));
+        }
+    }
+    std::printf("EQ vs analog, high and low pass down to -36 dB: largest error %.2f dB\n", pass); CHECK(pass < 1.2, "pass filters %.2f dB off", pass);
+    std::printf("EQ vs analog, all bands up to 18.5 kHz: largest error %.2f dB, before 1.1.3 %.1f dB\n", now, before); CHECK(before > 15, "the old equalizer is no longer the old one");
     const Vec cuts = with(P::FxEq, { { P::EqLowType, 2 }, { P::EqLowFreq, 200 }, { P::EqHighType, 2 }, { P::EqHighFreq, 5000 } });
     CHECK(std::abs(eqMagnitudeDb(cuts.data(), 200, 48000) + 3) < 0.3 && std::abs(eqMagnitudeDb(cuts.data(), 5000, 48000) + 3) < 0.4, "cut corners");
     CHECK(eqMagnitudeDb(cuts.data(), 50, 48000) < -22 && eqMagnitudeDb(cuts.data(), 20000, 48000) < -20, "cut slopes");

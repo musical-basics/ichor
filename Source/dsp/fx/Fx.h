@@ -14,6 +14,7 @@ public:
     // by the unit. Ramp parameter changes internally: they can be modulated every call.
     // On/off is handled by FxChain (short crossfade; reset() when it goes fully off).
     virtual void process(float* L, float* R, int n, const float* p, const Transport& t) = 0;
+    virtual void setSound(int /*version*/) {}        // Patch::sound: which corrections apply; before process, on the same thread
 };
 
 // Each factory lives in the .cpp of the worker that owns it.
@@ -36,6 +37,14 @@ std::unique_ptr<FxUnit> makeReverb();     // Reverb.cpp
 std::unique_ptr<FxUnit> makeFx(int unit); // FxChain.cpp
 
 // EQ curve for the UI. p points at &values[P::fx(P::FxEq, 0)].
-float eqMagnitudeDb(const float* p, float hz, double sampleRate);
+class EqCurve {
+public:
+    EqCurve(const float* p, double sampleRate, int sound = kSound);         // sound: Patch::sound
+    float db(float hz) const;                    // MIX included, because a partial dry blend changes the curve
+private:
+    struct Band { double g, k, m0, m1, m2; };
+    Band bands[3]; int count = 0; double sr, mix;
+};
+inline float eqMagnitudeDb(const float* p, float hz, double sampleRate, int sound = kSound) { return EqCurve(p, sampleRate, sound).db(hz); }
 
 } // namespace ichor

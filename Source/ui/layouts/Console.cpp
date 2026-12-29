@@ -827,6 +827,7 @@ public:
         auto choice = [&](int x, int w, int p, const String& legend) { make<Choice>({ x, y, w, h - 13 }, p, plain); write(legend, { x, y + h - 13, w, 13 }); };
         choice(10, 98, g(P::GloVoiceMode), "VOICE MODE");
         make<Readout>({ 114, y, 62, h }, g(P::GloPolyphony), "POLYPHONY");
+        make<Toggle>({ 114, 22, 62, 20 }, P::gloMore(P::GmVary), plain, "VARY");
         knob({ 202, k, 62, kh }, g(P::GloGlide), plain);
         choice(270, 104, g(P::GloGlideMode), "GLIDE MODE");
         make<Readout>({ 400, y, 58, h }, g(P::GloBendUp), "BEND UP"); make<Readout>({ 464, y, 58, h }, g(P::GloBendDown), "BEND DOWN");

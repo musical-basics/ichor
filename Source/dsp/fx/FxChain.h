@@ -9,6 +9,7 @@ public:
     FxChain();
     void prepare(double sampleRate);
     void reset();
+    void setSound(int version);          // Patch::sound
     // vals: full PLAIN parameter array
     // probe (optional) receives the sound after every unit that is running.
     void process(float* L, float* R, int n, const float* vals, const std::array<int, P::kNumFx>& order, const Transport&, Probe* probe = nullptr);

@@ -14,6 +14,7 @@ struct EqView::Impl {
     static constexpr float kRange = 27.f;
 
     Values base {}, live {};
+    int sound = 0;                                 // older sounds have an older equalizer, and are drawn as they are
     bool on = false, modulated = false, dirty = true, known = false;
     Path baseLine, liveLine; Rect shape;
     Spectrum spectrum;
@@ -33,12 +34,13 @@ struct EqView::Impl {
         for (int b = 0; b < 3; ++b) if (const float k = p.getDistanceFrom(node(b, r)); k < d) { d = k; best = b; }
         return best;
     }
-    static Path curve(const Values& v, Rect r, double sr) {
+    static Path curve(const Values& v, Rect r, double sr, int sound) {
+        const ichor::EqCurve eq(v.data(), sr, sound);
         const int n = jlimit(40, 700, (int) (r.getWidth() * 0.75f));
         Path p; p.preallocateSpace(n * 3 + 8);
         for (int i = 0; i < n; ++i) {
             const float x = r.getX() + r.getWidth() * (float) i / (float) (n - 1);
-            const float y = jlimit(r.getY() - 4.f, r.getBottom() + 4.f, yOf(ichor::eqMagnitudeDb(v.data(), xToHz(x, r), sr), r));
+            const float y = jlimit(r.getY() - 4.f, r.getBottom() + 4.f, yOf(eq.db(xToHz(x, r)), r));
             i == 0 ? p.startNewSubPath(x, y) : p.lineTo(x, y);
         }
         return p;
@@ -61,6 +63,7 @@ void EqView::frame() {
     }
     const bool on = isOn(ctx, fx(FxEq, FxOn)), modulated = apart > 0.002f;
     bool change = on != m.on || modulated != m.modulated;
+    if (const int sound = ctx.proc.soundVersion(); sound != m.sound) { m.sound = sound; m.dirty = change = true; }
     if (moved > 0.0015f || modulated != m.modulated) { m.base = base; m.live = live; m.dirty = change = true; }
     m.on = on; m.modulated = modulated; m.known = true;
     if (m.spectrum.update(telemetry(ctx), ctx.proc.getSampleRate())) change = true;
@@ -77,8 +80,8 @@ void EqView::paint(Graphics& g) {
     const bool large = all.getHeight() > 140.f;
     if (m.dirty || m.shape != r) {
         const double sr = ctx.proc.getSampleRate() > 1000 ? ctx.proc.getSampleRate() : 48000.0;
-        m.baseLine = Impl::curve(m.base, r, sr);
-        m.liveLine = m.modulated ? Impl::curve(m.live, r, sr) : Path();
+        m.baseLine = Impl::curve(m.base, r, sr, m.sound);
+        m.liveLine = m.modulated ? Impl::curve(m.live, r, sr, m.sound) : Path();
         m.shape = r; m.dirty = false;
     }
     {

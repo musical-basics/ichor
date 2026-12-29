@@ -805,7 +805,7 @@ private:
         auto at = [=](int col, int row, int cols = 1, int rows = 1) { return cells(top, col, row, cols, rows); };
         tile(top, 2, 2, 5, c);
         add<ScopeView>(at(6, 0, 2, 3), ScopeView::Mode::Wave, c);
-        dial(at(8, 0, 1, 3), glo(GloVolume), c);
+        dial(at(8, 0, 1, 2), glo(GloVolume), c); flip(at(8, 2), gloMore(GmVary), c, -1, "VARY");
         pick(at(9, 0), glo(GloVoiceMode), c); dial(at(10, 0), glo(GloPolyphony), c, -1, -1, "VOICES"); flip(at(11, 0), glo(GloLimiter), c, -1, "LIMITER");
         pick(at(9, 1), glo(GloGlideMode), c, -1, -1, "GLIDE MODE"); dial(at(10, 1), glo(GloGlide), c); dial(at(11, 1), glo(GloVelSens), c, -1, -1, "VEL SENS");
         dial(at(9, 2), glo(GloTune), c); dial(at(10, 2), glo(GloTranspose), c, -1, -1, "TRANSPOSE"); dial(at(11, 2), glo(GloPitch), c);

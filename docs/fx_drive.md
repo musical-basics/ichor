@@ -59,7 +59,9 @@ Mode changes fade over about 18 ms. Audio-rate mode modulation will not work; st
 
 * LOW: shelf, peak or 12 dB/oct high-pass. MID: peak. HIGH: shelf, peak or 12 dB/oct low-pass. GAIN is ignored by the pass types.
 * Q 40 % is neutral everywhere: 0.71 for shelves and passes, 1.0 for peaks. Q 100 % is 2 (shelf), 8 (pass), 12 (peak).
-* Bells and shelves keep their analog shape up to about 16 kHz at 44.1 kHz.
+* Peaks and shelves follow their analog curves within 0.4 dB up to 18.5 kHz, at every sample rate, boost or cut, wide or narrow; the two passes within 1.1 dB
+  as far down as -36 dB.
+  Sounds from before 1.1.3 keep the equalizer they were made with (`sound` in [PATCH_FORMAT.md](PATCH_FORMAT.md)); the display draws the one that sounds.
 * All frequencies modulate cleanly: MID +12 dB, Q 70 %, swept by an LFO is a usable formant or wah.
 
 ## FX Filter (`fx.filter.*`, and a second one: `fx.filter2.*`)

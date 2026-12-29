@@ -34,6 +34,12 @@ inline bool  asBool(float v)    { return v >= 0.5f; }
 // Hz for a synced division at a tempo
 inline float divisionHz(int div, double bpm) { return (float) (std::max(bpm, 1.0) / 60.0 / (double) divisionBeats(div)); }
 
+// Two numbers in, one evenly spread one out: neighbours give unrelated results.
+inline uint32_t hash32(uint32_t a, uint32_t b) {
+    uint32_t h = a * 0xCC9E2D51u; h = ((h << 15) | (h >> 17)) * 0x1B873593u;
+    h ^= b; h ^= h >> 16; h *= 0x85EBCA6Bu; h ^= h >> 13; h *= 0xC2B2AE35u; return h ^ (h >> 16);
+}
+
 // Small deterministic RNG (never use rand()/std::random on the audio thread)
 struct Rng {
     uint32_t s = 0x9E3779B9u;

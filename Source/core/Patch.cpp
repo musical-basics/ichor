@@ -109,9 +109,10 @@ Patch::Patch() {
 }
 
 std::string Patch::toText() const {
-    const Patch init;
+    Patch init; init.values[(size_t) P::gloMore(P::GmVary)] = sound == 1;        // what fromText assumes when the text says nothing
     std::ostringstream o;
     o << "ichor 1\n" << "name = " << oneLine(name) << "\ncategory = " << oneLine(category) << "\n";
+    if (sound != 1) o << "sound = " << sound << "\n";
     if (! author.empty()) o << "author = " << oneLine(author) << "\n";
     if (! description.empty()) o << "desc = " << oneLine(description) << "\n";
     for (int i = 0; i < kNumParams; ++i)
@@ -154,8 +155,8 @@ std::string Patch::toText() const {
 }
 
 bool Patch::fromText(std::string_view text, std::string* errors) {
-    *this = Patch();
-    bool ok = true, header = false;
+    *this = Patch(); sound = 1;
+    bool ok = true, header = false, saysVary = false;
     int lineNo = 0, nextSlot = 0;
     auto fail = [&](const std::string& m) { ok = false; if (errors) *errors += "line " + std::to_string(lineNo) + ": " + m + "\n"; };
 
@@ -176,6 +177,7 @@ bool Patch::fromText(std::string_view text, std::string* errors) {
         if (key == "name") name = val;
         else if (key == "category") category = val;
         else if (key == "author") author = val;
+        else if (key == "sound") sound = std::clamp(std::atoi(std::string(val).c_str()), 1, kSound);
         else if (key == "desc") description = val;
         else if (key.size() > 5 && key.compare(0, 5, "macro") == 0 && key.compare(key.size() - 5, 5, ".name") == 0) {
             const int m = std::atoi(key.c_str() + 5);
@@ -255,6 +257,7 @@ bool Patch::fromText(std::string_view text, std::string* errors) {
         }
         else if (const int i = paramIndex(key); i >= 0) {
             if (const auto v = parseValue(i, val)) {
+                saysVary |= i == P::gloMore(P::GmVary);
                 float raw = 0;
                 if (! paramDef(i).choices && number(val, raw) && (raw < paramDef(i).min - 1e-4f || raw > paramDef(i).max + 1e-4f))
                     fail(key + ": " + std::string(val) + " is outside " + num(paramDef(i).min) + ".." + num(paramDef(i).max));
@@ -265,6 +268,7 @@ bool Patch::fromText(std::string_view text, std::string* errors) {
         }
         else fail("unknown key '" + key + "'");
     }
+    if (sound == 1 && ! saysVary) values[(size_t) P::gloMore(P::GmVary)] = 1;             // as it was when it was saved
     if (! header) fail("empty patch");
     return ok;
 }

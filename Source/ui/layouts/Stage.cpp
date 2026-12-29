@@ -1009,6 +1009,8 @@ public:
         write("Output", { 0, 0, 200, 36 });
         const int limiter = toggleWidth(c.theme, "LIMITER");
         add<Toggle>({ kWide - limiter, 8, limiter, 22 }, c, P::glo(P::GloLimiter), c.theme.accent, "LIMITER");
+        const int vary = toggleWidth(c.theme, "VARY");
+        add<Toggle>({ kWide - limiter - 14 - vary, 8, vary, 22 }, c, P::gloMore(P::GmVary), c.theme.accent, "VARY");
         add<ScopeView>({ 0, 46, kWide, 220 }, c, ScopeView::Mode::Wave, c.theme.accent);
         constexpr int glide = 268, tuning = 424, bend = 818, top = 300, row = 384, h = 124;
         for (const auto& [x, s] : { std::pair(0, "Voices"), std::pair(glide, "Glide"), std::pair(tuning, "Tuning"), std::pair(bend, "Pitch bend") }) write(s, { x, top, 200, 32 });

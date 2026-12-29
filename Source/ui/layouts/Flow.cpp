@@ -709,7 +709,7 @@ public:
         glideMode = &shelf.add<Choice>(c, P::glo(P::GloGlideMode), k); glide = &shelf.add<Knob>(c, P::glo(P::GloGlide), k, "TIME");
         tune = &shelf.add<Knob>(c, P::glo(P::GloTune), k); trans = &shelf.add<Knob>(c, P::glo(P::GloTranspose), k, "TRANSPOSE"); pitch = &shelf.add<Knob>(c, P::glo(P::GloPitch), k);
         up = &shelf.add<NumberBox>(c, P::glo(P::GloBendUp), k, "BEND UP"); down = &shelf.add<NumberBox>(c, P::glo(P::GloBendDown), k, "BEND DOWN");
-        volume = &shelf.add<Knob>(c, P::glo(P::GloVolume), k); limit = &shelf.add<Toggle>(c, P::glo(P::GloLimiter), k, "LIMITER");
+        volume = &shelf.add<Knob>(c, P::glo(P::GloVolume), k); limit = &shelf.add<Toggle>(c, P::glo(P::GloLimiter), k, "LIMITER"); vary = &shelf.add<Toggle>(c, P::gloMore(P::GmVary), k, "VARY");
     }
     void resized() override {
         // dials above, selectors below, both on common lines
@@ -718,7 +718,7 @@ public:
         auto a = group(0); mode->setBounds(row(a)); spread(a, { poly, vel });
         a = group(1); glideMode->setBounds(row(a)); spread(a, { glide });
         a = group(2); { auto b = row(a); up->setBounds(b.removeFromLeft(b.getWidth() / 2 - 5)); b.removeFromLeft(10); down->setBounds(b); } spread(a, { tune, trans, pitch });
-        a = group(3); limit->setBounds(row(a)); seat(*volume, a, 112);
+        a = group(3); { auto b = row(a); limit->setBounds(b.removeFromLeft(b.getWidth() / 2 - 5)); b.removeFromLeft(10); vary->setBounds(b); } seat(*volume, a, 112);
     }
     void paint(Graphics& g) override {
         const char* names[] { "Voices", "Glide", "Pitch", "Output" };
@@ -732,7 +732,7 @@ private:
     Box area(int i) const { constexpr int w[] { 196, 124, 304, 0 }; int x = 0; for (int k = 0; k < i; ++k) x += w[k] + 28; return { x, 0, i == 3 ? getWidth() - x : w[i], getHeight() }; }
     Box group(int i) const { return area(i).withTrimmedTop(24); }
     Ctx& ctx; Shelf shelf;
-    Choice *mode, *glideMode; Knob *poly, *vel, *glide, *tune, *trans, *pitch, *volume; NumberBox *up, *down; Toggle* limit;
+    Choice *mode, *glideMode; Knob *poly, *vel, *glide, *tune, *trans, *pitch, *volume; NumberBox *up, *down; Toggle *limit, *vary;
 };
 
 // The selected effect: controls on the left, what it does to the sound on the right.

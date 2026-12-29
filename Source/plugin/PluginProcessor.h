@@ -54,6 +54,7 @@ public:
     std::shared_ptr<const ichor::TableData> ownTable(int osc) const { const juce::ScopedLock l(patchLock); return patch.tables[(size_t) osc]; }     // null if the sound has none there
     const std::array<int, ichor::P::kNumFx>& fxOrder() const { return patch.fxOrder; }
     void moveFx(int unit, int newPosition);
+    int soundVersion() const { const juce::ScopedLock l(patchLock); return patch.sound; }          // Patch::sound
     juce::ChangeBroadcaster structureChanged;                    // async, message thread
     // Goes up with every structural change, at once: structureChanged arrives later, and a repaint can come in between.
     uint32_t structureRevision() const { return revision.load(std::memory_order_acquire); }

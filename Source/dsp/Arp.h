@@ -23,6 +23,8 @@ public:
     // The step clock locks to host ppq while playing, otherwise runs from the first key press.
     void process(const EventList& in, int numSamples, const float* p, const std::array<ArpStep, kArpSteps>& steps,
                  const Transport& t, EventList& out);
+    // From now on CHANCE and Random draw from the number of the step in the song while the host plays, not from a running generator.
+    void setRepeatable(bool r) { repeatable = r; }
     int currentStep() const { return step; }     // pattern step for the UI, -1 when idle
 private:
     double sr = 44100; int step = -1;
@@ -56,7 +58,8 @@ private:
     void handle(const NoteEvent& e, int s, EventList& out);
     void fire(int s, EventList& out);
     void join(int s, EventList& out);
-    int chooseKeys(std::array<uint8_t, 128>& keys, int& octave);
+    int chooseKeys(std::array<uint8_t, 128>& keys, int& octave, int64_t k);
+    float drawFor(int64_t k, uint32_t what) const;
 
     bool addKey(int n, float v);
     void removeFromChord(int n);
@@ -72,6 +75,7 @@ private:
     void startSound(int key, int pitch, float stepVel, double left, bool open, int s, EventList& out);
 
     Config cfg;
+    bool repeatable = false;
     bool active = false;                         // arp was on in the previous block
     // clock
     bool hostClock = false;
