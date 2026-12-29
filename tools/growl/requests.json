@@ -1,0 +1,236 @@
+{
+ "format": "growl-requests/1",
+ "status": "Prepared on 29 December 2026. Nothing has been sent.",
+ "settings": {
+  "model_id": "eleven_text_to_sound_v3",
+  "duration_seconds": 2.0,
+  "prompt_influence": 0.7,
+  "output_format": "wav_48000"
+ },
+ "why": {
+  "prompt_influence": "0 to 1, the service's own default is 0.3. High follows the words more literally, low adds ideas of its own. Our texts differ in one phrase, so that phrase has to count; not 1.0, so that several takes still leave Lionel something to choose from. A judgement, not a measurement: the six takes of the base will show how much still varies.",
+  "output_format": "Goes into the address of the request, not into its body. The service offers 48 kHz WAV only for sounds that do not loop, so loop stays off.",
+  "low F": "Written as 'a low F, 44 hertz'. 'F1' is left out of the texts because a sound-effects model may well read it as a racing car.",
+  "swap": "Every text is the base with 'from' replaced once by 'to', and nothing else.",
+  "takes": "Six for the base, three for the others: 39 sounds. At 40 credits a second (their documentation, 29 December 2026) that is 3120 credits.",
+  "left out": "Wet. Next to the fixed 'dry' it reads as reverb, and as a gurgle it lies close to the talking growls Lionel turned down. Slow opening takes its place: Lionel asked for more movement, and two movements at once is what our recipes claim and never checked."
+ },
+ "reading": {
+  "attack": "up = a harder, faster start",
+  "density": "up = louder at the same peak",
+  "speed_change": "up = the step rate moves more within the sound",
+  "pitch_dive": "up = falls further",
+  "gaps": "up = more silence between the steps"
+ },
+ "base": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+ "requests": [
+  {
+   "id": "G01",
+   "name": "Robot",
+   "changes": "nothing, this is the base",
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 6,
+   "teaches": "How far six answers to the same words lie apart (every other result is only worth what goes beyond that), and whether the body really moves with the steps, as ours should.",
+   "expect": {},
+   "ichor": "tools/growl/next/02-robot.ichor: LFO 2 at 1/16T on fx.filter.cutoff (band-pass, 650 to 2050 Hz), LFO 1 stepping filter.cutoff (comb in tune), fx.dist before and fx.dist2 behind the mouth, osc2 straight out as the body. Never managed: a body that is the same creature. It is a separate layer, because lows sent through the hard clips are pushed down."
+  },
+  {
+   "id": "G02",
+   "name": "Dirtier",
+   "changes": "the distortion",
+   "swap": {
+    "from": "It buzzes with hard distortion.",
+    "to": "It is torn apart by layers of broken distortion, crackling and full of noise."
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It is torn apart by layers of broken distortion, crackling and full of noise. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "What dirt is in figures: noise, partials between the harmonics, or fast flutter. Today we have no target for it at all.",
+   "expect": {
+    "noise": "up",
+    "roughness": "up",
+    "inharmonic": "up",
+    "density": "up"
+   },
+   "ichor": "osc warp FM Noise, osc and voice filter DRIVE, fx.dist, fx.crush.bits and .rate, fx.dist2, fx.filter2.drive, and printing with --resample to go round again. Never managed: dirt that keeps the movement. Each clip behind the mouth evens the colours out again (on the talker the strongest colour fell from 26 to 16 dB above the rest)."
+  },
+  {
+   "id": "G03",
+   "name": "More bass",
+   "changes": "the low end",
+   "swap": {
+    "from": "A deep sub bass and a thick, rumbling body move with it.",
+    "to": "A huge sub bass and a massive, rumbling body hit hardest and move with it."
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It buzzes with hard distortion. A huge sub bass and a massive, rumbling body hit hardest and move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "How much sub and body a growl can carry before it stops growling, and how the two share the room between 40 and 300 Hz.",
+   "expect": {
+    "sub": "up",
+    "body": "up",
+    "brightness": "down"
+   },
+   "ichor": "sub.level; osc2.route = Direct Out behind a band-pass; or a low bell at 180 Hz (fx.eq.lowgain) behind fx.dist2 with one soft last clip after it. Never managed: more body at the same density. About 5 dB of body as a layer cost nearly 2 dB of density."
+  },
+  {
+   "id": "G04",
+   "name": "Metallic",
+   "changes": "the ring of metal is added",
+   "swap": {
+    "from": "It buzzes with hard distortion.",
+    "to": "It buzzes with hard distortion and rings like struck sheet metal."
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It buzzes with hard distortion and rings like struck sheet metal. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "Whether metal means partials between the harmonics or only a sharp comb in tune, and how long it may ring between two steps.",
+   "expect": {
+    "inharmonic": "up",
+    "brightness": "up",
+    "roughness": "up"
+   },
+   "ichor": "filter.type Comb + or Comb - with filter.key, fx.shift Ring Mod, FM C with osc3 six semitones up (1:1.41), fx.flanger with high feedback. Never managed: metal that survives printing, since a table holds whole cycles only and turns partials in between into flutter; and a flanger that stays in tune over more than a few semitones."
+  },
+  {
+   "id": "G05",
+   "name": "Hollow",
+   "changes": "the hollow tone is added",
+   "swap": {
+    "from": "It buzzes with hard distortion.",
+    "to": "It buzzes with hard distortion and sounds hollow, as if through a long, narrow tube."
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It buzzes with hard distortion and sounds hollow, as if through a long, narrow tube. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "Which part is missing when a growl is called hollow: the low mids, every second harmonic, or moving holes.",
+   "expect": {
+    "body": "down",
+    "density": "down",
+    "roughness": "down"
+   },
+   "ichor": "filter.type Dual Notch or Comb - (odd harmonics only), fx.phaser with depth 0 moved by an LFO, a square table. Never managed: holes that stay open. A hard last clip fills them again, and our hollow lab growl had almost nothing left above 300 Hz."
+  },
+  {
+   "id": "G06",
+   "name": "Gated",
+   "changes": "how each step ends",
+   "swap": {
+    "from": "each one snapping from bright to dark",
+    "to": "each one chopped off by a short, hard silence"
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one chopped off by a short, hard silence. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "How long the silence between two steps is, how hard the next one starts, and whether the sub stops too or goes on underneath.",
+   "expect": {
+    "gaps": "up",
+    "step_depth": "up",
+    "attack": "up",
+    "density": "down"
+   },
+   "ichor": "An LFO on fx.util.gain at the end of the chain (02 Chain, 03 Gun), a second, upside-down LFO on sub.level, or fx.trem as Trance Gate. Never managed: chops at full density (ours lie near -10 LUFS, the robot without gaps at -4), and gaps without comb tails unless an envelope closes the way out."
+  },
+  {
+   "id": "G07",
+   "name": "Speeding up",
+   "changes": "the pace of the steps",
+   "swap": {
+    "from": "in even, very fast triplet steps",
+    "to": "in steps that start slow and get faster and faster until they blur"
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in steps that start slow and get faster and faster until they blur, each one snapping from bright to dark. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "Whether the speed glides or jumps, where it starts and ends, and whether the colour changes along with it.",
+   "expect": {
+    "speed_change": "up"
+   },
+   "ichor": "A macro on lfoN.div, one slot for every LFO (SPEED in 01 to 04). That jumps from division to division. Never managed: a smooth run. lfoN.sync = Off with an envelope on lfoN.rate should do it, but we have not tried it."
+  },
+  {
+   "id": "G08",
+   "name": "Falling pitch",
+   "changes": "the pitch",
+   "swap": {
+    "from": "The pitch stays on the note.",
+    "to": "The pitch dives from high above down onto the note in the first half second."
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch dives from high above down onto the note in the first half second. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "The shape of the fall: how high it starts, how much of it happens in the first tenth of a second, and whether brightness and dirt fall with it.",
+   "expect": {
+    "pitch_dive": "up",
+    "brightness_travel": "up",
+    "attack": "up"
+   },
+   "ichor": "An envelope on global.pitch, and the same envelope on FM depth, filter and comb (05 Dive: up to 36 semitones). The curve and times are taken from write-ups, not measured. Never managed: weight during the fall. Our sub has to stay quiet until the last part of it."
+  },
+  {
+   "id": "G09",
+   "name": "Torn, no steps",
+   "changes": "the steps are gone",
+   "swap": {
+    "from": "It chatters in even, very fast triplet steps, each one snapping from bright to dark.",
+    "to": "It is one long, ragged, uninterrupted tear."
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It is one long, ragged, uninterrupted tear. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "Whether Lionel likes the robot for its steps or for its metal and dirt; and what moves in a growl when nothing steps.",
+   "expect": {
+    "step_depth": "down",
+    "step_rate": "down",
+    "roughness": "up",
+    "density": "up"
+   },
+   "ichor": "04 Maul with GNAW at 0: FM and ring modulation at 1:1.41, noise into the first clip, folds, printed twice. Never managed: roughness without steps. Of our five machine growls Maul, meant to be the most torn, has the least fast flutter in our own measure."
+  },
+  {
+   "id": "G10",
+   "name": "Screeching",
+   "changes": "a screech is added",
+   "swap": {
+    "from": "It buzzes with hard distortion.",
+    "to": "It buzzes with hard distortion, and a piercing, high screech tears out of it."
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark. It buzzes with hard distortion, and a piercing, high screech tears out of it. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "How high the screech lies, how rough it is, and what happens to body and sub while it screams.",
+   "expect": {
+    "brightness": "up",
+    "formant2": "up",
+    "inharmonic": "up",
+    "body": "down"
+   },
+   "ichor": "06 Scream: a sine four octaves up with FM at 1:1.41, ring modulated by the bass wave, through a resonant band-pass between two distortions. Or a low-pass close to singing (04 Maul, OPEN). Never managed: a rough scream out of the filter alone, it whistles one clean line like a synth lead."
+  },
+  {
+   "id": "G11",
+   "name": "Talking",
+   "changes": "the colour of each step",
+   "swap": {
+    "from": "each one snapping from bright to dark",
+    "to": "each one mouthing another vowel, as if it spoke words"
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one mouthing another vowel, as if it spoke words. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "Where cheesy begins. Our talker had the best figures for mouth and movement, and Lionel turned it down: which figure tells this one from the robot?",
+   "expect": {
+    "formant_travel": "up",
+    "formant1": "up"
+   },
+   "ichor": "fx.filter Talkbox or Vowel with an LFO on fx.filter.var, the Vowels table, a bell on the same curve (tools/growl/next/01-talking.ichor). Managed as far as figures go, and rejected by ear. It is here as the counter-check and not as a direction."
+  },
+  {
+   "id": "G12",
+   "name": "Slow opening",
+   "changes": "a second, slow movement is added",
+   "swap": {
+    "from": "each one snapping from bright to dark",
+    "to": "each one snapping from bright to dark, while the growl slowly opens from dull to glaring"
+   },
+   "text": "One heavy dubstep bass growl, a single one-shot: an angry robot bass synth holds a low F, 44 hertz, for two seconds at 145 BPM. It chatters in even, very fast triplet steps, each one snapping from bright to dark, while the growl slowly opens from dull to glaring. It buzzes with hard distortion. A deep sub bass and a thick, rumbling body move with it. The pitch stays on the note. Mono, dry and alone: no drums, no reverb, no melody, no music.",
+   "takes": 3,
+   "teaches": "How two movements share a growl: whether the steps stay as deep while the slow one opens, and how far it travels in two seconds.",
+   "expect": {
+    "brightness_travel": "up",
+    "formant_travel": "up"
+   },
+   "ichor": "A One-Shot LFO at 1/2 and the chatter LFO on the same fx.filter.cutoff (04 Maul), with drive rising on fx.dist. Not shown yet: that both stay clear behind the last clip. In Maul the colour changes about half as much in 20 ms as in the robot (measured on different phrases)."
+  }
+ ]
+}
