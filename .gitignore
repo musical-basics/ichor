@@ -7,3 +7,4 @@ CMakeUserPresets.json
 demos/
 __pycache__/
 references/
+release/
