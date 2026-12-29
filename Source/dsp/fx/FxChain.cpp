@@ -10,7 +10,8 @@ std::unique_ptr<FxUnit> makeFx(int unit) {
         case P::FxComp: return makeCompressor();   case P::FxReverb: return makeReverb();
         case P::FxEq: return makeEq();             case P::FxFilter: return makeFxFilter();
         case P::FxCrush: return makeCrusher();     case P::FxTrem: return makeTremolo();
-        case P::FxShift: return makeShifter();     default: return makeUtility();
+        case P::FxShift: return makeShifter();     case P::FxDisp: return makeDisperser();
+        default: return makeUtility();
     }
 }
 

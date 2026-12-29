@@ -105,7 +105,7 @@ Patch::Patch() {
     for (int i = 0; i < kNumMacro; ++i) macroNames[(size_t) i] = "Macro " + std::to_string(i + 1);
     using namespace P;
     // The order among older units must never change: patches that use it do not write it down.
-    fxOrder = { FxHyper, FxDist, FxCrush, FxFilter, FxDist2, FxFilter2, FxFlanger, FxPhaser, FxChorus, FxShift, FxTrem, FxComp, FxDelay, FxReverb, FxEq, FxUtil };
+    fxOrder = { FxHyper, FxDist, FxCrush, FxFilter, FxDisp, FxDist2, FxFilter2, FxFlanger, FxPhaser, FxChorus, FxShift, FxTrem, FxComp, FxDelay, FxReverb, FxEq, FxUtil };
 }
 
 std::string Patch::toText() const {

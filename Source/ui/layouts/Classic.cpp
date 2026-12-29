@@ -524,15 +524,18 @@ public:
 
 private:
     static constexpr int kList = 178, kGapX = 20, kGapY = 14;
+    static constexpr size_t kMostUnits = 16;
 
     int onBits() const { int m = 0; for (int u = 0; u < P::kNumFx; ++u) if (ctx.proc.param(P::fx(u, P::FxOn)).getValue() >= 0.5f) m |= 1 << u; return m; }
     void frame() override { if (const int m = used | onBits(); m != used) { used = m; arrange(); } }
     void changeListenerCallback(juce::ChangeBroadcaster* b) override { if (b == &ctx.proc.presets()) used = onBits(); arrange(); }
 
     void arrange() {
-        const int shown = used | (1 << ctx.selection.fxUnit());
+        int shown = used | (1 << ctx.selection.fxUnit());
         std::vector<int> list;
         for (const int u : ctx.proc.fxOrder()) if ((shown >> u) & 1) list.push_back(u);
+        for (size_t i = list.size(); list.size() > kMostUnits && i-- > 0;)            // a full rack leaves out the end of the chain, until it is selected on the left
+            if (const int u = list[i]; u != ctx.selection.fxUnit()) { shown &= ~(1 << u); list.erase(list.begin() + (std::ptrdiff_t) i); }
         const int n = (int) list.size();
         const int cols = n <= 6 ? 2 : (n <= 12 ? 3 : 4), rows = n <= 4 ? 2 : (n <= 9 ? 3 : 4);
         const Area rack(kOutset + kList + 24, 0, getWidth() - kOutset - kList - 24, getHeight());

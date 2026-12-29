@@ -213,11 +213,12 @@ private:
     Ctx& ctx; int unit; bool header; struct Impl; std::unique_ptr<Impl> impl;
 };
 
-// Reorderable list of the 14 units with power toggles; click selects (Selection::setFxUnit).
+// Reorderable list of all units with power toggles; click selects (Selection::setFxUnit).
 class FxOrderList : public juce::Component, private juce::ChangeListener, private FrameClock::Listener {
 public:
     FxOrderList(Ctx&, bool vertical);
     ~FxOrderList() override;
+    juce::Rectangle<float> placeOf(int position) const;      // of the item at this position in the chain
     void paint(juce::Graphics&) override;
     void resized() override;
     void mouseDown(const juce::MouseEvent&) override;

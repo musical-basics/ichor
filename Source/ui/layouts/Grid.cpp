@@ -409,7 +409,7 @@ private:
 // Mix amounts, drawn over the kit's FX list (it is a child of the list and lets the mouse through).
 class MixLanes final : public juce::Component, private FrameClock::Listener {
 public:
-    explicit MixLanes(Ctx& c) : ctx(c) { setInterceptsMouseClicks(false, false); ctx.clock.add(this); }
+    MixLanes(Ctx& c, const FxOrderList& l) : ctx(c), list(l) { setInterceptsMouseClicks(false, false); ctx.clock.add(this); }
     ~MixLanes() override { ctx.clock.remove(this); }
     void paint(Graphics& g) override {
         const auto& t = ctx.theme;
@@ -422,8 +422,8 @@ public:
     }
 private:
     Rect lane(int i) const {
-        const float w = (float) getWidth() * 0.5f, h = (float) getHeight() / 7.f;
-        return { (float) (i / 7) * w + 26.f, (float) (i % 7 + 1) * h - 6.f, w - 32.f, 2.f };
+        const auto c = list.placeOf(i);
+        return { c.getX() + 26.f, c.getBottom() - juce::jmin(6.f, c.getHeight() * 0.23f), c.getWidth() - 32.f, c.getHeight() < 24.f ? 1.5f : 2.f };
     }
     void frame() override {
         const auto& order = ctx.proc.fxOrder();
@@ -434,7 +434,7 @@ private:
             if (std::abs(v - shown[(size_t) i]) > 0.01f) { shown[(size_t) i] = v; repaint(lane(i).getSmallestIntegerContainer()); }
         }
     }
-    Ctx& ctx; std::array<float, P::kNumFx> shown {};
+    Ctx& ctx; const FxOrderList& list; std::array<float, P::kNumFx> shown {};
 };
 
 // The note at the top of the sheet: what the preset is, in its author's words.
@@ -527,6 +527,7 @@ public:
             case FxTrem:    pick(TreMode, 0, 0); flip(TreSync, 0, 1); rate(TreRate, TreDiv, TreSync, 1, 0); dial(TreDepth, 2, 0, L); dial(TreShape, 3, 0, L); dial(TreStereo, 0, 3, L); break;
             case FxShift:   pick(ShiMode, 0, 0); dial(ShiFreq, 1, 0, L); dial(ShiFeedback, 2, 0, L, "FEEDBACK"); dial(ShiStereo, 3, 0, L); break;
             case FxUtil:    dial(UtiWidth, 0, 0, L); dial(UtiBassMono, 1, 0, L); dial(UtiPan, 2, 0, L); dial(UtiGain, 3, 0, L); break;
+            case FxDisp:    dial(DisFreq, 0, 0, L, "FREQUENCY"); dial(DisAmount, 1, 0, L); dial(DisPinch, 2, 0, L); break;
             default: break;
         }
         if (unit != FxEq) dial(FxMix, 3, 3, L);
@@ -778,7 +779,7 @@ private:
         const int top = kMidTop;
         tile(top, 2, 2, 7, ctx.theme.fx);
         auto& list = add<FxOrderList>(Recti(cellX(6) - 1, top - 1, 2 * kCellW + kGap + 2, 7 * kRow), true);
-        auto lanes = std::make_unique<MixLanes>(ctx);
+        auto lanes = std::make_unique<MixLanes>(ctx, list);
         lanes->setBounds(list.getLocalBounds());
         list.addAndMakeVisible(*lanes);
         owned.push_back(std::move(lanes));

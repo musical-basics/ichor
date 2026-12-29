@@ -759,15 +759,16 @@ private:
     void changeListenerCallback(juce::ChangeBroadcaster*) override { arrange(); }
     void arrange() {
         const auto& order = ctx.proc.fxOrder();
-        constexpr int gap = 3, per = P::kNumFx / 2;
+        constexpr int gap = 3, per = (P::kNumFx + 1) / 2;
         const auto racks = cells(getLocalBounds(), 2, gap);
         for (int side = 0; side < 2; ++side) {
+            const int rows = std::min(per, P::kNumFx - side * per);
             auto weight = [&](int i) { return order[(size_t) (side * per + i)] == P::FxEq ? 1.55f : 1.f; };       // the equalizer needs two rows of dials
-            float total = 0; for (int i = 0; i < per; ++i) total += weight(i);
+            float total = 0; for (int i = 0; i < rows; ++i) total += weight(i);
             const auto r = racks[(size_t) side];
-            const float room = (float) (r.getHeight() - gap * (per - 1));
+            const float room = (float) (r.getHeight() - gap * (rows - 1));
             float y = 0;
-            for (int i = 0; i < per; ++i) {
+            for (int i = 0; i < rows; ++i) {
                 const float h = room * weight(i) / total;
                 const int y0 = juce::roundToInt(y), y1 = juce::roundToInt(y + h);
                 units[(size_t) order[(size_t) (side * per + i)]]->place(side * per + i, { r.getX(), r.getY() + y0, r.getWidth(), y1 - y0 });

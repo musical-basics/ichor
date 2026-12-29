@@ -35,6 +35,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
 * `macroN = 0.3` sets the knob, `macroN.name = WOBBLE` labels it.
 * `arp.steps = x:1:0 x:0.6:12 -:0:0 t:1:0 ...` up to 32 steps: `x` play, `-` rest, `t` play and tie into next; velocity; semitones. Needs `arp.pattern = On`.
 * `fx.order = dist, eq, reverb` units not listed follow in default order. Since 1.2 there are a second distortion (`dist2`) and a second
-  filter (`filter2`), with the same parameters as the first ones, right behind `filter` in the default order.
+  filter (`filter2`), with the same parameters as the first ones, and a disperser (`disp`),
+  in the default order `filter, disp, dist2, filter2`.
 
 Per-parameter ids, ranges and defaults: run `ichor_render --params`.

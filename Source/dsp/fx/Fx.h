@@ -23,6 +23,7 @@ std::unique_ptr<FxUnit> makePhaser();     // Phaser.cpp
 std::unique_ptr<FxUnit> makeChorus();     // Chorus.cpp
 std::unique_ptr<FxUnit> makeTremolo();    // Tremolo.cpp
 std::unique_ptr<FxUnit> makeShifter();    // Shifter.cpp
+std::unique_ptr<FxUnit> makeDisperser();  // Disperser.cpp
 std::unique_ptr<FxUnit> makeDistortion(); // Distortion.cpp } drive / dynamics / tone group
 std::unique_ptr<FxUnit> makeCrusher();    // Crusher.cpp
 std::unique_ptr<FxUnit> makeCompressor(); // Compressor.cpp

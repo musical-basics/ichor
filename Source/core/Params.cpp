@@ -15,7 +15,7 @@ constexpr FxIdent kFxIdents[P::kNumFx] {
     { "hyper", "Hyper / Dimension" }, { "dist", "Distortion" }, { "flanger", "Flanger" }, { "phaser", "Phaser" },
     { "chorus", "Chorus" }, { "delay", "Delay" }, { "comp", "Compressor" }, { "reverb", "Reverb" }, { "eq", "Equalizer" },
     { "filter", "FX Filter" }, { "crush", "Bitcrusher" }, { "trem", "Tremolo / Gate" }, { "shift", "Freq Shifter" }, { "util", "Utility" },
-    { "dist2", "Distortion 2" }, { "filter2", "FX Filter 2" }
+    { "dist2", "Distortion 2" }, { "filter2", "FX Filter 2" }, { "disp", "Disperser" }
 };
 
 struct Builder {
@@ -301,6 +301,10 @@ std::vector<ParamDef> build() {
       b.log(fx(u, UtiBassMono), "bassmono", "BASS MONO", "Bass Mono Freq", 20, 1000, 20);
       b.lin(fx(u, UtiPan), "pan", "PAN", "Pan", -1, 1, 0, Unit::Pan);
       b.lin(fx(u, UtiGain), "gain", "GAIN", "Gain", -24, 24, 0, Unit::Db); }
+    { int u = FxDisp; unit(u); mix(u, 1);
+      b.log(fx(u, DisFreq), "freq", "FREQ", "Frequency", 20, 20000, 150);
+      b.lin(fx(u, DisAmount), "amount", "AMOUNT", "Amount", 0, 1, 0.2f);
+      b.lin(fx(u, DisPinch), "pinch", "PINCH", "Pinch", 0, 1, 0.3f); }
 
     for ([[maybe_unused]] auto& p : b.d) assert(! p.id.empty());
     return std::move(b.d);

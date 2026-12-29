@@ -10,7 +10,7 @@ using Rect = juce::Rectangle<float>;
 namespace {
 
 constexpr std::array<const char*, P::kNumFx> kShortNames { "HYPER", "DIST", "FLANGER", "PHASER", "CHORUS", "DELAY", "COMP", "REVERB", "EQ", "FILTER", "CRUSH", "TREM", "SHIFT", "UTILITY",
-                                                                 "DIST 2", "FILTER 2" };
+                                                                 "DIST 2", "FILTER 2", "DISPERSE" };
 
 constexpr int kCaption = 20, kGroupGap = 14, kRowGap = 6;
 constexpr float kMaxDial = 84.f, kMaxCell = 118.f;
@@ -52,6 +52,7 @@ std::vector<GroupSpec> specFor(int unit) {
         case FxTrem:    return { { "MOTION", { flip(TreSync, "SYNC"), pick(TreMode) }, { rate(TreRate, TreSync, TreDiv), dial(TreDepth), dial(TreShape), dial(TreStereo) } }, mix };
         case FxShift:   return { { "SHIFT", { pick(ShiMode) }, { dial(ShiFreq), dial(ShiFeedback), dial(ShiStereo) } }, mix };
         case FxUtil:    return { { "STEREO", {}, { dial(UtiWidth), dial(UtiBassMono), dial(UtiPan) } }, { "OUTPUT", {}, { dial(UtiGain) } }, mix };
+        case FxDisp:    return { { "SMEAR", {}, { dial(DisFreq), dial(DisAmount), dial(DisPinch) } }, mix };
         default:        return { mix };
     }
 }
@@ -403,6 +404,7 @@ FxOrderList::~FxOrderList() {
 void FxOrderList::changeListenerCallback(juce::ChangeBroadcaster*) { repaint(); }
 void FxOrderList::frame() { if (const int m = onBits(ctx); m != impl->onMask) { impl->onMask = m; repaint(); } }
 void FxOrderList::resized() { repaint(); }
+Rect FxOrderList::placeOf(int position) const { return gridFor(getLocalBounds(), vertical).cell(position); }
 
 void FxOrderList::paint(juce::Graphics& g) {
     const auto grid = gridFor(getLocalBounds(), vertical);
