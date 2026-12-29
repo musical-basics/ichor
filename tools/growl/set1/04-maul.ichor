@@ -104,6 +104,7 @@ mod22 = macro3 -> lfo5.div : 0.25
 mod23 = env2 -> fx.filter.res : 0.36
 mod24 = macro5 -> fx.filter.res : 0.2 aux=env2
 mod25 = lfo2 -> noise.level : 0.6
+mod26 = macro4 -> fx.filter2.cutoff : -0.25
 
 macro1 = 0
 macro1.name = HALF
