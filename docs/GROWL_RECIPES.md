@@ -30,8 +30,12 @@ bass and kansamples.com resample between distortions, [9] edmprod.com riddim, du
 
 Machine side (Bass designer): 01 to 05. Screeches (Lead designer): 06 to 08. Times are from the start of a hit. "Gestures" are what the macros do, so that a score can give every hit its own.
 
-**01 Press.** *Square bounce, a hydraulic press.* Hollow square, FM from an oscillator 7 semitones up, over a chest layer at the same pitch. 0-8 ms crack of noise into the distortion; 8-50 ms it slams open; 50-140 ms
-it chokes while the sample rate falls from about 14 to 2 kHz. Drive in the oscillator, comb, diode clip, rate reduction, hard clip. Gestures: how far it opens, how hard it breaks, 1/8T or 1/16T.
+**01 Press.** *Square bounce, a hydraulic press.* Square torn by a sine a fifth above it and by noise (FM), over a chest saw with the same FM that is driven
+and closed at 110 to 300 Hz. Every 1/8T: 0-8 ms noise into the distortion; it slams open within 40 ms, shuts from 70 ms on while the sample rate falls from 16
+kHz to under 1 kHz, and is silent for the last 15 ms. Destroyed in this order: hollow comb with drive, fuzz, a resonant peak that moves with the slam, hard
+clip, bits and rate, a driven low-pass. Gestures (macros): OPEN how far it slams, BREAK rate and bits, SPEED 1/8T to 1/32T (also inside a note), METAL ring
+modulation at 185 Hz and the comb 2 octaves up, HOLD no bounce, one long tear, TEAR the FM source climbs up to 26 semitones, DARK everything above 500 Hz
+gone, CRACK the noise in front.
 
 **02 Chain.** *Metallic robot chop, the child of Robot.* Clipped pulse through two combs that disagree (one in tune, one a tritone or 1.41 off), teeth jumping every 1/16T, ring modulation on every other tooth. Chatter
 one octave lower than in `growls0b`, 170 to 340 Hz, chest moves with it. Printed once and torn again. Gestures: tooth pattern, detune of the second comb, last third of the hit falls an octave.

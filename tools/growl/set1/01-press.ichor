@@ -1,0 +1,166 @@
+ichor 1
+name = Press
+# listen: A machine that slams open and chokes again, then answers itself from far below, and once stays open until it tears.
+category = Bass
+author = Ichor
+desc = Square bounce like a hydraulic press. A square torn by an oscillator a fifth above and by noise, driven through a hollow comb, then fuzz, a sharp moving peak, a hard clip, a sample rate that collapses while it closes, and a last clip. Every macro is a gesture for one hit.
+
+osc1.table = Analog Square
+osc1.pos = 0.35
+osc1.level = 0.9
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.25
+osc1.warp2 = FM Noise
+osc1.warp2amt = 0.1
+
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0
+osc2.level = 0.1
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.2
+osc2.filter = On
+osc2.ftype = LP 24
+osc2.cutoff = 110
+osc2.res = 0.35
+osc2.drive = 0.7
+osc2.route = Direct Out
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.semi = 7
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.route = FX
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.7
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Comb -
+filter.cutoff = 390
+filter.key = 1
+filter.res = 0.75
+filter.var = 0.15
+filter.drive = 0.6
+filter.mix = 0.8
+
+env1.attack = 0.001
+env1.release = 0.012
+env2.attack = 0.001
+env2.sustain = 1
+env2.release = 0.015
+
+lfo1.div = 1/8T
+lfo1.mode = Trigger
+lfo1.shape = 0,0.1,0; 0.05,0.15,0; 0.3,1,0.1; 0.45,0.8,0; 0.8,0.05,0; 1,0,0
+lfo2.div = 1/8T
+lfo2.mode = Trigger
+lfo2.shape = 0,0,0; 0.12,0,0; 0.6,1,0; 1,1,0
+lfo3.div = 1/8T
+lfo3.mode = Trigger
+lfo3.shape = 0,1,0; 0.05,1,0; 0.09,0,0; 1,0,0
+lfo4.div = 1/8T
+lfo4.mode = Trigger
+lfo4.shape = 0,1,0; 0.5,0.9,0; 0.74,0.45,0; 0.8,0,0; 0.97,0,0; 1,1,0
+
+mod1 = lfo1 -> osc1.warp1amt : 0.45 aux=macro1
+mod2 = lfo1 -> filter.cutoff : 0.2 aux=macro1
+mod3 = lfo1 -> osc1.warp2amt : 0.35 aux=macro1
+mod4 = lfo1 -> osc2.cutoff : 0.14
+mod5 = lfo1 -> osc2.warp1amt : 0.25
+mod6 = lfo2 -> fx.crush.rate : -0.6 aux=macro2
+mod7 = macro2 -> fx.crush.bits : -0.33
+mod8 = lfo3 -> noise.level : 0.9 aux=macro8
+mod9 = lfo4 -> fx.util.gain : 0.4
+mod10 = env2 -> fx.util.gain : 0.12
+mod11 = macro3 -> lfo1.div : 0.25
+mod12 = macro3 -> lfo2.div : 0.25
+mod13 = macro3 -> lfo3.div : 0.25
+mod14 = macro3 -> lfo4.div : 0.25
+mod15 = lfo4 -> sub.level : 0.5
+mod16 = macro4 -> filter.cutoff : 0.22
+mod17 = macro5 -> amt9 : -0.2
+mod18 = macro5 -> fx.util.gain : 0.36
+mod19 = macro6 -> osc3.pitch : 0.27
+mod20 = macro7 -> fx.filter2.cutoff : -0.5
+mod21 = lfo1 -> fx.filter.cutoff : 0.32 aux=macro1
+mod22 = lfo4 -> osc2.level : 0.4
+mod23 = macro4 -> fx.shift.mix : 0.8
+
+macro1 = 0.7
+macro1.name = OPEN
+macro2 = 0.6
+macro2.name = BREAK
+macro3 = 0
+macro3.name = SPEED
+macro4 = 0
+macro4.name = METAL
+macro5 = 0
+macro5.name = HOLD
+macro6 = 0
+macro6.name = TEAR
+macro7 = 0
+macro7.name = DARK
+macro8 = 0.7
+macro8.name = CRACK
+
+global.mode = Mono
+global.glide = 0
+global.bendup = 24
+global.benddown = 24
+global.velsens = 0.2
+global.volume = -0.9
+
+fx.order = shift, dist, filter, dist2, crush, eq, filter2, util
+fx.dist.on = On
+fx.dist.mode = Fuzz
+fx.dist.drive = 0.7
+fx.dist.bias = 0
+fx.crush.on = On
+fx.crush.bits = 8
+fx.crush.rate = 16000
+fx.crush.tone = 14000
+fx.dist2.on = On
+fx.dist2.mode = Hard Clip
+fx.dist2.drive = 0.6
+fx.dist2.filter = Post
+fx.dist2.morph = 1
+fx.dist2.freq = 110
+fx.dist2.q = 0.1
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 150
+fx.eq.lowq = 0.3
+fx.eq.lowgain = 3
+fx.eq.highgain = 8
+fx.eq.highfreq = 2500
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.res = 0
+fx.filter2.cutoff = 12000
+fx.filter2.drive = 0.85
+fx.util.on = On
+fx.util.width = 0
+fx.util.gain = -23.9
+fx.shift.on = On
+fx.shift.mode = Ring Mod
+fx.shift.freq = 185
+fx.shift.mix = 0
+fx.filter.on = On
+fx.filter.type = Peak
+fx.filter.res = 0.75
+fx.filter.cutoff = 380
