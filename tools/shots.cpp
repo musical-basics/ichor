@@ -3,7 +3,7 @@
 //   ichor_shots OUTDIR --times idle,0.05,0.4,1.6 [--hold 1.5] [--wheel v] [--macro n=v] [--point x,y] [--layout n] [--page n] ...   frames of one played note or chord,
 //               seconds after it starts; the key goes up after --hold; --point puts the mouse there, in layout pixels
 //   ichor_shots --explain f.ichor [--at 0.5]     what moves what in a sound, as the pictures would say it
-//   ichor_shots --viztest [name]     the live pictures show what the engine does (tools/viztests)
+//   ichor_shots --viztest [name]     the live pictures show what the engine does; by name also Graphs, Restores, Layouts, Window, LayoutWindow (tools/viztests)
 //   ichor_shots --selftest           plugin-level checks: presets, session state, odd buffers, layout switching
 //   ichor_shots --layouttest [--zoom 1.35] [--save dir]    every layout reaches every parameter; nothing overlaps or sticks out of its parent; partial redraws are complete
 //   ichor_shots --framecost [--preset f] [--layout n] [--page n] [--frames 60]   milliseconds per frame while playing, per layout, drawn the way macOS asks for it
@@ -13,9 +13,39 @@
 #include "ui/BackingImage.h"
 #include "viztests/VizTest.h"
 #include <IchorPresets.h>
+#include <CoreGraphics/CGGeometry.h>
 #include <cxxabi.h>
 #include <map>
+#include <objc/runtime.h>
 #include <set>
+
+// Nothing here may open a window on the user's screen: a test once opened thousands of menus and blocked the window manager of the
+// whole Mac. macOS makes every window, menus and tooltips included, through this one method, and the program ends before one too many exists.
+static int windowsAllowed = 0, windowsMade = 0;
+static IMP makeWindow = nullptr;
+static id countedWindow(id self, SEL cmd, CGRect r, unsigned long style, unsigned long backing, BOOL defer) {
+    if (++windowsMade > windowsAllowed) { std::printf("FAIL: window %d, where %d are allowed\n", windowsMade, windowsAllowed); std::fflush(stdout); std::_Exit(3); }
+    return reinterpret_cast<id (*)(id, SEL, CGRect, unsigned long, unsigned long, BOOL)>(makeWindow)(self, cmd, r, style, backing, defer);
+}
+void allowWindows(int most) {
+    windowsAllowed = most;
+    if (makeWindow != nullptr) return;
+    const Method method = class_getInstanceMethod(objc_getClass("NSWindow"), sel_registerName("initWithContentRect:styleMask:backing:defer:"));
+    if (method == nullptr) { std::puts("FAIL: cannot watch over windows"); std::_Exit(3); }
+    makeWindow = method_setImplementation(method, reinterpret_cast<IMP>(countedWindow));
+}
+int windowsOpened() { return windowsMade; }
+
+// Tests change settings and save presets: not the user's.
+struct TemporaryHome {
+    explicit TemporaryHome(bool wanted) {
+        if (! wanted) return;
+        folder = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("ichor_tests").getChildFile(juce::String::toHexString(juce::Random::getSystemRandom().nextInt64()));
+        folder.createDirectory(); setenv("CFFIXED_USER_HOME", folder.getFullPathName().toRawUTF8(), 1);
+    }
+    ~TemporaryHome() { if (folder != juce::File()) folder.deleteRecursively(); }
+    juce::File folder;
+};
 
 static int selfTest() {
     int fails = 0;
@@ -253,6 +283,8 @@ static int layoutTest(float zoom, const juce::File& saveTo) {
 }
 
 int main(int argc, char** argv) {
+    allowWindows(0);
+    const TemporaryHome home(argc > 1 && juce::String(argv[1]).startsWith("--"));
     const juce::ScopedJuceInitialiser_GUI gui;
     juce::StringArray a(argv + 1, argc - 1);
     if (a.isEmpty()) { std::puts("usage: ichor_shots OUTDIR [--layout n|all] [--page n|all] [--preset f] [--scale s] [--seconds s] [--notes a,b]"); return 2; }

@@ -63,6 +63,7 @@ void PresetManager::rescan() {
 void PresetManager::load(int index) {
     if (! juce::isPositiveAndBelow(index, (int) list.size())) return;
     const auto& i = list[(size_t) index];
+    cancelPendingUpdate();                                // this sound replaces one the host restored a moment ago
     Patch p;
     p.fromText(i.factory ? i.text : i.file.loadFileAsString().toStdString());
     proc.apply(p);
@@ -75,6 +76,7 @@ void PresetManager::step(int delta) {
     if (n > 0) load(currentIndex < 0 ? (delta > 0 ? 0 : n - 1) : ((currentIndex + delta) % n + n) % n);
 }
 void PresetManager::loadInit() {
+    cancelPendingUpdate();
     proc.apply(Patch());
     currentIndex = -1; shownName = "Init"; loadedText = proc.capture().toText();
     sendChangeMessage();
@@ -114,8 +116,14 @@ void PresetManager::setFavourite(int index, bool f) {
 }
 
 void PresetManager::stateRestored(const juce::String& name) {
-    shownName = name; currentIndex = -1;
-    for (int i = 0; i < (int) list.size(); ++i) if (list[(size_t) i].name == name) { currentIndex = i; break; }
-    loadedText = proc.capture().toText();
+    auto text = proc.capture().toText();
+    { const juce::ScopedLock l(restoredLock); restoredName = name; restoredText = std::move(text); }
+    triggerAsyncUpdate();
+    if (juce::MessageManager::existsAndIsCurrentThread()) handleUpdateNowIfNeeded();
+}
+void PresetManager::handleAsyncUpdate() {
+    { const juce::ScopedLock l(restoredLock); shownName = restoredName; loadedText = restoredText; }
+    currentIndex = -1;
+    for (int i = 0; i < (int) list.size(); ++i) if (list[(size_t) i].name == shownName) { currentIndex = i; break; }
     sendChangeMessage();
 }

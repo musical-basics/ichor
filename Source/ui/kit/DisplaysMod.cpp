@@ -456,7 +456,7 @@ int gridColumns = 8, gridRows = 4;
 struct LfoView::Impl {
     enum Kind { Nothing, Point, Segment, Edge, Steps };         // Edge: vertical part of a hard step
     struct Hit { Kind kind = Nothing; int i = -1; bool operator==(const Hit&) const = default; };
-    LfoShape shape;
+    LfoShape shape, heard;                                       // on screen, and as last exchanged with the processor
     SharedShades shades;
     Hit hover, drag;
     int twin = -1;                                               // other point at the same place, picked by the first sideways move
@@ -495,37 +495,42 @@ struct LfoView::Impl {
         p.y = jlimit(0.f, 1.f, y);
     }
     void edited() { uncommitted = changed = true; }
+    // The sound was replaced, perhaps in the middle of a drag: its shape wins over an edit of the old one.
+    bool follow(const LfoShape& now) {
+        if (now == heard) return false;
+        shape = heard = now; drag = hover = {}; twin = -1; uncommitted = false; changed = true;
+        return true;
+    }
+    void commit(IchorProcessor& p, int index) {
+        if (! follow(p.lfoShape(index)) && std::exchange(uncommitted, false)) { heard = shape; p.setLfoShape(index, shape); }
+    }
 };
 
 LfoView::LfoView(Ctx& c, int l) : ctx(c), lfo(l), impl(std::make_unique<Impl>()) {
-    impl->shape = ctx.proc.lfoShape(lfo);
+    impl->shape = impl->heard = ctx.proc.lfoShape(lfo);
     ctx.proc.structureChanged.addChangeListener(this);
     ctx.clock.add(this);
 }
 LfoView::~LfoView() {
     ctx.clock.remove(this);
     ctx.proc.structureChanged.removeChangeListener(this);
-    if (impl->uncommitted) ctx.proc.setLfoShape(lfo, impl->shape);
+    impl->commit(ctx.proc, lfo);
 }
 
 void LfoView::setLfo(int l) {
     if (l == lfo) return;
     auto& m = *impl;
-    if (m.uncommitted) ctx.proc.setLfoShape(lfo, m.shape);
-    m.uncommitted = false; m.drag = m.hover = {}; m.phase = -1;
-    lfo = l; m.shape = ctx.proc.lfoShape(lfo);
+    m.commit(ctx.proc, lfo);
+    m.drag = m.hover = {}; m.phase = -1;
+    lfo = l; m.shape = m.heard = ctx.proc.lfoShape(lfo);
     frame(); repaint();
 }
 
-void LfoView::changeListenerCallback(juce::ChangeBroadcaster*) {
-    auto& m = *impl;
-    if (m.drag.kind != Impl::Nothing || m.uncommitted) return;               // our own edit coming back
-    if (const auto& s = ctx.proc.lfoShape(lfo); ! (s == m.shape)) { m.shape = s; m.hover = {}; repaint(); }
-}
+void LfoView::changeListenerCallback(juce::ChangeBroadcaster*) { if (impl->follow(ctx.proc.lfoShape(lfo))) repaint(); }
 
 void LfoView::frame() {
     auto& m = *impl;
-    if (m.uncommitted) { m.uncommitted = false; ctx.proc.setLfoShape(lfo, m.shape); }       // at most once per frame while dragging
+    m.commit(ctx.proc, lfo);                                                 // at most once per frame while dragging
     if (! onPage(*this)) return;
     const float phase = jlimit(0.f, 1.f, telemetry(ctx).lfoPhase[(size_t) lfo].load(std::memory_order_relaxed));
     const auto r = Impl::plot(getLocalBounds().toFloat());
@@ -717,8 +722,7 @@ void LfoView::mouseDoubleClick(const juce::MouseEvent& e) {
         if (! free) { x = Impl::snap(x, gridColumns); y = Impl::snap(y, gridRows); }
         if (const int i = insertOnCurve(m.shape, x); i >= 0) {
             m.movePoint(i, x, y);
-            m.drag = m.hover = { Impl::Point, i };                       // keep holding to place it
-            m.twin = -1; m.offset = Impl::screen(pts[(size_t) i], r) - e.position;
+            m.hover = { Impl::Point, i };                                // not a drag: the button is already up when this arrives
             m.edited();
         }
     }
@@ -936,7 +940,7 @@ void ArpView::mouseUp(const juce::MouseEvent&) {
     auto& m = *impl;
     if (m.drag == Impl::Bar && ! m.moved) { auto s = m.steps[(size_t) m.step]; s.on = ! s.on; m.put(m.step, s); }
     m.drag = Impl::None; m.moved = false;
-    frame(); repaint();
+    frame(); changeListenerCallback(nullptr); repaint();         // changes to the sound were left aside during the drag
 }
 
 } // namespace ui

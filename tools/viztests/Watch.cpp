@@ -11,6 +11,10 @@ int vizTests(const String& only) {
         const int f = run(); fails += f; std::printf("%-9s %d failures\n", name, f);
     }
     if (only.equalsIgnoreCase("Window")) { const int f = testWindow(); fails += f; std::printf("Window    %d failures\n", f); }
+    if (only.startsWithIgnoreCase("Layouts")) { const int f = testLayouts(only.substring(7)); fails += f; std::printf("%s  %d failures\n", only.toRawUTF8(), f); }
+    if (only.equalsIgnoreCase("Graphs")) { const int f = testGraphs(); fails += f; std::printf("Graphs    %d failures\n", f); }
+    if (only.equalsIgnoreCase("Restores")) { const int f = testRestores(); fails += f; std::printf("Restores  %d failures\n", f); }
+    if (only.startsWithIgnoreCase("LayoutWindow")) { const int f = testLayoutWindow(only.length() > 12 ? only.getTrailingIntValue() : -1); fails += f; std::printf("%s  %d failures\n", only.toRawUTF8(), f); }
     return fails != 0;
 }
 

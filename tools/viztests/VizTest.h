@@ -47,6 +47,13 @@ int testWatch();         // the shared groundwork
 int testRiver();
 int testLifeline();
 int testOrganism();
+constexpr int kMostWindows = 15;      // real windows in one run, for the two tests that need any
+void allowWindows(int most);          // tools/shots.cpp: the program ends rather than open one more. 0 unless a test says otherwise
+int windowsOpened();
 int testAbrupt();         // repaints and mouse events at the worst moments
 int testWindow();         // the same in a real window; by name only
+int testLayouts(const juce::String& which);   // the same for every page of every layout; by name only, these need a temporary home folder
+int testGraphs();            // graphs keep up when the sound is replaced under them
+int testRestores();          // the host restores sounds on its own thread meanwhile
+int testLayoutWindow(int only);
 int vizTests(const juce::String& only);

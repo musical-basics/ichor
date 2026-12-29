@@ -116,7 +116,7 @@ void IchorProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
 // ---- structure edits ----
 void IchorProcessor::structureEdited() {
     revision.fetch_add(1, std::memory_order_release);
-    engine.setStructure(patch);
+    engine.setStructure(capture());
     structureChanged.sendChangeMessage();
     updateHostDisplay(ChangeDetails().withNonParameterStateChanged(true));
 }

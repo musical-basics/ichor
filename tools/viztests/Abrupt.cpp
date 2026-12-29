@@ -61,8 +61,8 @@ int testAbrupt() {
     return check.fails;
 }
 
-// The same in a real window, painted by the system in its own time, opened afresh for every picture. Run by name only: it
-// needs a screen, where it puts a window too faint to see that takes neither the mouse nor the focus.
+// The same in a real window, painted by the system in its own time. Run by name only: it needs a screen, where it puts one window
+// at a time, too faint to see, that takes neither the mouse nor the focus. It opens 12 in all, each for five visits to See.
 int testWindow() {
     Checks check { "Window" };
     IchorProcessor p; p.setRateAndBufferSizeDetails(48000, 256); p.prepareToPlay(48000, 256);
@@ -70,19 +70,25 @@ int testWindow() {
     auto* mm = juce::MessageManager::getInstance();
     struct Count : juce::Component { int n = 0; void paint(juce::Graphics&) override { ++n; } };
     int opened = 0, painted = 0;
-    for (int i = 0; i < 60; ++i) {
+    allowWindows(kMostWindows);
+    for (int i = 0; i < 12; ++i) {
+        const juce::ScopedAutoReleasePool pool;                   // or every closed window stays around until the end
         IchorEditor ed(p); ed.setLayout(3); Count count; count.setInterceptsMouseClicks(false, false); count.setBounds(ed.getLocalBounds()); ed.addAndMakeVisible(count);
         ed.setAlpha(0.02f); ed.setTopLeftPosition(40, 60);
         ed.addToDesktop(juce::ComponentPeer::windowIgnoresMouseClicks | juce::ComponentPeer::windowIgnoresKeyPresses | juce::ComponentPeer::windowIsTemporary); ed.setVisible(true);
-        mm->runDispatchLoopUntil(10 + random.nextInt(35));        // anywhere between two frames
-        p.presets().load(random.nextInt((int) p.presets().all().size())); midi.addEvent(juce::MidiMessage::noteOn(1, 48, 0.8f), 0);
-        for (int k = 0; k < 4; ++k) { p.processBlock(b, midi); midi.clear(); }
-        const char* names[] { "River", "Lifeline", "Organism" };
-        const int before = count.n; ed.layout()->showPage(ed.layout()->pages().indexOf(names[i % 3])); ed.repaint();
-        mm->runDispatchLoopUntil(25 + random.nextInt(30));
-        ++opened; painted += count.n > before; ed.removeFromDesktop();
+        for (int visit = 0; visit < 5; ++visit) {
+            ed.layout()->showPage(0);
+            mm->runDispatchLoopUntil(10 + random.nextInt(35));    // anywhere between two frames
+            p.presets().load(random.nextInt((int) p.presets().all().size())); midi.addEvent(juce::MidiMessage::noteOn(1, 48, 0.8f), 0);
+            for (int k = 0; k < 4; ++k) { p.processBlock(b, midi); midi.clear(); }
+            const char* names[] { "River", "Lifeline", "Organism" };
+            const int before = count.n; ed.layout()->showPage(ed.layout()->pages().indexOf(names[(i + visit) % 3])); ed.repaint();
+            mm->runDispatchLoopUntil(25 + random.nextInt(30));
+            ++opened; painted += count.n > before;
+        }
+        ed.removeFromDesktop();
     }
-    std::printf("          opened %d times in a real window, painted by the system %d times\n", opened, painted);
+    std::printf("          See opened %d times in %d real windows, painted by the system %d times\n", opened, windowsOpened(), painted);
     check(painted > opened / 2, "the system hardly painted, so this proves nothing");
     return check.fails;
 }

@@ -22,7 +22,8 @@ struct PresetInfo {
     juce::String key() const { return (factory ? "f:" : "u:") + category + "/" + name; }
 };
 
-class PresetManager : public juce::ChangeBroadcaster {       // fires when the list, current preset or favourites change
+// Fires when the list, current preset or favourites change. For the message thread, except stateRestored.
+class PresetManager : public juce::ChangeBroadcaster, private juce::AsyncUpdater {
 public:
     explicit PresetManager(IchorProcessor&);
 
@@ -40,13 +41,17 @@ public:
     void setFavourite(int index, bool);
     static juce::File userFolder();                                  // ~/Library/Audio/Presets/Musicalbasics/Ichor
 
-    void stateRestored(const juce::String& name);                    // called by the processor after a host restore
+    void stateRestored(const juce::String& name);                    // called by the processor after a host restore, on any thread
 
 private:
+    void handleAsyncUpdate() override;                               // takes over what stateRestored left
     IchorProcessor& proc;
     std::vector<PresetInfo> list;
     int currentIndex = -1;
     juce::String shownName { "Init" };
     std::string loadedText;
+    juce::CriticalSection restoredLock;                              // guards the next two
+    juce::String restoredName;
+    std::string restoredText;
     juce::SharedResourcePointer<Settings> settings;
 };

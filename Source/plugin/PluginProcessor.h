@@ -44,9 +44,10 @@ public:
     void clearRoute(int slot);                                   // also zeroes its amount
     std::vector<int> routesTo(int dest) const;
     std::vector<int> routesFrom(int source) const;       // as source or as "scale by"
-    const ichor::LfoShape& lfoShape(int i) const { return patch.lfoShapes[(size_t) i]; }
+    // Copies, made under the lock: a host may restore a session on its own thread while the UI reads.
+    ichor::LfoShape lfoShape(int i) const { const juce::ScopedLock l(patchLock); return patch.lfoShapes[(size_t) i]; }
     void setLfoShape(int i, const ichor::LfoShape&);
-    juce::String macroName(int i) const { return juce::String::fromUTF8(patch.macroNames[(size_t) i].c_str()); }
+    juce::String macroName(int i) const { const juce::ScopedLock l(patchLock); return juce::String::fromUTF8(patch.macroNames[(size_t) i].c_str()); }
     void setMacroName(int i, const juce::String&);
     ichor::ArpStep arpStep(int i) const { return patch.arpSteps[(size_t) i]; }
     void setArpStep(int i, const ichor::ArpStep&);
