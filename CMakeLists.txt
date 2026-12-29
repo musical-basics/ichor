@@ -74,6 +74,18 @@ target_link_libraries(Ichor
     PRIVATE ichor_core IchorPresets juce::juce_audio_utils
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 
+# Nothing but the entry points may be visible from outside: macOS merges weak symbols of the same name between a host and all its plugins, and two copies of JUCE then use
+# each other's objects (found by Styx on 29 December 2026). JUCE signs a bundle only when it also installs it, so the seal is set here, last.
+if(APPLE)
+    foreach(kind VST3 AU)
+        string(TOLOWER ${kind} name)
+        set(list ${CMAKE_CURRENT_SOURCE_DIR}/Source/plugin/exports_${name}.txt)
+        target_link_options(Ichor_${kind} PRIVATE "LINKER:-exported_symbols_list,${list}")
+        set_target_properties(Ichor_${kind} PROPERTIES LINK_DEPENDS ${list})
+        add_custom_command(TARGET Ichor_${kind} POST_BUILD COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:Ichor_${kind}>" VERBATIM)
+    endforeach()
+endif()
+
 if(ICHOR_TOOLS)
     add_executable(ichor_render tools/render_cli.cpp)
     target_link_libraries(ichor_render PRIVATE ichor_core)
@@ -97,4 +109,20 @@ if(ICHOR_TOOLS)
         list(APPEND ICHOR_TEST_TARGETS ${name})
     endforeach()
     add_custom_target(ichor_tests DEPENDS ${ICHOR_TEST_TARGETS})
+
+    # The built plugins: what they show to the outside, and how they get on with our other plugins in one program (ICHOR_FAMILY: their bundles, separated by ;).
+    if(APPLE)
+        set(ICHOR_FAMILY "" CACHE STRING "Other plugins that plugin_family loads together with Ichor")
+        juce_add_console_app(plugin_family PRODUCT_NAME "plugin_family")
+        set_target_properties(plugin_family PROPERTIES EXCLUDE_FROM_ALL ON)
+        target_sources(plugin_family PRIVATE tests/plugin/family.cpp)
+        target_compile_definitions(plugin_family PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_REPORT_APP_USAGE=0 JUCE_PLUGINHOST_VST3=1 JUCE_PLUGINHOST_AU=1 JUCE_MODAL_LOOPS_PERMITTED=1)
+        target_link_libraries(plugin_family PRIVATE juce::juce_audio_utils juce::juce_recommended_config_flags)
+        add_dependencies(plugin_family Ichor_VST3 Ichor_AU)
+        get_target_property(vst3 Ichor_VST3 JUCE_PLUGIN_ARTEFACT_FILE)
+        get_target_property(au Ichor_AU JUCE_PLUGIN_ARTEFACT_FILE)
+        add_test(NAME symbols_vst3 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/symbols.sh $<TARGET_FILE:Ichor_VST3> _GetPluginFactory _bundleEntry _bundleExit)
+        add_test(NAME symbols_au COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/symbols.sh $<TARGET_FILE:Ichor_AU> _IchorAUFactory)
+        add_test(NAME plugin_family COMMAND plugin_family ${vst3} ${au} ${ICHOR_FAMILY})
+    endif()
 endif()

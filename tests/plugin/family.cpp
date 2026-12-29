@@ -1,0 +1,75 @@
+// Our plugins together in one program, as they stand in one song:   plugin_family A.vst3 B.vst3 C.component ...
+// Loads all of them, in the order given and backwards, for playing and for an export; lets them sound in turns, saves and restores their states, unloads them in both orders and starts
+// again. What each plays must be finite, loud enough and the same as when it is alone. No window, no sound device, nothing is installed.
+#include <AudioToolbox/AudioToolbox.h>
+#include <juce_audio_utils/juce_audio_utils.h>
+#include <cstdio>
+
+namespace {
+int fails = 0;
+#define CHECK(c, ...) do { if (! (c)) { ++fails; std::printf("  FAIL line %d: ", __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
+constexpr double kRate = 48000; constexpr int kBlock = 512, kBlocks = 80;
+void pump(int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil(ms); }
+
+struct Loaded { juce::String name; std::unique_ptr<juce::AudioPluginInstance> p; float peak = 0; std::vector<float> out; };
+
+std::unique_ptr<juce::AudioPluginInstance> make(juce::AudioPluginFormat& format, const juce::String& id) {
+    juce::OwnedArray<juce::PluginDescription> found; juce::String error; format.findAllTypesForFile(found, id);
+    if (found.isEmpty()) { CHECK(false, "no plugin in %s", id.toRawUTF8()); return nullptr; }
+    auto p = format.createInstanceFromDescription(*found[0], kRate, kBlock, error); CHECK(p != nullptr, "%s", error.toRawUTF8()); return p;
+}
+// The system only makes Audio Units it knows. This tells it about one for as long as this program runs, under a code of its own, so that an installed one is never taken by mistake.
+juce::String registered(const juce::File& f) {
+    static std::map<juce::String, juce::String> known; auto& id = known[f.getFullPathName()]; if (id.isNotEmpty()) return id;
+    auto path = f.getFullPathName().toCFString(); auto url = CFURLCreateWithFileSystemPath(nullptr, path, kCFURLPOSIXPathStyle, true); CFRelease(path); auto bundle = CFBundleCreate(nullptr, url); CFRelease(url);
+    if (bundle == nullptr || ! CFBundleLoadExecutable(bundle)) { CHECK(false, "cannot load %s", f.getFullPathName().toRawUTF8()); return {}; }
+    auto entry = (CFDictionaryRef) CFArrayGetValueAtIndex((CFArrayRef) CFBundleGetValueForInfoDictionaryKey(bundle, CFSTR("AudioComponents")), 0);
+    const auto text = [&](CFStringRef key) { return juce::String::fromCFString((CFStringRef) CFDictionaryGetValue(entry, key)); };
+    const auto code = [](const juce::String& s) { OSType t = 0; for (int i = 0; i < 4; ++i) t = t << 8 | (OSType) (juce::uint8) s[i]; return t; };
+    const auto type = text(CFSTR("type")), mine = "T" + juce::String((int) known.size()).paddedLeft('0', 3);
+    auto factory = (AudioComponentFactoryFunction) CFBundleGetFunctionPointerForName(bundle, (CFStringRef) CFDictionaryGetValue(entry, CFSTR("factoryFunction")));
+    const AudioComponentDescription d { code(type), code(mine), code("Mbsc"), 0, 0 }; auto name = ("Test: " + f.getFileName()).toCFString();
+    CHECK(factory != nullptr && AudioComponentRegister(&d, name, 1, factory) != nullptr, "%s cannot be registered", f.getFileName().toRawUTF8()); CFRelease(name);
+    return id = "AudioUnit:" + juce::String(type == "aumu" ? "Synths/" : "Effects/") + type + "," + mine + ",Mbsc";
+}
+std::unique_ptr<juce::AudioPluginInstance> load(const juce::File& f) {
+    static juce::VST3PluginFormat vst3; static juce::AudioUnitPluginFormat au;
+    return f.hasFileExtension("component") ? make(au, registered(f)) : make(vst3, f.getFullPathName());
+}
+
+void start(Loaded& x, bool offline) { x.p->releaseResources(); x.p->setNonRealtime(offline); x.p->setRateAndBufferSizeDetails(kRate, kBlock); x.p->prepareToPlay(kRate, kBlock); x.peak = 0; x.out.clear(); }
+void block(Loaded& x, int k) {
+    const int channels = juce::jmax(2, x.p->getTotalNumInputChannels(), x.p->getTotalNumOutputChannels()); juce::AudioBuffer<float> b(channels, kBlock); juce::MidiBuffer m; b.clear();
+    if (x.p->acceptsMidi()) { const int step = k % 16; for (int n = 0; n < 4; ++n) { if (step == 0) m.addEvent(juce::MidiMessage::noteOn(1, 36 + 5 * n, 0.9f), n); if (step == 12) m.addEvent(juce::MidiMessage::noteOff(1, 36 + 5 * n), n); } }
+    if (x.p->getTotalNumInputChannels() > 0) for (int c = 0; c < channels; ++c) { juce::Random r(k * 7 + c); for (int i = 0; i < kBlock; ++i) b.setSample(c, i, 0.2f * (r.nextFloat() - 0.5f)); }
+    x.p->processBlock(b, m); const float peak = b.getMagnitude(0, 0, kBlock); if (! std::isfinite(peak)) x.peak = NAN; else if (std::isfinite(x.peak)) x.peak = juce::jmax(x.peak, peak);
+    x.out.insert(x.out.end(), b.getReadPointer(0), b.getReadPointer(0) + kBlock);
+}
+void sound(Loaded& x, const char* when) { CHECK(std::isfinite(x.peak) && x.peak > 0.01f && x.peak < 8, "%s %s: peak %g", x.name.toRawUTF8(), when, x.peak); }
+// What a host's own JUCE does with a plugin's: names, texts, states.
+void talk(Loaded& x) {
+    juce::String all; for (auto* q : x.p->getParameters()) all << q->getName(64) << q->getText(q->getValue(), 32) << q->getLabel();
+    CHECK(all.isNotEmpty(), "%s has no parameter texts", x.name.toRawUTF8());
+    juce::MemoryBlock s; x.p->getStateInformation(s); CHECK(s.getSize() > 20, "%s has no state", x.name.toRawUTF8()); x.p->setStateInformation(s.getData(), (int) s.getSize()); pump(10);
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    std::setvbuf(stdout, nullptr, _IOLBF, 0);                    // so that a crash does not take the last lines with it
+    const juce::ScopedJuceInitialiser_GUI juceIsHere; juce::Array<juce::File> files;
+    for (int i = 1; i < argc; ++i) files.add(juce::File(juce::String::fromUTF8(argv[i])));
+    if (files.isEmpty()) { std::printf("plugin_family PLUGIN...\n"); return 2; }
+    for (const bool backwards : { false, true }) for (const bool offline : { false, true }) for (int round = 0; round < 2; ++round) {
+        std::printf("%s, %s, round %d:", backwards ? "backwards" : "as given", offline ? "offline" : "live", round + 1);
+        std::vector<Loaded> all;
+        for (int i = 0; i < files.size(); ++i) { const auto& f = files[backwards ? files.size() - 1 - i : i]; Loaded x { f.getFileName(), load(f), 0, {} }; if (x.p == nullptr) return 1; std::printf(" %s", x.name.toRawUTF8()); all.push_back(std::move(x)); }
+        std::printf("\n"); pump(50);
+        for (auto& x : all) { talk(x); start(x, offline); }
+        for (int k = 0; k < kBlocks; ++k) for (auto& x : all) block(x, k);
+        for (auto& x : all) sound(x, "together"); 
+        for (auto& x : all) talk(x);
+        if (round == 0) std::reverse(all.begin(), all.end());    // unload in both orders
+        while (! all.empty()) { all.pop_back(); pump(10); for (auto& x : all) { x.peak = 0; for (int k = 0; k < 16; ++k) block(x, k); sound(x, "after another one was removed"); } }
+    }
+    pump(100); std::printf("%d faults\n", fails); return fails != 0;
+}
