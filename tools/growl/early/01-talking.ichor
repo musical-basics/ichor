@@ -1,0 +1,103 @@
+ichor 1
+name = Talking
+# listen: It should seem to say something: one quick word on every hit, and a little sentence of three words on the long note.
+category = Bass
+author = Ichor
+desc = Early listening take. A vowel table torn by FM is clipped, sent through a mouth that spells one word per note, and clipped again by a second, softer distortion. Longer notes get further into the sentence.
+
+osc1.table = Vowels
+osc1.pos = 0.3
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.18
+osc1.warp2 = Sync Soft
+osc1.warp2amt = 0
+osc1.filter = On
+osc1.ftype = Talkbox
+osc1.cutoff = 1000
+osc1.res = 0.55
+osc1.drive = 0.6
+osc1.var = 0.05
+
+osc2.on = On
+osc2.table = Growl 2
+osc2.pos = 0.1
+osc2.level = 0.2
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.12
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 1
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Peak
+filter.cutoff = 420
+filter.res = 0.7
+filter.drive = 0.3
+
+env1.attack = 0.003
+env1.release = 0.03
+env3.attack = 0.001
+env3.decay = 0.1
+env3.sustain = 1
+env3.release = 0.03
+
+lfo1.div = 1/2
+lfo1.mode = One-Shot
+lfo1.shape = 0,1,-0.3; 0.07,0.05,0; 0.13,0.2,0; 0.22,0.15,0.2; 0.36,1,0; 0.43,0.95,0; 0.52,0,0; 0.63,0.5,0; 0.7,0.02,0; 0.84,1,0; 1,0.8,0
+lfo1.smooth = 0.03
+
+mod1 = lfo1 -> osc1.var : 0.95
+mod2 = lfo1 -> filter.cutoff : 0.28
+mod3 = lfo1 -> osc1.warp1amt : 0.26
+mod4 = lfo1 -> osc2.pos : 0.6
+mod5 = lfo1 -> osc2.warp1amt : 0.2
+mod6 = lfo1 -> fx.dist.drive : 0.25
+mod7 = lfo1 -> fx.eq.midfreq : 0.24
+mod8 = lfo1 -> osc1.warp2amt : 0.3
+mod9 = lfo1 -> fx.filter.var : 0.9
+mod10 = env3 -> fx.util.gain : 0.4
+
+global.mode = Mono
+global.glide = 0.045
+global.glidemode = Always
+global.velsens = 0.2
+global.volume = 2.1
+
+fx.order = dist, eq, filter, dist2, util
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.6
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 100
+fx.eq.lowq = 0.5
+fx.eq.midgain = 12
+fx.eq.midq = 0.55
+fx.eq.midfreq = 480
+fx.filter.on = On
+fx.filter.type = Talkbox
+fx.filter.res = 0.4
+fx.filter.mix = 0.8
+fx.filter.var = 0.05
+fx.filter.cutoff = 1000
+fx.dist2.on = On
+fx.dist2.mode = Soft Clip
+fx.dist2.drive = 0.7
+fx.util.on = On
+fx.util.width = 0
+fx.util.gain = -19.4

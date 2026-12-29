@@ -1,0 +1,118 @@
+ichor 1
+name = Roar
+# listen: One big open throat instead of words: every hit opens wide straight away, and the long note roars again and again with a rough, torn flutter in it.
+category = Bass
+author = Ichor
+desc = Early listening take. A folded sine and a saw ripped by FM are clipped in the voice filter, pushed through a big slow mouth and folded over as it opens; a very fast flutter tears the end of it.
+
+osc1.table = Sine Fold
+osc1.pos = 0.35
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.55
+osc1.warp2 = FM Sub
+osc1.warp2amt = 0.15
+
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0
+osc2.level = 0.7
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.6
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 0
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 1
+sub.route = Direct Out
+
+filter.on = On
+filter.type = BP 12
+filter.cutoff = 330
+filter.res = 0.25
+filter.drive = 1
+
+env1.attack = 0.003
+env1.release = 0.03
+env2.attack = 0.5
+env2.decay = 1
+env2.sustain = 1
+env2.release = 0.05
+env3.attack = 0.001
+env3.decay = 0.1
+env3.sustain = 1
+env3.release = 0.03
+
+lfo1.div = 1/4T
+lfo1.mode = Trigger
+lfo1.shape = 0,0,-0.3; 0.18,1,0; 0.5,0.9,0; 0.85,0.1,0; 1,0,0
+lfo1.smooth = 0.04
+lfo2.div = 1/32T
+lfo2.mode = Trigger
+lfo2.shape = 0,1,0; 0.4,0.8,0; 0.6,0,0; 0.8,0,0; 1,1,0
+lfo2.smooth = 0.04
+
+mod1 = lfo1 -> filter.cutoff : 0.28
+mod2 = lfo1 -> osc1.warp1amt : 0.4
+mod3 = lfo1 -> osc2.warp1amt : 0.3
+mod4 = lfo2 -> osc1.warp2amt : 0.35
+mod5 = lfo2 -> filter.cutoff : 0.1
+mod6 = lfo1 -> fx.filter.var : 0.6
+mod7 = lfo1 -> fx.eq.midfreq : 0.16
+mod8 = env2 -> fx.filter.var : 0.15
+mod9 = lfo1 -> fx.dist2.drive : 0.4
+mod10 = lfo1 -> fx.filter2.cutoff : 0.25
+mod11 = lfo2 -> fx.util.gain : 0.14
+mod12 = env3 -> fx.util.gain : 0.35
+
+global.mode = Mono
+global.glide = 0.06
+global.glidemode = Always
+global.velsens = 0.2
+global.volume = 1.1
+
+fx.order = eq, dist, filter, dist2, comp, filter2, util
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.4
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 110
+fx.eq.lowq = 0.5
+fx.eq.midgain = 10
+fx.eq.midq = 0.45
+fx.eq.midfreq = 400
+fx.filter.on = On
+fx.filter.type = Talkbox
+fx.filter.res = 0.65
+fx.filter.mix = 1
+fx.filter.var = 0
+fx.filter.cutoff = 800
+fx.dist2.on = On
+fx.dist2.mode = Linear Fold
+fx.dist2.drive = 0.18
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.res = 0
+fx.filter2.cutoff = 3500
+fx.filter2.drive = 0.9
+fx.util.on = On
+fx.util.width = 0
+fx.comp.on = On
+fx.comp.multiband = On
+fx.comp.mix = 0.15
+fx.comp.ratio = 4
+fx.comp.high = 12
+fx.util.gain = -21.6

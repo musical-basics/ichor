@@ -61,3 +61,20 @@ Four growls (`tools/growl/lab`: talking, robot, roar, hollow) were pushed as far
 - Undecided, only ears can tell: the disperser.
 - `Talkbox` is very dark on "ah"; MIX 0.8 helps.
 - Still too thin: the hollow one, almost nothing above 300 Hz.
+
+## Early listening take (`tools/growl/early`, engine from `b5e7c7f`)
+
+Three growls, one phrase, to choose a direction from: `listening_set.py ichor_render demos/growls0 tools/growl/early/*.ichor`. Growl alone:
+
+| | dens | mouth | swing | rate | whole sound: sub / pres / air % |
+|---|---|---|---|---|---|
+| Talking | -2.3 | 16.3 | 22.2 | 1/8T | 35 / 10 / 3 |
+| Robot | -3.0 | 13.0 | 19.0 | 1/16T | 38 / 17 / 3 |
+| Roar | -3.4 | 10.8 | 18.1 | 1/4T, with a 29 Hz flutter | 35 / 15 / 3 |
+
+- Behind a strong mouth the second distortion brings the presence and air (2.6 to 9.8 % and 0 to 3 % on the talker) and *costs* mouth (25.8 to 16.3). Too
+  buzzy or not vocal enough: turn `fx.dist2.drive` down first.
+- An EQ high-pass at 100 Hz *before* the clipping keeps the sub's room free without the loss of density that a high-pass at the end has.
+- 100 to 300 Hz is thin in all three (0.5 to 4.5 % of the energy). Whether that sounds hollow is a question for Lionel.
+- Combs and the flanger ring on after the note, and a distortion behind them lifts that tail: gate it (`env3 -> fx.util.gain`).
+- `measure.py`: ringing tails raise `swing`, and `rate` ends at 25 Hz.
