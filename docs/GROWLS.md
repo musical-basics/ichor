@@ -62,7 +62,7 @@ Four growls (`tools/growl/lab`: talking, robot, roar, hollow) were pushed as far
 - `Talkbox` is very dark on "ah"; MIX 0.8 helps.
 - Still too thin: the hollow one, almost nothing above 300 Hz.
 
-## Early listening take (`tools/growl/early`, engine from `b5e7c7f`)
+## Early listening take (`tools/growl/early`, engine from `f8fcc16`)
 
 Three growls, one phrase, to choose a direction from: `listening_set.py ichor_render demos/growls0 tools/growl/early/*.ichor`. Growl alone:
 
@@ -78,3 +78,5 @@ Three growls, one phrase, to choose a direction from: `listening_set.py ichor_re
 - 100 to 300 Hz is thin in all three (0.5 to 4.5 % of the energy). Whether that sounds hollow is a question for Lionel.
 - Combs and the flanger ring on after the note, and a distortion behind them lifts that tail: gate it (`env3 -> fx.util.gain`).
 - `measure.py`: ringing tails raise `swing`, and `rate` ends at 25 Hz.
+- 04 is 02 with the disperser (400 Hz, 16 sections, 23 ms: about one cycle) between the mouth and the second distortion. In the spectrogram every step becomes a line falling
+  from 1.5 kHz to 350 Hz. Behind it the distortion gives less presence (16.5 to 9.1 %). On the talker and the roar the same settings hardly changed any number.
