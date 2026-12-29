@@ -6,7 +6,7 @@
 //                                    --loop 16:3    these notes are 16 beats of a song that is looped, three times: the song position goes back to 0 every time
 //   --serve patch [the options of --render]    for programs that try many settings (tools/growl/target.py): stays open, reads one job per line, answers on stdout.
 //                                    First it lists the parameters: id, position 0..1, stepped, choices, name, value; then an empty line. Jobs:
-//                                    render [change;change;...]   change: a line of patch text, or @id 0.5 for a position. Answer: number of frames (int32), then stereo float32
+//                                    render [change<tab>change...]   change: a line of patch text, or @id 0.5 for a position. Answer: number of frames (int32), then stereo float32
 //                                    text id 0.5                  the line of patch text for that position
 //   --watch file-or-dir ...         renders each patch with and without the visualisation probe: must be bit-identical; prints the cost
 //   --check file-or-dir ...          render each patch's category phrase, print measurements, flag problems
@@ -298,7 +298,7 @@ static int serve(const std::string& file, const std::vector<TimedNote>& notes, d
         if (what == "text") { std::string id; float n = 0; j >> id >> n; const int i = paramIndex(id); std::puts(i < 0 ? "?" : line(i, n).c_str()); std::fflush(stdout); continue; }
         if (what != "render") { std::fprintf(stderr, "unknown job '%s'\n", job.c_str()); return 2; }
         std::string rest, change, more; std::getline(j, rest); std::vector<std::pair<int, float>> at; std::stringstream c(rest);
-        while (std::getline(c, change, ';')) {
+        while (std::getline(c, change, '\t')) {
             const auto from = change.find_first_not_of(' '); if (from == std::string::npos) continue; change.erase(0, from);
             if (change[0] != '@') { more += "\n" + change; continue; }
             std::stringstream q(change.substr(1)); std::string id; float n = 0; q >> id >> n; const int i = paramIndex(id); if (i < 0) { std::fprintf(stderr, "unknown parameter '%s'\n", id.c_str()); return 2; } at.push_back({ i, n });

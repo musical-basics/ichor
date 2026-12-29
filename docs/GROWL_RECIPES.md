@@ -13,7 +13,7 @@ At 145 bpm: 1/4 = 414 ms, 1/8 = 207, 1/8T = 138, 1/16 = 103, 1/16T = 69, 1/32 = 
 1. **Types that people name**: square or "flow" bounce, metallic robot chop (comb), gunshot (short, pitch dive, hard front), machine gun (stutters), tearout sustain (long,
    dirty, slow movement), screech. A drop answers one with another: 1 or 2 bars of a main sound, an answer, a stop or fill in the 4th bar. [2] [3] [4]
 2. **Source**: square, saw or sine torn by FM from a second oscillator, usually 7 or 12 semitones or more above, 20 to 50 % deep, and *the depth moves*. Held at the top it is just noise.
-   Whole ratios (1:1, 1:2) growl in tune, ratios in between (1:1.41, 1:3.5) turn to metal. [2] [4] [5] [6]
+   Whole ratios (1:1, 1:2) growl in tune. 1:3.5 is 7:2: its partials lie on a grid an octave below the note, rough but in tune. 1:1.41 leaves the grid and turns to metal. [2] [4] [5] [6]
 3. **Pitch is an envelope, not a note.** Screeches and gunshots fall onto their note from 12 to 36 semitones above, in 100 to 400 ms, most of it in the first third; a 1/16 long dive is a punch, a
    beat long one is a siren. FM depth follows the same envelope, so the start is the harshest. Vibrato or siren: a few semitones, 1/16 to 1/32. [6] [7]
 4. **Filter as a blade**: band-pass or high-pass with 60 to 80 % resonance, moved fast, 2 to 6 kHz for the screech; comb and flanger for metal; notches for hollow tears. *Distort before and after it.* [1] [3] [4]
@@ -25,6 +25,14 @@ At 145 bpm: 1/4 = 414 ms, 1/8 = 207, 1/8T = 138, 1/16 = 103, 1/16T = 69, 1/32 = 
 Sources, all public write-ups, none measured by us: [1] presetdrive.com brostep multi-sound drop, [2] edmtemplates.net riddim bass, [3] edmtemplates.net tearout bass, [4] thedystopiancollective.com
 tearout in Serum 2, [5] thedystopiancollective.com tearout wobbles, [6] sample.agency screech sounds, [7] adsrsounds.com FM8 screech stab and drill synth (steps only, no values), [8] edmtemplates.net neuro
 bass and kansamples.com resample between distortions, [9] edmprod.com riddim, dubstepmag.com anatomy of a drop. No presets, samples or tracks were used.
+
+## What we doubt in this by now
+
+* All of the above comes from write-ups. The falls in Dive (130 and 700 ms) and the FM depths are guesses until a sound that Lionel picked has been measured: [GROWL_REFERENCES.md](GROWL_REFERENCES.md).
+* "Each stage changes the sound by 2 dB or more" shows that a stage does something, not that it makes the sound dirtier. An EQ would pass too. 01 to 05 were built with that test.
+* "Multiband, then clip" made hardly any difference here, and made Chain less dense (-10.5 to -11.9 LUFS at the same peak).
+* Density and gaps pull against each other: 01 to 05 miss the density line (-8.8 to -10.7 instead of -8) because they stop between the hits. It should be read only while the growl sounds.
+* In 01 to 05 the chest is a layer of its own, driven by itself, that goes past the whole effects chain. That may be why it does not sound like one creature with the growl.
 
 ## The eight
 

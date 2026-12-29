@@ -18,7 +18,7 @@ def read(path):
     b = open(path, 'rb').read(); p = 12; fmt = None
     while p < len(b):
         tag, size = b[p:p + 4], int.from_bytes(b[p + 4:p + 8], 'little')
-        if tag == b'fmt ': fmt = np.frombuffer(b[p + 8:p + 24], '<u2'); sr = int.from_bytes(b[p + 12:p + 16], 'little'); ch, bits, kind = int(fmt[1]), int(fmt[7]), int(fmt[0])
+        if tag == b'fmt ': fmt = np.frombuffer(b[p + 8:p + 24], '<u2'); sr = int.from_bytes(b[p + 12:p + 16], 'little'); ch, bits, kind = int(fmt[1]), int(fmt[7]), int(fmt[0]); kind = int.from_bytes(b[p + 32:p + 34], 'little') if kind == 0xfffe else kind
         if tag == b'data': d = b[p + 8:p + 8 + size]; break
         p += 8 + size + (size & 1)
     if bits == 24:
