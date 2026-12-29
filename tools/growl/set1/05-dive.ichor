@@ -106,7 +106,7 @@ mod21 = lfo4 -> fx.util.gain : -0.3 aux=macro8
 mod22 = env4 -> fx.util.gain : 0.41
 mod23 = env2 -> fx.dist2.drive : 0.3
 mod24 = macro5 -> filter.cutoff : 0.13
-mod25 = env3 -> osc1.warp2amt : 0.4 aux=macro6
+mod25 = env4 -> fx.dist2.out : 0.66667
 mod26 = env2 -> fx.filter.cutoff : 0.32
 mod27 = env3 -> fx.filter.cutoff : 0.3 aux=macro6
 mod28 = macro3 -> fx.shift.mix : 0.9
@@ -183,3 +183,4 @@ fx.shift.on = On
 fx.shift.mode = Ring Mod
 fx.shift.freq = 61.7
 fx.shift.mix = 0
+fx.dist2.out = -24
