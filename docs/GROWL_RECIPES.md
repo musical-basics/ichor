@@ -33,9 +33,9 @@ Machine side (Bass designer): 01 to 05. Screeches (Lead designer): 06 to 08. Tim
 **01 Press.** *Square bounce, a hydraulic press.* Square torn by a sine a fifth above it and by noise (FM), over a chest saw with the same FM that is driven
 and closed at 110 to 300 Hz. Every 1/8T: 0-8 ms noise into the distortion; it slams open within 40 ms, shuts from 70 ms on while the sample rate falls from 16
 kHz to under 1 kHz, and is silent for the last 15 ms. Destroyed in this order: hollow comb with drive, fuzz, a resonant peak that moves with the slam, hard
-clip, bits and rate, a driven low-pass. Gestures (macros): OPEN how far it slams, BREAK rate and bits, SPEED 1/8T to 1/32T (also inside a note), METAL ring
-modulation at 185 Hz and the comb 2 octaves up, HOLD no bounce, one long tear, TEAR the FM source climbs up to 26 semitones, DARK everything above 500 Hz
-gone, CRACK the noise in front.
+clip, bits and rate, a driven low-pass. Gestures (macros): OPEN how far it slams, BREAK rate and bits (and darker), SPEED 1/8T to 1/32T (also inside a note),
+METAL ring modulation at 185 Hz and the comb 2 octaves up, HOLD no bounce, one long tear, TEAR the FM source climbs up to 26 semitones, DARK everything above
+500 Hz gone, CRACK the noise in front.
 
 **02 Chain.** *Metallic robot chop, the child of Robot.* First print: clipped pulse with FM through a comb in tune and one a tritone off, ring modulation on
 every other tooth, a peak that chatters, hard clip; two beats of it are one wavetable. Second round: the table plays forwards, held, backwards or faster, bent
@@ -55,15 +55,15 @@ climbs, linear fold, a peak climbing two to three octaves, hard clip. Second pri
 band-pass, sine fold. The patch plays the second print over 1/2 and destroys it again: FM and ring modulation at 1:1.41, noise pulled in with every bite,
 driven notches falling while the rest climbs, sine fold whose drive grows, a low-pass close to screaming that opens over the note, bits and rate, hard clip, a
 driven low-pass. Bites at 1/16T, changing to 1/32 and faster inside a note; the chest (driven saw, band-pass 95 to 440 Hz) heaves at 1/4T against them.
-Gestures (macros): HALF which half of the table, GNAW depth of the bites, SPEED, ROT bits and rate, OPEN height and scream of the low-pass, TWIST FM and ring,
-HEAVE, BACK the table runs backwards.
+Gestures (macros): HALF which half of the table, GNAW depth of the bites, SPEED, ROT bits and rate, down into the dark, OPEN height and scream of the
+low-pass, TWIST FM and ring, HEAVE, BACK the table runs backwards.
 
 **05 Dive.** *Gunshot.* Everything, sub included, falls up to 36 semitones onto its note, in about 130 ms (short) or 700 ms (long, most of it in the first
 third); FM, noise in the FM, the low-pass and the comb fall with it, so the front is chaos and the landing dark, over a driven chest triangle. The sub fades
 in during the last part of the fall. Then it stops, or rattles out in four echoes at uneven distances, each broken differently in rate and colour. Destroyed
 in this order: FM at 1:3.5, a squealing driven low-pass, ring modulation that falls too, rectifier (octave up), disperser (smears the front into a "pew"),
-bits and rate, a falling comb, hard clip, a driven low-pass. Gestures (macros): HEIGHT, LENGTH, METAL ring and comb, RATTLE, BLAST FM and noise at the front,
-RISE the shot backwards, up 36 semitones out of the sub, BREAK bits, rate and dark, BITE 1/32 cuts.
+bits and rate, a falling comb, hard clip, a driven low-pass. Gestures (macros): HEIGHT, LENGTH, METAL ring and comb with a thin chest, RATTLE, BLAST FM and
+noise at the front, RISE the shot backwards, up 36 semitones out of the sub, BREAK bits, rate and dark, BITE 1/32 cuts.
 
 **06 Scream.** *FM screech.* Sine four octaves over the bass, modulated at 1:1.41, torn by ring modulation with the bass wave itself (so it rasps at 43 Hz) and by a second ring modulator that moves the
 opposite way. It shares one path with a growl and metal noise: fuzz, a band-pass at 1 to 6 kHz with 70 % resonance that follows the pitch, a fold, 5 bits and a falling sample rate (30 to 2 kHz: the scream comes back

@@ -99,11 +99,12 @@ mod16 = macro4 -> filter.cutoff : 0.22
 mod17 = macro5 -> amt9 : -0.2
 mod18 = macro5 -> fx.util.gain : 0.36
 mod19 = macro6 -> osc3.pitch : 0.27
-mod20 = macro7 -> fx.filter2.cutoff : -0.5
+mod20 = macro7 -> fx.filter2.cutoff : -0.42
 mod21 = lfo1 -> fx.filter.cutoff : 0.32 aux=macro1
 mod22 = lfo4 -> osc2.level : 0.4
 mod23 = macro4 -> fx.shift.mix : 0.8
 mod24 = macro3 -> lfo5.div : 0.25
+mod25 = macro2 -> fx.filter2.cutoff : -0.2
 
 macro1 = 0.7
 macro1.name = OPEN
@@ -127,7 +128,7 @@ global.glide = 0
 global.bendup = 24
 global.benddown = 24
 global.velsens = 0.2
-global.volume = -0.3
+global.volume = 0.0
 
 fx.order = shift, dist, filter, dist2, crush, eq, filter2, util
 fx.dist.on = On
