@@ -1,0 +1,185 @@
+ichor 1
+name = Dive
+# listen: A gunshot that falls out of the sky and lands with a thud; once it rattles out in broken echoes, and once it runs backwards, up out of the deep.
+category = Bass
+author = Ichor
+desc = Gunshot. The whole sound, sub included, falls up to 36 semitones onto its note, FM and noise fall with it; it lands dark and heavy, and can rattle out in broken echoes or run backwards. A squealing low-pass, ring modulation, rectifier, disperser, bits and rate, a falling comb and two clips.
+
+osc1.table = Hard Sync Saw
+osc1.pos = 0.2
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.2
+osc1.warp2 = FM Noise
+osc1.warp2amt = 0.14
+
+osc2.on = On
+osc2.table = Init Shapes
+osc2.pos = 0.6
+osc2.level = 0.5
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.15
+osc2.filter = On
+osc2.ftype = BP 12
+osc2.cutoff = 130
+osc2.res = 0.3
+osc2.drive = 0.9
+osc2.route = Direct Out
+
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.semi = 10
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+
+noise.on = On
+noise.type = White
+noise.level = 0
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 1
+sub.route = Direct Out
+
+filter.on = On
+filter.type = Diode Acid
+filter.cutoff = 130
+filter.res = 0.7
+filter.var = 0.3
+filter.drive = 0.7
+
+env1.attack = 0.001
+env1.release = 0.012
+env2.attack = 0
+env2.decay = 0.13
+env2.sustain = 0
+env2.release = 0.02
+env2.dcurve = -0.45
+env3.attack = 0.4
+env3.decay = 1
+env3.sustain = 1
+env3.release = 0.01
+env3.acurve = 0.3
+env4.attack = 0.001
+env4.sustain = 1
+env4.release = 0.012
+
+lfo2.div = 1/2
+lfo2.mode = One-Shot
+lfo2.shape = 0,0,0; 0.235,0,0; 0.24,1,0; 0.29,1,0; 0.295,0.1,0; 0.35,0.15,0; 0.355,1,0; 0.415,1,0; 0.42,0.2,0; 0.455,0.25,0; 0.46,1,0; 0.54,1,0; 0.545,0.3,0; 0.575,0.35,0; 0.58,1,0; 0.62,1,0; 0.625,0.4,0; 0.65,0.4,0; 0.655,1,0; 1,1,0
+lfo3.div = 1/2
+lfo3.mode = One-Shot
+lfo3.shape = 0,0,0; 0.24,0,0; 0.25,0.3,0; 0.355,0.3,0; 0.36,0.7,0; 0.46,0.7,0; 0.47,0.4,0; 0.58,0.4,0; 0.59,1,0; 1,1,0
+lfo4.div = 1/32
+lfo4.mode = Trigger
+lfo4.shape = 0,1,0; 0.5,0.8,0; 0.6,0,0; 0.9,0,0; 1,1,0
+
+mod1 = env2 -> global.pitch : 0.38 aux=macro1
+mod2 = macro2 -> env2.decay : 0.13
+mod3 = env2 -> osc1.warp1amt : 0.5 aux=macro5
+mod4 = env2 -> filter.cutoff : 0.5
+mod5 = env2 -> osc1.warp2amt : 0.65 aux=macro5
+mod6 = env2 -> sub.level : -1 aux=macro1
+mod7 = lfo2 -> fx.util.gain : -0.55 aux=macro4
+mod8 = lfo2 -> sub.level : -1 aux=macro4
+mod9 = lfo2 -> osc2.level : -0.9 aux=macro4
+mod10 = lfo3 -> fx.crush.rate : -0.45 aux=macro4
+mod11 = lfo3 -> fx.filter.cutoff : 0.25 aux=macro4
+mod12 = env3 -> global.pitch : 0.375 aux=macro6
+mod13 = env3 -> sub.level : -0.8 aux=macro6
+mod14 = env3 -> filter.cutoff : 0.35 aux=macro6
+mod15 = env3 -> osc1.warp1amt : 0.6 aux=macro6
+mod16 = macro3 -> fx.filter.mix : 0.75
+mod17 = macro3 -> fx.filter.cutoff : 0.1
+mod18 = macro7 -> fx.crush.rate : -0.55
+mod19 = macro7 -> fx.crush.bits : -0.35
+mod20 = lfo4 -> filter.cutoff : 0.35 aux=macro8
+mod21 = lfo4 -> fx.util.gain : -0.3 aux=macro8
+mod22 = env4 -> fx.util.gain : 0.41
+mod23 = env2 -> fx.dist2.drive : 0.3
+mod24 = macro5 -> filter.cutoff : 0.13
+mod25 = env3 -> osc1.warp2amt : 0.4 aux=macro6
+mod26 = env2 -> fx.filter.cutoff : 0.32
+mod27 = env3 -> fx.filter.cutoff : 0.3 aux=macro6
+mod28 = macro3 -> fx.shift.mix : 0.9
+mod29 = env2 -> fx.shift.freq : 0.16
+mod30 = macro7 -> fx.filter2.cutoff : -0.3
+mod31 = macro3 -> filter.cutoff : 0.17
+mod32 = lfo3 -> filter.cutoff : 0.3 aux=macro4
+
+macro1 = 0.8
+macro1.name = HEIGHT
+macro2 = 0
+macro2.name = LENGTH
+macro3 = 0.3
+macro3.name = METAL
+macro4 = 0
+macro4.name = RATTLE
+macro5 = 0.7
+macro5.name = BLAST
+macro6 = 0
+macro6.name = RISE
+macro7 = 0.1
+macro7.name = BREAK
+macro8 = 0
+macro8.name = BITE
+
+global.mode = Mono
+global.glide = 0
+global.bendup = 24
+global.benddown = 24
+global.velsens = 0.2
+global.volume = 0.9
+
+fx.order = shift, dist, disp, crush, filter, dist2, eq, filter2, util
+fx.dist.on = On
+fx.dist.mode = Rectify
+fx.dist.drive = 0.45
+fx.disp.on = On
+fx.disp.freq = 180
+fx.disp.amount = 0.4
+fx.disp.pinch = 0.25
+fx.crush.on = On
+fx.crush.bits = 9
+fx.crush.rate = 16000
+fx.crush.tone = 15000
+fx.filter.on = On
+fx.filter.type = Comb +
+fx.filter.res = 0.62
+fx.filter.var = 0.1
+fx.filter.cutoff = 185
+fx.filter.mix = 0.1
+fx.dist2.on = On
+fx.dist2.mode = Hard Clip
+fx.dist2.drive = 0.55
+fx.dist2.filter = Post
+fx.dist2.morph = 1
+fx.dist2.freq = 90
+fx.dist2.q = 0.15
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 180
+fx.eq.lowq = 0.3
+fx.eq.lowgain = 8
+fx.eq.highgain = 8
+fx.eq.highfreq = 2500
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.res = 0
+fx.filter2.cutoff = 10000
+fx.filter2.drive = 0.8
+fx.util.on = On
+fx.util.width = 0
+fx.util.gain = -22
+fx.shift.on = On
+fx.shift.mode = Ring Mod
+fx.shift.freq = 61.7
+fx.shift.mix = 0

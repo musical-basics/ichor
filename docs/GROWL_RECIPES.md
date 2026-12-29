@@ -58,8 +58,12 @@ driven low-pass. Bites at 1/16T, changing to 1/32 and faster inside a note; the 
 Gestures (macros): HALF which half of the table, GNAW depth of the bites, SPEED, ROT bits and rate, OPEN height and scream of the low-pass, TWIST FM and ring,
 HEAVE, BACK the table runs backwards.
 
-**05 Dive.** *Gunshot.* Falls 24 to 36 semitones in 120 ms (short) or 350 ms (long), FM depth falls with it, lands with a thump at 60 to 120 Hz and rattles out in 2 to 4 broken echoes at 1/16T. The sub dives with the last
-octave. Gestures: length, where it lands, rattle or stop, and once backwards (rises out of the sub).
+**05 Dive.** *Gunshot.* Everything, sub included, falls up to 36 semitones onto its note, in about 130 ms (short) or 700 ms (long, most of it in the first
+third); FM, noise in the FM, the low-pass and the comb fall with it, so the front is chaos and the landing dark, over a driven chest triangle. The sub fades
+in during the last part of the fall. Then it stops, or rattles out in four echoes at uneven distances, each broken differently in rate and colour. Destroyed
+in this order: FM at 1:3.5, a squealing driven low-pass, ring modulation that falls too, rectifier (octave up), disperser (smears the front into a "pew"),
+bits and rate, a falling comb, hard clip, a driven low-pass. Gestures (macros): HEIGHT, LENGTH, METAL ring and comb, RATTLE, BLAST FM and noise at the front,
+RISE the shot backwards, up 36 semitones out of the sub, BREAK bits, rate and dark, BITE 1/32 cuts.
 
 **06 Scream.** *FM screech.* Sine four octaves over the bass, modulated at 1:1.41, torn by ring modulation with the bass wave itself (so it rasps at 43 Hz) and by a second ring modulator that moves the
 opposite way. It shares one path with a growl and metal noise: fuzz, a band-pass at 1 to 6 kHz with 70 % resonance that follows the pitch, a fold, 5 bits and a falling sample rate (30 to 5 kHz: the scream comes back
