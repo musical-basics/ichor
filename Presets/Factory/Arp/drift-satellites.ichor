@@ -89,3 +89,4 @@ fx.reverb.damp = 7000
 global.polyphony = 14
 global.volume = 1.5
 global.velsens = 0.6
+global.vary = On

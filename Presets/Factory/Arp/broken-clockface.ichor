@@ -105,3 +105,4 @@ fx.reverb.size = 0.2
 fx.reverb.decay = 0.3
 global.volume = 3
 global.velsens = 0.75
+global.vary = On

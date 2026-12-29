@@ -101,3 +101,4 @@ fx.util.bassmono = 130
 fx.util.gain = 6
 global.velsens = 0.75
 global.volume = 3
+global.vary = On
