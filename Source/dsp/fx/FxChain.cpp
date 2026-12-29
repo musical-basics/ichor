@@ -16,12 +16,17 @@ std::unique_ptr<FxUnit> makeFx(int unit) {
 }
 
 FxChain::FxChain() { for (int i = 0; i < P::kNumFx; ++i) { units[(size_t) i] = makeFx(i); current[(size_t) i] = i; } }
-void FxChain::prepare(double s) { sr = s; for (auto& u : units) u->prepare(s); reset(); }
-void FxChain::reset() { for (auto& u : units) u->reset(); fade.fill(0); dip = 1; started = false; }
+void FxChain::prepare(double s) { sr = s; for (auto& u : units) u->prepare(s); used.fill(true); reset(); }
+void FxChain::reset() { for (size_t i = 0; i < units.size(); ++i) if (used[i]) units[i]->reset(); used.fill(false); fade.fill(0); dip = 1; started = false; }
+
+double FxChain::memory(const float* vals, const Transport& t) const {
+    double s = 0; for (int u = 0; u < P::kNumFx; ++u) if (vals[P::fx(u, P::FxOn)] >= 0.5f) s += units[(size_t) u]->memory(vals + P::fx(u, 0), t);
+    return s;
+}
 
 void FxChain::setSound(int version) { for (auto& u : units) u->setSound(version); }
 
-void FxChain::process(float* L, float* R, int n, const float* vals, const std::array<int, P::kNumFx>& order, const Transport& t, Probe* probe) {
+void FxChain::process(float* L, float* R, int n, const float* vals, const std::array<int, P::kNumFx>& order, const Transport& t, Probe* probe, float* loudest) {
     const float step = (float) (1.0 / (0.008 * sr));
     if (! started) { current = order; for (int u = 0; u < P::kNumFx; ++u) fade[(size_t) u] = vals[P::fx(u, P::FxOn)] >= 0.5f ? 1.f : 0.f; started = true; }
 
@@ -37,7 +42,7 @@ void FxChain::process(float* L, float* R, int n, const float* vals, const std::a
         float dL[kCtl], dR[kCtl];
         const bool blending = f < 1.f || target < 1.f;
         if (blending) { std::copy(L, L + n, dL); std::copy(R, R + n, dR); }
-        units[(size_t) u]->process(L, R, n, vals + P::fx(u, 0), t);
+        units[(size_t) u]->process(L, R, n, vals + P::fx(u, 0), t); used[(size_t) u] = true;
         if (blending) {
             const float inc = (target - f) / (float) n;
             float g = f;
@@ -45,7 +50,8 @@ void FxChain::process(float* L, float* R, int n, const float* vals, const std::a
         }
         f = target;
         if (probe != nullptr) probe->write(TapFx + u, L, R, n);
-        if (f <= 0.f) units[(size_t) u]->reset();
+        if (loudest != nullptr) for (int i = 0; i < n; ++i) *loudest = std::max({ *loudest, std::abs(L[i]), std::abs(R[i]) });
+        if (f <= 0.f) { units[(size_t) u]->reset(); used[(size_t) u] = false; }
     }
     if (dipStart < 1.f || dip < 1.f) {
         const float inc = (dip - dipStart) / (float) n;

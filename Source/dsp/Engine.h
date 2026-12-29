@@ -101,7 +101,7 @@ private:
     uint64_t age = 0; uint32_t noteCount = 0, serials = 0;
     // Random numbers. With VARY every note gets a new one from noteCount. Without, and while the song plays, they come from the note's place in it.
     uint32_t noteSeed = 0; uint64_t now = 0, lastDraw = 0; double place = 0; int64_t drawCell = 0; std::array<uint8_t, 128> drawn {};      // drawn: how often each key began in this cell
-    bool offline = false, fresh = true, wasPlaying = false;
+    bool offline = false, fresh = true, wasPlaying = false; double hush = 1e9;        // hush: samples since voices or effects were last heard
     struct Hands { float bend = 0, wheel = 0, aftertouch = 0; } hands;      // where the controllers were when the last export began
     int newest = -1;
     float volume = -1, limEnv = 0, lowestGain = 1;

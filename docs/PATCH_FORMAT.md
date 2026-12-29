@@ -55,9 +55,14 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
     sounds like what was heard, also when only a part of the song is exported or the host uses other block sizes. With the song stopped every note is new.
   - On: every note is new every time.
 
-**Exports.** When the host says that it renders offline, Ichor starts clean on the first block and again when the song starts: no tails, all free LFOs at their
-beginning, counters at zero, and a wavetable that is not built yet is waited for. Bend, wheel, aftertouch and pedal stay as the host has set them before the song starts. Two exports of the same bars with the same block size are therefore equal to the bit,
-with VARY on or off. An export of a part differs from the same part of the whole in what depends on everything before it: tails, `alternate`, the arpeggiator's place in its
-note order, free LFOs, and the slow sweeps in chorus, flanger and phaser.
+**Starting clean.** Free LFOs and the slow movements in the effects run on while the song stands still. So that an export sounds like what was heard, a sound with
+VARY off begins again whenever the song starts and nothing is left to hear: no key down, no voice, no tail, no echo still to come (all effects below -100 dBFS for as long
+as the delay and the reverb can hold something back). Bend, wheel, aftertouch and pedal stay as they are. If something still sounds, nothing is touched. With VARY on
+everything runs on, as it did up to 1.1.3.
+
+**Exports.** When the host says that it renders offline, every sound starts clean on the first block and again when the song starts, and a wavetable that is not built yet is
+waited for. Two exports of the same bars with the same block size are therefore equal to the bit, with VARY on or off; with VARY off they also equal what was heard after a
+clean start, even in hosts that do not say that they are offline. An export of a part differs from the same part of the whole in what depends on everything before it: tails,
+`alternate`, the arpeggiator's place in its note order, free LFOs, and the slow sweeps in chorus, flanger and phaser.
 
 Per-parameter ids, ranges and defaults: run `ichor_render --params`.

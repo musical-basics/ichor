@@ -172,6 +172,41 @@ static void controllers() {                                      // a host bring
     section(part, true); const auto again = part.play(s, 4, 8); CHECK(difference(a, again) == -300, "exports with controllers differ by %.1f dB", difference(a, again));
 }
 
+static float peak(const Audio& a, size_t from = 0) { float p = 0; for (size_t i = from; i < a.size(); ++i) p = std::max(p, std::abs(a[i])); return p; }
+static Patch moving(float vary) {                              // every effect that runs on by itself, and free LFOs on the pitch, a filter, an effect and the arpeggiator
+    Patch p; for (const char* id : { "fx.hyper.on", "fx.dist.on", "fx.flanger.on", "fx.phaser.on", "fx.chorus.on", "fx.shift.on", "fx.trem.on", "fx.crush.on", "fx.delay.on", "fx.reverb.on", "osc2.on", "noise.on" }) set(p, id, 1);
+    set(p, "fx.flanger.sync", 0); set(p, "fx.phaser.sync", 0); set(p, "fx.trem.sync", 0); set(p, "fx.dist.drive", 0.4f); set(p, "fx.delay.feedback", 0.3f); set(p, "fx.reverb.decay", 0.6f); set(p, "fx.shift.freq", 3); set(p, "fx.shift.mix", 0.4f);
+    for (int i = 0; i < 4; ++i) { p.values[(size_t) P::lfo(i, P::LfoModeP)] = i < 3 ? LfoFree : LfoTrigger; p.values[(size_t) P::lfo(i, P::LfoSync)] = 0; p.values[(size_t) P::lfo(i, P::LfoRate)] = 0.37f + 0.6f * (float) i; }
+    p.routes[0] = { SrcLfo1, P::osc(0, P::OscPos), 0, true }; p.routes[1] = { SrcLfo1 + 1, P::osc(1, P::OscFine), 0, true }; p.routes[2] = { SrcLfo1 + 2, P::fx(P::FxFlanger, P::FlaDepth), 0, true }; p.routes[3] = { SrcLfo1 + 3, P::fx(P::FxDist, P::DistDrive), 0, false }; p.routes[4] = { SrcLfo1, P::arp(P::ArpGate), 0, true };
+    for (int i = 0; i < 5; ++i) p.values[(size_t) P::amt(i)] = 0.3f;
+    set(p, "global.vary", vary); return p;
+}
+static void starts() {                                           // the song starts, somebody listens
+    const Song s = tune(); const auto stop = [](Host& h) { Transport t; t.bpm = h.bpm; h.ev->clear(); h.ev->push({ 0, NoteEvent::AllOff, 0, 0 }); h.e->process(h.l.data(), h.r.data(), h.block, *h.ev, t); h.ev->clear(); };
+    for (const bool withArp : { false, true }) {
+        Patch p = moving(0); if (withArp) { set(p, "arp.on", 1); set(p, "arp.mode", ArpRandom); }
+        Host session, file; session.load(p); file.load(p); const auto exported = file.bounce(s, 0, 9);
+        session.play(s, 1.3, 4.9); session.play(s, 0, 3.1, false); stop(session); session.play({}, 0, 0.1, false); const auto rest = session.play({}, 0, 24, false); CHECK(peak(rest, rest.size() * 9 / 10) < 1e-5f, "this test is not silent before the start");
+        const auto heard = session.play(s, 0, 9); CHECK(difference(heard, exported) == -300, "what is heard and what is exported differ by %.1f dB", difference(heard, exported));
+        stop(session); session.play({}, 0, 24, false); const auto nothing = session.play({}, 0, 2); CHECK(peak(nothing) < 1e-4f, "the start itself can be heard: %g", (double) peak(nothing));
+        session.load(moving(1)); session.play(s, 1.3, 4.9); stop(session); session.play({}, 0, 24, false); CHECK(difference(session.play(s, 0, 9), exported) > -20, "with VARY nothing should begin again");
+    }
+    { // A tail is still sounding: the start leaves it alone.
+        Host a, b; for (auto* h : { &a, &b }) { h->load(moving(0)); h->play(s, 0, 3); stop(*h); h->play({}, 0, 0.7, false); }
+        const auto with = a.play({}, 0, 4), without = b.play({}, 0, 4, false); CHECK(peak(with) > 1e-3f && difference(with, without) == -300, "a start changes the tail by %.1f dB", difference(with, without)); }
+    { // An echo that is still to come counts as sounding, however long the pause before it.
+        Patch p; set(p, "fx.delay.on", 1); set(p, "fx.delay.sync", 0); set(p, "fx.delay.timel", 1.9f); set(p, "fx.delay.timer", 1.9f); set(p, "fx.delay.feedback", 0); set(p, "fx.delay.mix", 0.5f);
+        Host h; h.load(p); h.play({ { 0, 0.1, 60, 0.8f } }, 0, 1, false); const auto echo = h.play({}, 0, 4); CHECK(peak(echo) > 0.01f, "the start swallows an echo"); }
+    for (const bool offline : { false, true }) { // keys that are held for the arpeggiator while nothing sounds
+        Patch p; set(p, "arp.on", 1); set(p, "arp.div", 0); set(p, "arp.gate", 0.02f); set(p, "env1.release", 0.01f); Host h; h.load(p); h.e->setOffline(offline); h.e->prepare(48000); h.play({}, 0, 0.1, false);
+        h.play({ { 0, 99, 60, 0.8f } }, 0, 3, false); CHECK(peak(h.play({}, 0, 40)) > 0.01f, "the start takes the keys away from the arpeggiator"); }
+    int quiet = 0; for (uint32_t k = 0; k < 24; ++k) for (const int sound : { 1, 2 }) { // whatever the sound: no thump, neither at the start of the song nor of an export
+        Patch p = wild(k); p.sound = sound; set(p, "global.vary", 0); set(p, "arp.on", 0); Host h; h.load(p); h.play(s, 0, 2); stop(h); h.play({}, 0, 30, false); const auto before = h.play({}, 0, 1, false), after = h.play({}, 0, 1); quiet += peak(before) < 1e-5f;
+        if (peak(before) < 1e-5f) CHECK(peak(after) < 1e-4f, "patch %u, sound %d: the start makes a noise of %g", k, sound, (double) peak(after));
+        const auto rest = h.bounce({}, 0, 1); if (peak(before) < 1e-5f) CHECK(peak(rest) < 1e-4f, "patch %u, sound %d: an export begins with a noise of %g", k, sound, (double) peak(rest)); }
+    CHECK(quiet > 30, "only %d of 48 patches of this test become silent", quiet);
+}
+
 static void arp() {
     std::array<float, P::kArpCount> v; for (int i = 0; i < P::kArpCount; ++i) v[(size_t) i] = paramDef(P::arp(i)).def;
     v[P::ArpOn] = 1; v[P::ArpModeP] = ArpRandom; const std::array<ArpStep, kArpSteps> steps {};
@@ -214,6 +249,6 @@ static void tables() {                                            // automation 
 }
 
 int main() {
-    versions(); tables(); positions(); sectionsAndBlocks(); controllers(); arp(); exports();
+    versions(); tables(); positions(); sectionsAndBlocks(); controllers(); arp(); starts(); exports();
     std::printf("%s (%d)\n", fails ? "FAILED" : "all repeat tests passed", fails); return fails != 0;
 }

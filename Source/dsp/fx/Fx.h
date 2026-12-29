@@ -14,6 +14,8 @@ public:
     // by the unit. Ramp parameter changes internally: they can be modulated every call.
     // On/off is handled by FxChain (short crossfade; reset() when it goes fully off).
     virtual void process(float* L, float* R, int n, const float* p, const Transport& t) = 0;
+    virtual double memory(const float* /*p*/, const Transport&) const { return 0.1; }      // seconds: after a silence of this length nothing comes back
+    virtual void startQuiet() {}                     // right after reset(): start as if there had been silence for a long time
     virtual void setSound(int /*version*/) {}        // Patch::sound: which corrections apply; before process, on the same thread
 };
 

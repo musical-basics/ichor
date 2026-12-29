@@ -36,7 +36,7 @@ class Delay final : public FxUnit {
 public:
     void prepare(double sampleRate) override {
         sr = sampleRate;
-        ring.allocate(2, (int) std::ceil(kMaxSeconds * sr) + 2 * kCtl);
+        ring.allocate(2, (int) std::ceil(kMaxSeconds * sr) + 2 * kCtl); zeroRun = 0;
         fast.set(sr, 0.006);
         tone.set(sr, 0.015);
         transport.set(sr, 0.015);
@@ -45,12 +45,17 @@ public:
     }
 
     void reset() override {
-        ring.clear();
+        if (zeroRun < ring.length()) ring.clear();             // else there is nothing in it but zeros
         for (auto& s : side) s = {};
         for (auto& ph : wowPh) ph = 0;
         env = 0; duckGain = 1;
         zeroRun = ring.length();
         fresh = true;
+    }
+
+    double memory(const float* p, const Transport& t) const override {
+        const auto time = [&](int c) { return asBool(p[P::DelSync]) ? syncedSeconds(asInt(clampSafe(p[c ? P::DelDivR : P::DelDivL], 0, 20)), t.bpm) : (double) clampSafe(p[c ? P::DelTimeR : P::DelTimeL], 0, 2); };
+        return time(0) + time(1) + 0.1;          // ping-pong needs both to come back to a side
     }
 
     void process(float* L, float* R, int n, const float* p, const Transport& t) override {

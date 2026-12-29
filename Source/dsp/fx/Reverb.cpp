@@ -105,6 +105,8 @@ public:
         fresh = true;
     }
 
+    double memory(const float* p, const Transport&) const override { return 0.5 + (double) clampSafe(p[P::RevPredelay], 0, (float) kMaxPre); }
+
     void process(float* L, float* R, int n, const float* p, const Transport&) override {
         const int wantType = asInt(clampSafe(p[P::RevType], 0, 3));
         const float mix = clampSafe(p[P::RevMix], 0, 1);

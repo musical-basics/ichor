@@ -25,6 +25,7 @@ public:
                  const Transport& t, EventList& out);
     // From now on CHANCE and Random draw from the number of the step in the song while the host plays, not from a running generator.
     void setRepeatable(bool r) { repeatable = r; }
+    bool busy() const { return chordN > 0 || numDown > 0 || soundN > 0; }
     int currentStep() const { return step; }     // pattern step for the UI, -1 when idle
 private:
     double sr = 44100; int step = -1;

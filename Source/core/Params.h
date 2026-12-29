@@ -126,11 +126,11 @@ constexpr bool perVoice(int p) {
 // Hosts of the Audio Unit may know a parameter by its place in a list that JUCE sorts by this number, then by a hash of the id (Logic does, says JUCE). So parameters that a
 // release adds take the next number, for good, and stand behind everything older. tests/plugin/au_order.txt is the list of 1.1.2.
 constexpr int paramGeneration(int p) { return p < P::fxBase(P::FxDist2) ? 1 : 2; }          // 1: up to 1.1.2; 2: 1.1.3
-static_assert(P::fxBase(P::FxDist2) == 402 && kNumParams == 428, "a new parameter: once 1.1.3 is released it needs generation 3");
+static_assert(P::fxBase(P::FxDist2) == 402 && kNumParams == 428, "1.1.3 is out: a new parameter needs generation 3");
 
 // Corrections that change how a sound comes out get a number here, so that everything saved before them keeps sounding as it did (Patch::sound).
 //   1  everything up to 1.1.2: a text without a number. Its VARY is on unless it says otherwise.
-//   2  since 1.1.3: the equalizer follows its curve above 5 kHz too
+//   2  since 1.1.3: the equalizer follows its curve above 5 kHz too. Since 1.1.4 a distortion starts without a thump (older sounds: only where a song or an export starts)
 constexpr int kSound = 2;
 
 const std::vector<ParamDef>& paramDefs();              // size() == kNumParams

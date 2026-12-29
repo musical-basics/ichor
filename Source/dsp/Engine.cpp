@@ -47,7 +47,7 @@ void Engine::reset() {
     numHeld = 0; sustain = false; newest = -1;
     volume = -1; limEnv = 0; dcL = dcR = dcxL = dcxR = 0;
     ctx.bend = bendTarget;
-    snap = true; fresh = true;
+    snap = true; fresh = true; wasPlaying = false; hush = 1e9;
 }
 
 void Engine::setOffline(bool now_) {
@@ -59,8 +59,9 @@ void Engine::setOffline(bool now_) {
 // at the start of an export before the song starts.
 void Engine::startOver() {
     const bool pedal = sustain;
-    reset(); sustain = pedal;
+    reset(); fx.startQuiet(); sustain = pedal;
     for (auto& l : freeLfo) l.prepare(sr);
+    global.prepare(sr); for (auto& v : voices) v.mods.prepare(sr);          // their LFOs
     noteCount = noteSeed = 0; alternate = false; lastPitch = 60; now = lastDraw = 0; drawn.fill(0);
 }
 
@@ -231,12 +232,14 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
     const ScopedFlushDenormals noDenormals;
     pullStructure();
     bool starts = false;
-    if (offline && numSamples > 0) {
-        bool sounding = numHeld > 0; for (auto& v : voices) sounding |= v.active();
-        starts = fresh || (t.playing && ! wasPlaying && ! sounding);
-        if (fresh) { bendTarget = hands.bend; ctx.wheel = hands.wheel; ctx.aftertouch = hands.aftertouch; sustain = false; }
+    if (numSamples > 0 && (offline || (t.playing && ! wasPlaying))) {
+        // The song starts. If nothing is left to hear, everything that ran on while it stood still begins again, so that an export sounds like what is heard now.
+        const bool begins = t.playing && ! wasPlaying, vary = getParamNorm(P::gloMore(P::GmVary)) >= 0.5f;
+        bool sounding = numHeld > 0 || arp.busy(); for (auto& v : voices) sounding |= v.active();
+        starts = offline ? fresh || (begins && ! sounding) : begins && ! sounding && ! vary && hush > sr * fx.memory(plain.data(), t);
+        if (offline && fresh) { bendTarget = hands.bend; ctx.wheel = hands.wheel; ctx.aftertouch = hands.aftertouch; sustain = false; }
         if (starts) startOver();
-        fresh = false;
+        if (offline) fresh = false;
     }
     wasPlaying = t.playing;
     if (flush.exchange(false)) {
@@ -246,6 +249,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
     }
     ctx.baseNorm = norm.data(); ctx.basePlain = plain.data(); ctx.st = &st; ctx.t = t;
     if (snap.load(std::memory_order_relaxed)) smoothParams(1);
+    if (starts) for (size_t i = 0; i < (size_t) kNumLfo; ++i) ctx.freePhase[i] = freeLfo[i].process(&plain[(size_t) P::lfo((int) i, 0)], t, 0);     // a note in this first block reads them before they have moved
 
     // The arp sees modulated values (e.g. an LFO on GATE), one update per host block.
     std::array<float, P::kArpCount> arpVals;
@@ -310,11 +314,13 @@ void Engine::renderBlock(float* L, float* R, int n) {
     alignas(64) float fxL[kCtl] {}, fxR[kCtl] {}, dirL[kCtl] {}, dirR[kCtl] {};
     const VoiceBuses buses { fxL, fxR, dirL, dirR, watching != nullptr ? &*taps : nullptr };
     global.process(ctx, nullptr, n);
-    for (auto& v : voices) if (v.active()) v.render(ctx, tables, buses, n);
+    bool sounding = false; float loudest = 0;
+    for (auto& v : voices) if (v.active()) { v.render(ctx, tables, buses, n); sounding = true; }
 
     const float* g = global.val.data();
     if (watching != nullptr) { watching->write(TapFxIn, fxL, fxR, n); watching->write(TapDirect, dirL, dirR, n); }
-    fx.process(fxL, fxR, n, g, st.fxOrder, ctx.t, watching);
+    fx.process(fxL, fxR, n, g, st.fxOrder, ctx.t, watching, sounding ? nullptr : &loudest);
+    hush = sounding || loudest > 1e-5f ? 0 : hush + n;
 
     const float target = g[P::glo(P::GloVolume)] <= -59.9f ? 0.f : dbToGain(g[P::glo(P::GloVolume)]);
     if (volume < 0) volume = target;

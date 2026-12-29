@@ -37,6 +37,16 @@ public:
     }
     void adoptEnvelope(const ShaperCore& o) { env = o.env; body[0] = o.body[0]; body[1] = o.body[1]; }
 
+    // Straight after reset(): goes on as if silence had lasted for a long time. A shaper that sits off centre puts out a constant then, and removing that from
+    // zero on takes some 50 ms, which is a thump.
+    void settleInSilence(float d, float b) {
+        float zero[kMaxLen] {}, l[kMaxLen], r[kMaxLen]; const float* const in[2] { zero, zero }; float* const out[2] { l, r };
+        const int N = kMaxLen / group * group; std::fill_n(gain, N, driveGain(d)); std::fill_n(drive, N, d); std::fill_n(bias, N, b); for (auto& c : e) std::fill_n(c, N, 0.f);
+        for (int k = 0; k < 4; ++k) { shape(in, out, N, d); fresh = false; }
+        for (int c = 0; c < 2; ++c) dc[c] = out[c][N - 1];
+        age = settle;
+    }
+
     // N must be a multiple of the group size. d and b are DRIVE 0..1 and BIAS -1..1 at the start and end of the call.
     void run(const float* const* in, float* const* out, int N, float d0, float d1, float b0, float b1) {
         const float gA = driveGain(d0), gB = driveGain(d1);
@@ -326,7 +336,9 @@ public:
         for (auto& c : core) c.prepare(osr, os);
         reset();
     }
-    void reset() override { mix.reset(); engage.reset(); clearWet(); active = false; }
+    void reset() override { mix.reset(); engage.reset(); clearWet(); active = false; quiet = modern; }
+    void setSound(int version) override { modern = version >= 2; if (fresh) quiet = modern; }
+    void startQuiet() override { quiet = true; }
 
     void process(float* L, float* R, int n, const float* p, const Transport&) override {
         if (n <= 0) return;
@@ -363,6 +375,7 @@ public:
             if (fresh) a.reset(want);
             else { b.reset(want); b.adoptEnvelope(a); fading = true; fadePos = -fadeLead; }
         }
+        if (fresh && quiet) a.settleInSilence(dr.a, bi.a);
         fresh = false;
 
         const float outA = dbToGainFast(ou.a), outB = dbToGainFast(out.v);
@@ -410,6 +423,7 @@ private:
     ShaperCore core[2];
     int cur = 0;                                        // core[cur] plays, the other one fades in on a mode change
     bool fading = false, fresh = true, active = false;
+    bool modern = true, quiet = true;                   // quiet: start without the thump. Older sounds (Patch::sound 1) have it when the plugin is loaded, as before
     float fadePos = 0, fadeStep = 0, fadeLead = 1, dp[2] {};
 
     static float dbToGainFast(float db) { return fastExp2(db * (1.f / kDbPerLog2)); }

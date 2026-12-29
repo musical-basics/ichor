@@ -7,7 +7,7 @@ void ModBank::prepare(double sr) {
     for (auto& e : env) e.prepare(sr);
     for (auto& l : lfo) l.prepare(sr);
     for (int i = 0; i < kNumParams; ++i) val[(size_t) i] = paramDef(i).def;
-    src[SrcConstant] = 1;
+    src.fill(0); src[SrcConstant] = 1; lfoDepth.fill(0); numDest = 0;
 }
 
 void ModBank::noteOn(const ModContext& c, int note, float velocity, float random, bool alternate, bool fromZero) {
