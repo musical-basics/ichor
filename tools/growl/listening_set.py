@@ -37,15 +37,18 @@ def render(tool, patch):
     return x
 
 
+def kit(rng):                                                        # kick, snare, hat
+    t = np.arange(int(1.2 * SR)) / SR; noise = lambda lo, hi: ms.bandpass(rng.standard_normal(len(t)), SR, lo, hi)
+    kick = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(46 + 190 * np.exp(-t / 0.018)) / SR) * np.exp(-t / 0.13)) + 0.5 * noise(2500, 9000) * np.exp(-t / 0.004)
+    body = np.sin(2 * np.pi * np.cumsum(185 + 120 * np.exp(-t / 0.012)) / SR) * np.exp(-t / 0.045); snap = noise(1200, 12000) * np.exp(-t / 0.045)
+    snare = np.tanh(1.6 * (body + 0.8 * snap / np.abs(snap).max() * 1.6)); hat = noise(7000, 17000) * np.exp(-t / 0.018); return kick, snare, hat / np.abs(hat).max()
+
+
 def drums():
-    rng = np.random.default_rng(7); n = int(LENGTH * SR); y = np.zeros((n, 2)); t = np.arange(int(1.2 * SR)) / SR
+    n = int(LENGTH * SR); y = np.zeros((n, 2)); kick, snare, hat = kit(np.random.default_rng(7))
 
     def put(s, d, gain, pan=0.0):
         i = int(s * STEP * SR); d = (d * np.minimum(1, (len(d) - np.arange(len(d))) / 2400))[:max(0, n - i)]; y[i:i + len(d)] += d[:, None] * gain * np.array([1 - max(0, pan), 1 + min(0, pan)])
-    noise = lambda lo, hi: ms.bandpass(rng.standard_normal(len(t)), SR, lo, hi)
-    kick = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(46 + 190 * np.exp(-t / 0.018)) / SR) * np.exp(-t / 0.13)) + 0.5 * noise(2500, 9000) * np.exp(-t / 0.004)
-    body = np.sin(2 * np.pi * np.cumsum(185 + 120 * np.exp(-t / 0.012)) / SR) * np.exp(-t / 0.045); snap = noise(1200, 12000) * np.exp(-t / 0.045)
-    snare = np.tanh(1.6 * (body + 0.8 * snap / np.abs(snap).max() * 1.6)); hat = noise(7000, 17000) * np.exp(-t / 0.018); hat /= np.abs(hat).max()
     for s in KICKS: put(s, kick, 0.95)
     for s in SNARES: put(s, snare, 0.72)                              # short, or it covers the word that starts with it
     for s in range(0, 48, 3): put(s, hat, 0.20 if s % 6 else 0.12, 0.25)
