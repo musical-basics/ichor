@@ -1,6 +1,7 @@
 ichor 1
 name = Shredder Belt
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Tearing bass with teeth: hard-synced saw and a screech table jumping between sixteen fixed positions a bar, chewed by a fold stage and a tuned comb. TEAR opens the sync sweep, JAWS sets how far the steps jump, RATTLE lowers the sample rate, BODY balances the clean sub. Mod wheel leans on the comb.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Quicksilver Cog
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Rubber acid line in the order you press the keys, with accents, octave jumps and real slides on four steps of the bar. SQUELCH opens the diode filter, RESO makes it sing, DIRT, WAVE goes saw to square, SLIDE sets the glide.
 arp.on = On

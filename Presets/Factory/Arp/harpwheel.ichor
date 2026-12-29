@@ -1,6 +1,7 @@
 ichor 1
 name = Harpwheel
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Real string physics: a tiny noise burst rings a tuned comb, cascading from the outer keys inward through three octaves. BLOOM lengthens the strings, NAIL sharpens the pluck, UNFOLD past halfway turns the cascade inside out, AIR the hall.
 arp.on = On

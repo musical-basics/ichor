@@ -1,6 +1,7 @@
 ichor 1
 name = Perihelion
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Classic rising sixteenths over two octaves, the filter swinging close and away every eight bars. BRIGHT opens it, LENGTH goes from ticks to ringing, SPARKLE adds the pulse an octave up.
 arp.on = On

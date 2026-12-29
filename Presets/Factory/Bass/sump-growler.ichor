@@ -1,6 +1,7 @@
 ichor 1
 name = Sump Growler
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Dubstep growl: two formant tables torn by FM from the sub, chewed by a tempo-locked mouth shape, with the clean sub running underneath untouched. RATE steps the growl from quarters to sixteenths, GROWL is the FM depth, MOUTH shifts the formants, CRUSH squeezes the bands. Mod wheel adds a triplet snarl.
 

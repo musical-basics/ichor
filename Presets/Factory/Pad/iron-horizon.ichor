@@ -1,6 +1,7 @@
 ichor 1
 name = Iron Horizon
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Bowed sheet metal: FM and bell spectra ring-modulating each other through a tracking comb, with a slow resonant flange. CLANG raises the ring modulation, BOW brightens the metal, RUST adds grit, EXPANSE opens the space. Wheel clangs
 

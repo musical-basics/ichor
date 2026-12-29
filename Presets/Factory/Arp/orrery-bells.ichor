@@ -1,6 +1,7 @@
 ichor 1
 name = Orrery Bells
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Small brass bells on a five-step wheel of dotted eighths, drifting against the bar and home again after fifteen bars. STRIKE is the hammer hardness, RING the decay, HALO a glass layer above, HALL the room.
 arp.on = On

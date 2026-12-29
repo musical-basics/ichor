@@ -1,6 +1,7 @@
 ichor 1
 name = Hull Breach
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Warning siren in a steel corridor. The note you play is the bottom of the wail, its octave the top; the wheel goes from slow wail to frantic yelp. HORN opens the speaker, KLAXON adds a two-tone alarm, DAMAGE breaks the amplifier, CORRIDOR adds slap echo and room.
 

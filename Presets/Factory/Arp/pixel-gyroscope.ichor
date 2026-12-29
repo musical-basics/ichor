@@ -1,6 +1,7 @@
 ichor 1
 name = Pixel Gyroscope
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = One-voice console chords: a pulse and a stepped triangle racing through the keys so fast they blur into harmony. DUTY sets the pulse width, SPEED runs from sixteenths to sixty-fourths, BLIP is a coin-like pitch snap, BITS the crush. Wheel is vibrato.
 arp.on = On

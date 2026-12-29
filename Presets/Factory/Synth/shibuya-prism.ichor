@@ -1,6 +1,7 @@
 ichor 1
 name = Shibuya Prism
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Late-80s digital keys: a sampled-sounding chiff glued onto a looping bit-mask waveform and a soft FM bed. PRISM harmonic mask, CHIFF transient, RING ring-modulated edge, MIST chorus and plate. Wheel steps the waveform in time.
 

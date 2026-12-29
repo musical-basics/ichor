@@ -1,6 +1,7 @@
 ichor 1
 name = Permafrost
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Frozen upper partials turning slowly against each other while ice cracks ring in the pitch of the chord. THAW brings back body and warmth, CRACKS sets how loudly the ice breaks, TORSION widens the slow twist, GLACIER deepens the space. Wheel thaws
 

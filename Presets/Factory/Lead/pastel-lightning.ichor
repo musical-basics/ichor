@@ -1,6 +1,7 @@
 ichor 1
 name = Pastel Lightning
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Wide, bright chord lead that breathes in eighth notes, swelling into every pulse. WOBBLE sets the depth from held chord to full pump, CANDY mixes in a choir with an open vowel, AIR lifts the top, SPACE widens the room. Wheel speeds the wobble from eighths to thirty-seconds.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Shrapnel
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Metal percussion from closed tick to open spray: clustered squares and a ring-modulated bell behind steep high-passes. OPEN sets the decay, ALLOY retunes the clang, RUST crushes it, SPIN adds a tight flange. Harder hits ring longer and brighter; the wheel opens it like a pedal.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Hollow Hill Noon
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Organ in a stone chapel, stops drawn in and out by an unseen hand while a rotor turns. STOPS pulls more registers, ROTOR spins from slow to fast, WIND adds chiff and air, CHAPEL sets the stone. Quick attack, so it also plays hymns. Wheel spins the rotor
 

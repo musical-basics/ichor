@@ -1,6 +1,7 @@
 ichor 1
 name = Concrete Mixer
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Heavy tempo-locked wobble: saws and a square rolling through a growling ladder while the sub stays put. SPEED steps the wobble from quarters through triplets to sixteenths, DEPTH sets the swing, DIRT adds clipping, BITE adds resonance. Mod wheel pushes the wobble faster while you play.
 

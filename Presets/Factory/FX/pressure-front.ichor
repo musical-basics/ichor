@@ -1,6 +1,7 @@
 ichor 1
 name = Pressure Front
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Two-bar uplifter made only of noise, forced through a comb tuned to your note that climbs over two octaves and shuts on the downbeat. SWEEP how far it climbs, TUNED noise to pitch, JET flanger, SPACE reverb, LENGTH 4, 2 or 1 bars. Wheel sharpens the comb.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Caustic Drip
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Acid line machine: saw into a squelching diode filter with a short snap. Overlap notes to slide without re-plucking; play hard for the accent, which opens, rings and shortens the filter hit. CUTOFF, SQUELCH (resonance and depth) and DECAY are the classic three, BURN is the distortion. Mod wheel swaps the saw for a square.
 

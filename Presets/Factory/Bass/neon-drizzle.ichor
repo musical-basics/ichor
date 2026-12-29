@@ -1,6 +1,7 @@
 ichor 1
 name = Neon Drizzle
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Synth-pop pluck for eighth-note lines: a saw with a pulse an octave up, a snappy clean filter, and every second note a shade brighter like an old sequencer's accent. BRIGHT opens it, PLUCK runs from dry tick to long decay, DRIZZLE is the ducked echo, SHIMMER the chorus. Mod wheel lifts the filter.
 

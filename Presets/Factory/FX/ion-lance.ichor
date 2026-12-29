@@ -1,6 +1,7 @@
 ichor 1
 name = Ion Lance
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Laser zap from a screaming filter that dives about five octaves and lands on the note you play. CHARGE how high it starts, BURN how long it falls, OVERLOAD distortion and sync grit, RICOCHET ping-pong echoes. Velocity adds charge; hold the wheel up for automatic fire in 16ths.
 

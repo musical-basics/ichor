@@ -1,6 +1,7 @@
 ichor 1
 name = Derelict Station
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Evolving drone: an overtone-singing hull, a groaning comb and drifting spectra on unrelated slow cycles, so it keeps changing for as long as you hold it. HULL opens the filters, DRIFT speeds the movement, CURRENT adds ring-mod electricity, VOID shimmer. Wheel brings up the metal.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Velvet Escapement
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Warm electric-piano and organ chords placed by hand around a deep, swung two-bar groove. WARMTH opens the top, SWING sets the lilt, GHOSTS brings the quiet in-between hits up or away, WOW is worn tape.
 arp.on = On

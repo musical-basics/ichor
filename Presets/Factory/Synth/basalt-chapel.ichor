@@ -1,6 +1,7 @@
 ichor 1
 name = Basalt Chapel
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Drawbar organ in a two-way rotary cabinet: the low and high rotors have their own doppler, level and pan motion. DRAWBARS registration, ROTOR slow to fast, PERC third-harmonic ping, OVERDRIVE valve amp. Wheel also spins the rotors up.
 

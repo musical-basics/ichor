@@ -1,6 +1,7 @@
 ichor 1
 name = Ultraviolet Coil
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Psychedelic line lead: hold a note and an eight-step accent pattern plucks a rubbery acid filter over twisting FM. COIL tightens the FM, SQUELCH pushes the resonance, OPEN lifts the filter, SPACE swirls the echoes. Wheel stretches a formant up out of it.
 

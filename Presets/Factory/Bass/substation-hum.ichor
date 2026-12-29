@@ -1,6 +1,7 @@
 ichor 1
 name = Substation Hum
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Techno rumble that leaves room for the kick: pitched rumble and brown noise smeared by a mono sixteenth-note tape echo, then ducked on every beat in time with the song. RUMBLE is the echo, PUMP the depth of the duck, SOOT the distortion, HATCH opens the low-pass. Mod wheel lets mains hum and hiss through. Hold long notes.
 

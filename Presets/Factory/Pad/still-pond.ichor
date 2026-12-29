@@ -1,6 +1,7 @@
 ichor 1
 name = Still Pond
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Almost nothing: three soft sines per note whose octave and twelfth surface and sink on their own clocks. RIPPLE sets how far they move, REED adds a little triangle, DEW brings out the upper partials, MIST adds tape echo and room. Wheel brings out the partials
 

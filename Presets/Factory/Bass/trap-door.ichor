@@ -1,6 +1,7 @@
 ichor 1
 name = Trap Door
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Hard-clipped trap low end that follows the length of the note: FM knock and a chip of digital noise up front, a flat-topped growling body behind it. CLIP drives the clipper, KNOCK the attack, TAIL turns it from stab to sustained, SLIDE sets the glide between overlapping notes. Wheel opens the top.
 

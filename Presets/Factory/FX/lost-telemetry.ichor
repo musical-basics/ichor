@@ -1,6 +1,7 @@
 ichor 1
 name = Lost Telemetry
 category = FX
+sound = 2
 author = Ichor Factory
 desc = A voice nobody can quite make out, mistuned on shortwave, with a telegraph tone and a noise floor that comes and goes. TUNING slides the voice off frequency, STATIC sets the noise, BEACON the telegraph, SIGNAL goes from buried to clear. Turn the wheel to spin the dial.
 

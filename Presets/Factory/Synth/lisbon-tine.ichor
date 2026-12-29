@@ -1,6 +1,7 @@
 ichor 1
 name = Lisbon Tine
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Two-pair FM electric piano. Velocity drives the FM index, so soft is round and hard barks. BARK body growl, TINE hammer ping, SWAY stereo tremolo, ROOM space. Wheel adds sway.
 

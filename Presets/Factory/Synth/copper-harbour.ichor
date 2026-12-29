@@ -1,6 +1,7 @@
 ichor 1
 name = Copper Harbour
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Warm two-oscillator analog poly through a driven ladder, every note tuned a hair differently. BRIGHT opens the filter, DRIFT ages the tuning, BITE adds envelope snap and resonance, QUAY is the hall. Wheel adds vibrato.
 

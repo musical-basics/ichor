@@ -1,6 +1,7 @@
 ichor 1
 name = Turbine Fault
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Neuro bass built on FM: a sine an octave down tears a folded sine and a stack of overtones while a phaser-like filter spins on its own cycle, so the two only line up now and then. TWIST is the FM depth, SPIN steps the main cycle, SHEAR folds it harder, VANE moves the notches. Mod wheel stalls the fast cycle into a slow grind.
 

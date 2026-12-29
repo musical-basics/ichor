@@ -1,6 +1,7 @@
 ichor 1
 name = Gravity Well
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Sub drop with an impact on top: a clean mono sine falls two octaves in a bar while a metal strike and noise crack splash into a plate. IMPACT the strike, GRIT harmonics for small speakers, SPACE the plate, LENGTH two bars to half a bar. Wheel throbs the sub. Best C3 to C5.
 

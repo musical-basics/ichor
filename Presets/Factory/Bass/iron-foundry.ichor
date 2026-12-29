@@ -1,6 +1,7 @@
 ichor 1
 name = Iron Foundry
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Big three-oscillator analog mono: a saw that holds the note while a drooping square and an octave saw wander around it, poured into an overdriven ladder with a slow-closing punch. CUTOFF opens it, PUNCH is the filter hit, SLOP how badly it is tuned, HEAT the ladder drive. Always glides a little. Mod wheel is vibrato.
 

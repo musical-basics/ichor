@@ -1,6 +1,7 @@
 ichor 1
 name = Launch Window
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Eight-bar riser: saws climb two octaves over an accelerating endless staircase while the pulse tightens from quarters to 32nds. TENSION filter and sync bite, ROLL pulse, SPIN staircase speed, AIR noise, SPACE hall, LENGTH 8, 4 or 2 bars. Wheel overheats it.
 

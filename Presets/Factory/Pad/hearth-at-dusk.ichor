@@ -1,6 +1,7 @@
 ichor 1
 name = Hearth at Dusk
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Warm two-oscillator poly with drifting pulse width and a slow ladder filter. GLOW opens it, DRIFT ages the tuning, SWELL slows the attack, ROOM adds distance. Wheel opens the filter
 

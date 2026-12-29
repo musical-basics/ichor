@@ -1,6 +1,7 @@
 ichor 1
 name = Snap Cable
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Slap bass from a wound cable: a bright string that dulls as it rings, heard through a pickup notch that follows the note, with a burst of thumb noise and a metallic pop when you hit hard. SNAP sets the pop, WIRE the string's brightness and noise, MUTE shortens it towards palm-muted, AMP drives the cabinet. Mod wheel is chorus. Two-note chords work.
 

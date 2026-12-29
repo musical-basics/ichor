@@ -1,6 +1,7 @@
 ichor 1
 name = Slurry
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Reese that never stands still: a looping beat-pattern wavetable pushed through a pair of notches and a liquid phaser, both moving in time. FLOW picks the speed of the notch cycle, DEPTH how far it swings, SLUDGE thickens it with tape, OPEN lifts the lid. Mod wheel adds resonance.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Pressure Halo
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Built for aftertouch: play softly for a dim reed, then press and it brightens, trembles and grows a glowing octave above. Aftertouch and the wheel both push PRESS, so any keyboard can play it. ONSET softens the attack, HALO sets how bright the octave gets, ROOM the hall.
 

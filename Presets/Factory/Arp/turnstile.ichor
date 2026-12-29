@@ -1,6 +1,7 @@
 ichor 1
 name = Turnstile
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Wide saws walk up and down in eighths while a gate chops them into sixteenths. OPEN is the filter, CHOP the gate depth, TEETH scans the gate patterns, LIFT trades the low saw for air. The wheel swings the gate left against right.
 arp.on = On

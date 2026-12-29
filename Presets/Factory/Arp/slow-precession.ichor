@@ -1,6 +1,7 @@
 ichor 1
 name = Slow Precession
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Hypnotic ladder-filter sequence, 24 steps against the bar, its tape echoes filling the gaps three sixteenths later. Ride SWEEP over minutes; RESO sharpens it, ECHO deepens the tape, DRIFT loosens the tuning and phaser.
 arp.on = On

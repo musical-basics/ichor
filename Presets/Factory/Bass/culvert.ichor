@@ -1,6 +1,7 @@
 ichor 1
 name = Culvert
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Hollow square bass from the far end of a pipe: odd harmonics only, a tube resonance tuned to the note, and tiny reflections above it. HOLLOW fills in or removes the even harmonics, OPEN is the filter, PIPE the length and level of the reflections, RIPPLE makes the tube waver. Mod wheel adds vibrato.
 

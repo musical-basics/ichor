@@ -1,6 +1,7 @@
 ichor 1
 name = Pixel Beacon
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Game-console pulse voice over a stepped triangle, with the late, sudden vibrato of old sound chips. DUTY narrows the pulse, ARP fades in a second channel racing through root, fifth and octave, CRUSH lowers the resolution, ECHO repeats. Wheel: more vibrato.
 

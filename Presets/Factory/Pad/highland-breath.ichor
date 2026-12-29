@@ -1,6 +1,7 @@
 ichor 1
 name = Highland Breath
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Wind that has learned the chord: noise tuned by a tracking pipe resonance around overblown flute, rising and falling like slow breathing. AIR sets the wind, WOOD the pipe tone, GUST the depth of the breathing, OPEN the brightness. Wheel overblows
 

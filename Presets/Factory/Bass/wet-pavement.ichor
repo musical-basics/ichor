@@ -1,6 +1,7 @@
 ichor 1
 name = Wet Pavement
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = UK garage warp bass: round and rubbery, sliding up into the note from below, then starting to wobble in triplets if you hold it. Short notes stay clean, long ones warp. WARP is the wobble depth, SCOOP the slide-in, TONE the brightness, RAIN adds crackle and a wet plate on top. Mod wheel drives the sync formant.
 

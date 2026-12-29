@@ -1,6 +1,7 @@
 ichor 1
 name = Glasswing Morning
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Rubbed glass over a clear sine, with tiny FM glints that catch the light at random. GLINT adds sparkle, RIM presses harder on the glass, HALO brings up the octave shimmer, BLOOM slows the attack. Wheel lifts the glints
 

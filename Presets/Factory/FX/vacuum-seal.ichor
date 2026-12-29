@@ -1,6 +1,7 @@
 ichor 1
 name = Vacuum Seal
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Reverse swell: bells and fifths pour into a hall whose level runs backwards, rising 40 dB in a bar until the airlock slams on the downbeat. BLOOM brightens the arrival, GLASS adds high partials, ECHO leaves repeats after the cut, LENGTH two bars to half a bar. Wheel shivers.
 

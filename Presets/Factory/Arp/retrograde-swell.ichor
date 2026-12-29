@@ -1,6 +1,7 @@
 ichor 1
 name = Retrograde Swell
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Notes played backwards: each one breathes in for a dotted eighth and snaps shut as the next begins, falling through the chord. INHALE bends the curve, COLOUR opens the comb, GHOST adds the octave, WAKE the space each cut leaves behind.
 arp.on = On

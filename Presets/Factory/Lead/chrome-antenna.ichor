@@ -1,6 +1,7 @@
 ichor 1
 name = Chrome Antenna
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Ring-modulated metal over a solid tone, tuned so the clang always belongs to the note. CLANG brings in the sidebands, TUBE raises the hollow comb it rings through, STATIC drags the spectrum off its harmonics, SPACE is a steel room. Wheel sweeps the ring partner and makes it beat.
 

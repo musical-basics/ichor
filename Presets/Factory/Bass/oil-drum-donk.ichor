@@ -1,6 +1,7 @@
 ichor 1
 name = Oil Drum Donk
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Hollow, bouncing donk: an odd-harmonic FM hit that falls into pitch inside a tuned steel barrel. Short by nature, so write busy lines. DONK is the size of the FM hit, BARREL the resonance around it, RING how long it lasts, KICK the pitch drop. Velocity hits harder, mod wheel adds the lid (a metal clang).
 

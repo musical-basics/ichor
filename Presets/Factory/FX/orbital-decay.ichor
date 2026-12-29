@@ -1,6 +1,7 @@
 ichor 1
 name = Orbital Decay
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Downlifter: a burning satellite falls two octaves in two bars, shifted wreckage sliding into tune as it lands over a turbine winding down. HEAT brightens the burn, WRECKAGE adds shifted metal, TURBINE the engine, SPACE the hall, LENGTH 4, 2 or 1 bars. Wheel flutters.
 

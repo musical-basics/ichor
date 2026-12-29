@@ -1,6 +1,7 @@
 ichor 1
 name = Broken Clockface
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = A digital clock that stutters: random notes, sudden ratchets into thirty-seconds, triplets and sixty-fourths, and a new spectrum on every tick. RATCHET is how hard it stutters, ROT the sample-rate decay, SPECTRA the wavetable, ALARM a ring-modulated clang.
 arp.on = On

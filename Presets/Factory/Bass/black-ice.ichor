@@ -1,6 +1,7 @@
 ichor 1
 name = Black Ice
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Classic reese: two saws, one locked to the note and one drifting a few cents sharp, beating slowly behind a driven ladder over a steady sine. CUTOFF opens it, BEAT sets how far the saws drift apart, DIRT adds saturation, SUB balances the floor. Mod wheel starts a slow filter swell.
 

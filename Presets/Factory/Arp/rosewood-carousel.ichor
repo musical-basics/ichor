@@ -1,6 +1,7 @@
 ichor 1
 name = Rosewood Carousel
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Modelled marimba bars, tuned 1 : 4 : 10 with a mallet knock, playing a twelve-eight figure with soft left-hand ghosts. MALLET goes from yarn to hard rubber, RESONATE lengthens the tubes, SCATTER loses notes, ROOM the hall around it.
 arp.on = On

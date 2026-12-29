@@ -1,6 +1,7 @@
 ichor 1
 name = Lighthouse Stack
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Four octaves on one key, lit from the bottom up as the note holds, while the upper two sweep round like a lamp. STACK raises the upper octaves, BEAM widens and brightens the rotation, POWER drives the base, SPACE adds hall and echo. Wheel: vibrato and full stack.
 

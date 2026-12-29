@@ -1,6 +1,7 @@
 ichor 1
 name = Cirrus Breath
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Soft wooden flute with a chiff at the start of each note and breath tuned to the key. BREATH adds air, OPEN brightens the tone, SWAY deepens the slow player's vibrato, HALL sets the room. Wheel overblows. Harder playing is brighter.
 

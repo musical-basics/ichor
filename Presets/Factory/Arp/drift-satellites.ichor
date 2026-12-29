@@ -1,6 +1,7 @@
 ichor 1
 name = Drift Satellites
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Hold a chord and leave: glass tones appear at random across three octaves, crowd together and thin out over eight bars, and circle through long echoes. DENSITY is how often they come, NEAR how close, SHIMMER the octave halo, ORBIT the panning.
 arp.on = On

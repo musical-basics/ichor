@@ -1,6 +1,7 @@
 ichor 1
 name = Pulsar Drag
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Heavy detuned saws pulsing in eighths and sliding down through the chord, notches turning slowly inside. OPEN lifts the lid, GRIT drives the mids, SPIN speeds the beating, DRAG stretches the glide.
 arp.on = On

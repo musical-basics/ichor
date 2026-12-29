@@ -1,6 +1,7 @@
 ichor 1
 name = Sewer Current
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Resonant drum-and-bass roller: hold one note and the filter plays a 3-3-2 pattern in sixteenths, sweeping a ringing low-pass down through a resonant square and a folded triangle. CURRENT is how far it sweeps, PEAK the ring, SILT the dirt, RUSH steps the pattern up to double time. Mod wheel lifts the sweep and brings up the folded top.
 

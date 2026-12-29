@@ -1,6 +1,7 @@
 ichor 1
 name = Dust in Sunbeams
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Grain-like cloud: every voice scatters its own uneven flecks of tone across two octaves over a soft warm bed. DENSITY sets grain speed, BLUR melts grains into a haze, FLOOR balances the bed, HAZE spreads the echoes. Wheel throws grains wider
 

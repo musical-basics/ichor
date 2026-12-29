@@ -1,6 +1,7 @@
 ichor 1
 name = Sprocket Pluck
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Round, knocking house pluck that skips up the chord seven hits to the bar, so the melody turns over for bars before it repeats. KNOCK is the FM hit, TONE the brightness, SHUFFLE the swing, ROOM the echoes and space.
 arp.on = On

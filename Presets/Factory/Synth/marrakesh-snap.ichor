@@ -1,6 +1,7 @@
 ichor 1
 name = Marrakesh Snap
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Funky struck-string keys: a thin pulse through a pickup comb and a touch wah that quacks harder the harder you play. QUACK wah depth, PICKUP comb position, DIRT diode amp, SWIRL phaser. Wheel is the wah pedal.
 

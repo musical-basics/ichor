@@ -1,6 +1,7 @@
 ichor 1
 name = Kreuzberg Slate
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = One dub techno chord, a thousand grey echoes: a short band-passed stab dissolving into tape delay and hall. FILTER, FEEDBACK echo length, DECAY of the stab, RAIN hiss and reverb. Wheel throws more signal into the echo.
 

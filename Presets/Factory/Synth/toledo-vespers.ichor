@@ -1,6 +1,7 @@
 ichor 1
 name = Toledo Vespers
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Choir keys: a soft struck chime opens each note, then voices fade in behind it. VOWEL walks from a closed oo to an open ah, BREATH adds air, CHIME the strike, NAVE stone reverb. Wheel swells the choir with vibrato.
 

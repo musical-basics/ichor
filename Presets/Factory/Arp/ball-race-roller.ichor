@@ -1,6 +1,7 @@
 ichor 1
 name = Ball Race Roller
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Two-bar drum-and-bass roller for low chords: the bottom key holds the downbeats, the others roll between them over a clean sub. GROWL is the FM bark, WOBBLE its dotted pulse, DIRT the drive, SKIP drops hits at random.
 arp.on = On

@@ -1,6 +1,7 @@
 ichor 1
 name = Pit Collapse
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Long 808-style boom: a sine that falls into pitch, sags for a moment, then rings out for seconds. DROP sets how far the pitch falls, DECAY runs from a short thud to a long tail, DIRT pushes the tube, SLIDE sets the glide: overlap notes to slide without a new hit. Mod wheel adds a slow tremble.
 

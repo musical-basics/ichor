@@ -1,6 +1,7 @@
 ichor 1
 name = First Contact
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Something in the dark is talking back: throaty ring-modulated formants, bending phrases and a hive answering behind them. SPEECH sets how fast they talk, MUTATE warps the throat, HIVE brings the swarm, DISTANCE pushes them away. The wheel agitates them.
 

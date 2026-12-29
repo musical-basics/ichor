@@ -1,6 +1,7 @@
 ichor 1
 name = Neon Vowel
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Talkbox line that mouths a syllable on every note, answering itself on alternate notes. VOWEL picks where the mouth rests, TALK sets how far it moves, HEAD resizes the throat, SPACE adds echo. Wheel wah-wahs the vowel in eighths with vibrato.
 

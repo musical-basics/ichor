@@ -1,6 +1,7 @@
 ichor 1
 name = Packet Loss
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Sugar-bright digital lead that chirps up an octave as it lands, then drops data. GLITCH throws in more and higher octave jumps, always in key, LOSS starves the sample rate, CANDY adds a pitched-up choir, SPACE adds a short bright room. Wheel stutters it in 32nds.
 

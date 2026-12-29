@@ -1,6 +1,7 @@
 ichor 1
 name = Magnesium Arc
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Hard-sync scream: two synced saws tear downward left and right of a steady square. SCREAM raises the sync ratio, BITE adds clipping, FALL sets how long the tear lasts, SPACE adds echo. Wheel pushes the sync higher with vibrato.
 

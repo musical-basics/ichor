@@ -1,6 +1,7 @@
 ichor 1
 name = Choir Carousel
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Overlapping voices pass the chord around in a ring, each singer entering as the last one fades. MOUTH goes from hum to ah, BREATH adds air, FLOW stretches the overlap, NAVE is the cathedral. Wheel adds vibrato.
 arp.on = On

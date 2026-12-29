@@ -1,6 +1,7 @@
 ichor 1
 name = Missing Teeth
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Half-lit vocal chops skipping through a swung two-step, some hits lost each time around. MIST pulls the chops back into the dark, SKIPS drops more of them, VOWEL turns the throat, RAIN the crackle and wash behind.
 arp.on = On

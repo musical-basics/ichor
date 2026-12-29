@@ -1,6 +1,7 @@
 ichor 1
 name = Pixel Kyoto
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Handheld-console chords: stepped pulse duty, a stair-step triangle underneath and an octave voice flickering at frame rate. DUTY pulse width, FLICKER octave arpeggio, CARTRIDGE bit crush, ECHO fake two-channel echo. Wheel adds vibrato.
 

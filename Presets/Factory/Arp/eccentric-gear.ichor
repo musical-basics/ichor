@@ -1,6 +1,7 @@
 ichor 1
 name = Eccentric Gear
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Dry minimal techno ticks where three wheels turn at once: a 14-step pattern, a 12-step FM accent and a 16-step filter. METAL raises the FM, WEAR the decay, WOBBLE how far the wheels pull, ECHO the short delays.
 arp.on = On

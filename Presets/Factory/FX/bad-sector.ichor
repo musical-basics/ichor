@@ -1,6 +1,7 @@
 ichor 1
 name = Bad Sector
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Hold a key and a damaged drive plays it back: a broken 16th pattern where every step reads another wave, filter and sample rate. CHAOS how far steps stray, CORRUPT bit rot, STUTTER buffer repeats in the gaps, HEAD opens the tone. Wheel pushes the clock to 32nds. Chords work too.
 

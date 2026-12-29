@@ -1,6 +1,7 @@
 ichor 1
 name = Aurora Quay
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Wide trance pluck: a fast filter snap on stacked saws, answered by dotted ping-pong echoes. OPEN raises the filter, LENGTH stretches pluck into chord, ECHO delay level, SPREAD detune. Wheel does the whole build-up in one move.
 

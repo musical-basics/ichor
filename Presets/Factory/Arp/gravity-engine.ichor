@@ -1,6 +1,7 @@
 ichor 1
 name = Gravity Engine
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = The whole chord hammers a 3-3-3-3-4 pulse of bowed and brassy low strings that swells every four bars. TENSION leans into the bow and opens the filter, WEIGHT adds the floor, BITE shortens the strokes, HALL places it on a stage.
 arp.on = On

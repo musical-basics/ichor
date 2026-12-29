@@ -1,6 +1,7 @@
 ichor 1
 name = Strobe Lattice
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Trance pluck: detuned saws snap shut behind a tuned comb that rings like wire. OPEN raises the filter, LENGTH goes from tick to stab, WIRE brings up the comb, SPACE throws dotted echoes, STROBE gates the tail in sixteenths. Wheel stretches the pluck into a sustained lead.
 

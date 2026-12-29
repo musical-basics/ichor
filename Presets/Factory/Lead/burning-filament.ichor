@@ -1,6 +1,7 @@
 ichor 1
 name = Burning Filament
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = Overdriven string through a hot amp and a dark cabinet. GAIN cooks the amp, TONE opens the cabinet, PICK sharpens the attack, SPACE adds echo. Hold a note and raise the wheel: a feedback harmonic blooms over it, wavering, with finger vibrato.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Moon Tide
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Wide square and saw pad that ducks and re-opens on every quarter note, reverb included. TIDE sets how deep it pumps, SHORE opens the filter, SWIRL turns up the phasing, DEPTHS adds space. Wheel opens the filter
 

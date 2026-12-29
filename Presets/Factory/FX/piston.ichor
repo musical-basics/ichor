@@ -1,6 +1,7 @@
 ichor 1
 name = Piston
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Synth kick in tune with the keyboard: C4 is a 65 Hz kick, G3 goes deep, C5 up are toms. PUNCH how snappy the two-octave drop is, CLICK the beater, DRIVE the saturation, LENGTH from tight to a long boom. Velocity hits the click and drive; the wheel adds a room.
 

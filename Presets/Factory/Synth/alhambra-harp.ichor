@@ -1,6 +1,7 @@
 ichor 1
 name = Alhambra Harp
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Nylon harp in a tiled courtyard: strings ring long in the bass, short in the treble. PLUCK fingertip to nail, HARMONIC touches the string at its halfway point, RING decay, COURTYARD reverb. Wheel plays a whispering bisbigliando tremolo.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Bruges Belfry
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Carillon keys: tuned bell partials over a hum note, with the bell's own minor-third overtone on a knob. HAMMER hardness, TIERCE minor-third partial, RING length, TOWER hall. Wheel turns the bell slowly in the wind.
 

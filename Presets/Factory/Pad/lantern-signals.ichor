@@ -1,6 +1,7 @@
 ichor 1
 name = Lantern Signals
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Two gates at once: a sixteen-step saw pattern against a twelve-step glass pattern, so the rhythm only repeats every three bars, over an ungated bed. GATE fades the chopping in, LAMP opens the filter, REPLY raises the glass pattern, ECHO adds delay and hall. Wheel opens the filter
 

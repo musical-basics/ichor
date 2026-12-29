@@ -1,6 +1,7 @@
 ichor 1
 name = Rubber Gasket
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Funk bass with a touch-sensitive wah: the filter opens late like a mouth, so soft notes mumble and hard ones quack. QUACK is how far it opens, CHEW slows the opening from "wak" to "wow", GREASE adds resonance and drive, SWIRL the vintage phaser. Mod wheel holds the filter open for solos.
 

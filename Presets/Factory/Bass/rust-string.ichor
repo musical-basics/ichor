@@ -1,6 +1,7 @@
 ichor 1
 name = Rust String
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Finger-style electric bass with old strings: a bowed-string table plucked and decaying, natural harmonics that shift from note to note, a little skin noise, and a resonant wooden body. PICK goes from fingertip to plectrum, TONE is the passive knob, DAMP the palm, AMP a small tube cabinet. Mod wheel is vibrato.
 

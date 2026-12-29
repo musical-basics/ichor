@@ -1,6 +1,7 @@
 ichor 1
 name = Tunnel Preacher
 category = Bass
+sound = 2
 author = Ichor Factory
 desc = Talking bass that says "yow-wah" on every note, from a voiced wavetable speaking through a two-formant filter that answers a moment later. PHRASE slides along the vowels, PACE steps the speed of speech, THROAT resizes the mouth, GRIT overdrives the voice. Mod wheel bends the vowels by hand.
 

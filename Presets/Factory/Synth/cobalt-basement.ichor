@@ -1,6 +1,7 @@
 ichor 1
 name = Cobalt Basement
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Dry, knocking house chord stab: hollow FM organ glued to a filtered saw. OPEN filter, LENGTH from tick to held, KNOCK wooden front edge, SMOKE echo and room. Wheel is a DJ high-pass.
 

@@ -1,6 +1,7 @@
 ichor 1
 name = Perpetual Gallop
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Full-speed psychedelic gallop, one long and two short, with a resonant zap in every hit and a sync formant that climbs for eight bars. SQUELCH opens the filter, TWIST bends the sync, SNAP the pitch zap, TRAILS the echoes.
 arp.on = On

@@ -1,6 +1,7 @@
 ichor 1
 name = Arc Flash
 category = FX
+sound = 2
 author = Ichor Factory
 desc = Snare that short-circuits into a clap: tuned shell, rattling wires and a four-spark burst. SPARK goes from single crack to clap, SHELL the drum tone, WIRES how long the noise hangs, ROOM the plate. Harder hits crack brighter; the wheel blows the tail up into a driven plate.
 

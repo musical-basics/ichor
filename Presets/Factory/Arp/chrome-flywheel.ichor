@@ -1,6 +1,7 @@
 ichor 1
 name = Chrome Flywheel
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = Driving neon bass: the lowest key pumps the even sixteenths, the rest of the chord answers an octave up. CUTOFF, PUNCH for the envelope snap, GLEAM for the wide upper layer and chorus, TIGHT for the note length.
 arp.on = On

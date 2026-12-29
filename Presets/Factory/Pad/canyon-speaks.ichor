@@ -1,6 +1,7 @@
 ichor 1
 name = Canyon Speaks
 category = Pad
+sound = 2
 author = Ichor Factory
 desc = Two throats passing vowels back and forth: a saw through a talking filter that holds and glides, and a vowel table answering in the other direction. VOWEL turns the mouth by hand, MURMUR sets how much it talks alone, GIANT sets throat size, CANYON adds echo. Wheel moves the vowel
 

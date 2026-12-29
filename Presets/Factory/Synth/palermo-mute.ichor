@@ -1,6 +1,7 @@
 ichor 1
 name = Palermo Mute
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Palm-muted string as a physical model: a pick burst excites a damped comb tuned to every key, so harder picking really is brighter. PALM pressure, PICK attack, WOOD body thunk, SLAP single echo. Wheel lifts the palm.
 

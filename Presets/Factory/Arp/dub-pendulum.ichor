@@ -1,6 +1,7 @@
 ichor 1
 name = Dub Pendulum
 category = Arp
+sound = 2
 author = Ichor Factory
 desc = A few reedy notes thrown into a tape echo that answers in dotted eighths and does most of the playing. THROW is the send, RETURN the feedback up to the edge, TUBE narrows the horn, HAZE the plate. The wheel thins the echoes.
 arp.on = On

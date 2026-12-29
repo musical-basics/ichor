@@ -1,6 +1,7 @@
 ichor 1
 name = Valencia Voltage
 category = Synth
+sound = 2
 author = Ichor Factory
 desc = Plucky hard sync that tears downward on every hit, alternating between two sweep heights. VOLTAGE sweep height, SNAP sweep and note length, JET flanger, ECHO sixteenth bounce. Wheel holds the sync open.
 

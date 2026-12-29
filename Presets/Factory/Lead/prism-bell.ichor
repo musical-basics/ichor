@@ -1,6 +1,7 @@
 ichor 1
 name = Prism Bell
 category = Lead
+sound = 2
 author = Ichor Factory
 desc = FM bell with enough sustain to carry a tune: a 3.5:1 clang splits off the strike and leaves a pure tone. STRIKE sets the FM depth, GLASS adds the high tine, HOLD turns the decay into a sustained lead, SPACE scatters echoes. Wheel shimmers the FM.
 
