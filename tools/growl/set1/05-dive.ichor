@@ -98,10 +98,10 @@ mod13 = env3 -> sub.level : -0.8 aux=macro6
 mod14 = env3 -> filter.cutoff : 0.35 aux=macro6
 mod15 = env3 -> osc1.warp1amt : 0.6 aux=macro6
 mod16 = macro3 -> fx.filter.mix : 0.75
-mod17 = macro3 -> fx.filter.cutoff : 0.1
+mod17 = macro3 -> osc2.level : -0.35
 mod18 = macro7 -> fx.crush.rate : -0.55
 mod19 = macro7 -> fx.crush.bits : -0.35
-mod20 = lfo4 -> filter.cutoff : 0.35 aux=macro8
+mod20 = lfo4 -> filter.cutoff : 0.5 aux=macro8
 mod21 = lfo4 -> fx.util.gain : -0.3 aux=macro8
 mod22 = env4 -> fx.util.gain : 0.41
 mod23 = env2 -> fx.dist2.drive : 0.3
@@ -111,8 +111,8 @@ mod26 = env2 -> fx.filter.cutoff : 0.32
 mod27 = env3 -> fx.filter.cutoff : 0.3 aux=macro6
 mod28 = macro3 -> fx.shift.mix : 0.9
 mod29 = env2 -> fx.shift.freq : 0.16
-mod30 = macro7 -> fx.filter2.cutoff : -0.3
-mod31 = macro3 -> filter.cutoff : 0.17
+mod30 = macro7 -> fx.filter2.cutoff : -0.42
+mod31 = macro3 -> filter.cutoff : 0.28
 mod32 = lfo3 -> filter.cutoff : 0.3 aux=macro4
 
 macro1 = 0.8
@@ -137,7 +137,7 @@ global.glide = 0
 global.bendup = 24
 global.benddown = 24
 global.velsens = 0.2
-global.volume = 0.9
+global.volume = 1.2
 
 fx.order = shift, dist, disp, crush, filter, dist2, eq, filter2, util
 fx.dist.on = On
