@@ -140,6 +140,8 @@ fx.order = dist, filter, dist2, crush, eq, filter2, util
 fx.dist.on = On
 fx.dist.mode = Fuzz
 fx.dist.drive = 0.4
+# this bias balances the fuzz exactly: with any other its gate pops shut 200 ms after the last note
+fx.dist.bias = -0.257
 fx.filter.on = On
 fx.filter.type = BP 24
 fx.filter.cutoff = 260
