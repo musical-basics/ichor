@@ -1,9 +1,12 @@
 // ichor_render: plays patches through the real engine offline.
-//   --params                         list every parameter id, range, default, unit
+//   --params [--json]                list every parameter id, range, default, unit (or full L0 metadata as JSON)
+//   --edit patch --save out.ichor    apply L1 edits without rendering: [--expect id=val] [--set id=val] [--mod-add spec] [--mod-set spec] [--mod-remove spec]
 //   --render patch out.wav [opts]    --notes 60,64,67  --hold 2.0  --tail 2.0  --bpm 120  --vel 0.8  --wheel 0.0  --macro 1=0.8 (repeatable)
 //                                    --seq 36@0:0.4,48@0.5:0.4:1.0   timed notes instead of a chord: note@start:length[:velocity], in seconds
 //                                    --moves file   knobs turned while it plays, one line each: seconds id value (id also bend, -1..1, or wheel, 0..1)
+//                                    --phrase file.json   notes, tempo, tail, macros, wheel/bend/param moves, loop from JSON
 //                                    --loop 16:3    these notes are 16 beats of a song that is looped, three times: the song position goes back to 0 every time
+//                                    --expect id=val  --set id=val  --mod-add spec  --mod-set spec  --mod-remove spec  --save out.ichor
 //   --serve patch [the options of --render]    for programs that try many settings (tools/growl/target.py): stays open, reads one job per line, answers on stdout.
 //                                    First it lists the parameters: id, position 0..1, stepped, choices, name, value; then an empty line. Jobs:
 //                                    render [change<tab>change...]   change: a line of patch text, or @id 0.5 for a position. Answer: number of frames (int32), then stereo float32
@@ -15,6 +18,7 @@
 //                                    in = WAV:   --note n   the note it plays; without it the pitch is looked for
 //                                    --bpm 145  --beats 1  --skip 0   the stretch to read (WAV without --beats: all but silent ends)
 //                                    --frames 64  --osc 1  --into patch.ichor (else a plain patch that sweeps the table)  --name "..."
+#include "cli_lab.h"
 #include "dsp/Engine.h"
 #include "dsp/Resample.h"
 #include <chrono>
@@ -72,12 +76,15 @@ static Audio render(const Patch& p, const std::vector<TimedNote>& notes, double 
     return a;
 }
 
-static void writeWav(const fs::path& f, const Audio& a) {
+static bool writeWav(const fs::path& f, const Audio& a) {
     std::ofstream o(f, std::ios::binary);
+    if (! o) return false;
     auto u32 = [&](uint32_t v) { o.write((char*) &v, 4); }; auto u16 = [&](uint16_t v) { o.write((char*) &v, 2); };
     const uint32_t bytes = (uint32_t) a.l.size() * 6;
     o << "RIFF"; u32(36 + bytes); o << "WAVEfmt "; u32(16); u16(1); u16(2); u32((uint32_t) kSr); u32((uint32_t) kSr * 6); u16(6); u16(24); o << "data"; u32(bytes);
     for (size_t i = 0; i < a.l.size(); ++i) for (float s : { a.l[i], a.r[i] }) { const int v = (int) std::lround(std::clamp(s, -1.f, 1.f) * 8388607.f); o.write((const char*) &v, 3); }
+    o.close();
+    return (bool) o;
 }
 
 // ---- analysis ----
@@ -288,8 +295,8 @@ static std::string line(int i, float norm) {               // as it would stand 
     std::snprintf(b, sizeof b, "%.6g", (double) v); return d.id + " = " + b;
 }
 
-static int serve(const std::string& file, const std::vector<TimedNote>& notes, double length, double bpm, float wheel, const std::vector<Move>& moves) {
-    std::ifstream in(file, std::ios::binary); std::stringstream s; s << in.rdbuf(); const std::string text = s.str(); Patch base; std::string err; if (! base.fromText(text, &err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
+static int serve(const Patch& base, const std::string& text, const std::vector<TimedNote>& notes, double length, double bpm, float wheel, const std::vector<Move>& moves) {
+    std::string err;
     for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i); const float n = toNorm(i, base.values[(size_t) i]);
         std::printf("%s\t%.7f\t%d\t%d\t%s\t%s\n", d.id.c_str(), (double) n, d.stepped() ? 1 : 0, d.choices ? (int) d.choices->size() : 0, d.name.c_str(), formatValue(i, base.values[(size_t) i]).c_str()); }
     std::puts(""); std::fflush(stdout);
@@ -311,42 +318,144 @@ static int serve(const std::string& file, const std::vector<TimedNote>& notes, d
     return 0;
 }
 
+static bool savePatchFile(const std::string& path, const Patch& p, std::string& err) {
+    const std::string text = lab::canonicalPatchText(p);
+    std::ofstream o(path, std::ios::binary);
+    o << text;
+    o.close();
+    if (! o) { err = "cannot write patch file '" + path + "'."; return false; }
+    return true;
+}
+
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
-    if (args.empty()) { std::puts("usage: ichor_render --params | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] [--moves file of lines: seconds id value] [--loop beats:times] | --serve patch [the same options] | --check paths... | --watch paths... | --resample in.ichor|in.wav out.ichor [--osc n] [--note n] [--bpm n] [--beats x] [--skip x] [--frames n] [--vel v] [--wheel v] [--macro n=v] [--sub 1] [--into patch.ichor] [--name \"...\"]"); return 2; }
+    if (args.empty()) { std::puts("usage: ichor_render --params [--json] | --edit patch --save out.ichor [--expect id=v] [--set id=v] [--mod-add spec] [--mod-set spec] [--mod-remove spec] | --render patch out.wav [--notes 60,64] [--hold s] [--tail s] [--bpm n] [--vel v] [--wheel v] [--macro n=v] [--seq note@start:length[:vel],...] [--moves file] [--phrase file.json] [--loop beats:times] [--expect id=v] [--set id=v] [--mod-add spec] [--mod-set spec] [--mod-remove spec] [--save out.ichor] | --serve patch [the same options] | --check paths... | --watch paths... | --resample in.ichor|in.wav out.ichor [--osc n] [--note n] [--bpm n] [--beats x] [--skip x] [--frames n] [--vel v] [--wheel v] [--macro n=v] [--sub 1] [--into patch.ichor] [--name \"...\"]"); return 2; }
     if (args[0] == "--params") {
+        if (args.size() == 2 && args[1] == "--json") {
+            const std::string json = lab::paramsToJson();
+            std::fwrite(json.data(), 1, json.size(), stdout);
+            return 0;
+        }
+        if (args.size() > 1) { std::fprintf(stderr, "unknown option '%s' for --params (expected --json or no arguments).\n", args[1].c_str()); return 2; }
         for (int i = 0; i < kNumParams; ++i) { const auto& d = paramDef(i);
             std::printf("%-22s %-26s %s..%s  default %s%s", d.id.c_str(), d.name.c_str(), d.choices ? "" : formatValue(i, d.min).c_str(), d.choices ? "" : formatValue(i, d.max).c_str(), formatValue(i, d.def).c_str(), d.modulatable ? "" : "  [no mod]");
             if (d.choices) { std::printf("  {"); for (size_t k = 0; k < d.choices->size(); ++k) std::printf("%s%s", k ? ", " : "", (*d.choices)[k].c_str()); std::printf("}"); }
             std::puts(""); }
         return 0;
     }
-    const bool serving = args[0] == "--serve" && args.size() >= 2; if (serving) args.insert(args.begin() + 2, "-");
-    if (serving || (args[0] == "--render" && args.size() >= 3)) {
-        Patch p; std::string err; if (! load(args[1], p, err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
-        std::vector<int> notes { 60 }; std::vector<TimedNote> n; std::vector<Move> moves; double hold = 2, tail = 2, bpm = 120; float vel = 0.8f, wheel = 0; double loop = 0; int passes = 1;
-        for (size_t i = 3; i + 1 < args.size(); i += 2) { const auto& k = args[i]; const auto& v = args[i + 1];
-            if (k == "--notes") { notes.clear(); std::stringstream s(v); for (std::string t; std::getline(s, t, ',');) notes.push_back(std::atoi(t.c_str())); }
-            else if (k == "--macro") { const int m = std::atoi(v.c_str()); const auto eq = v.find('='); if (m < 1 || m > kNumMacro || eq == std::string::npos) { std::fputs("--macro wants n=value, n from 1 to 8\n", stderr); return 2; } p.values[(size_t) P::macro(m - 1)] = std::clamp((float) std::atof(v.c_str() + eq + 1), 0.f, 1.f); }
-            else if (k == "--seq") { std::stringstream s(v); for (std::string t; std::getline(s, t, ',');) { int note; double on, len; float vv = -1; if (std::sscanf(t.c_str(), "%d@%lf:%lf:%f", &note, &on, &len, &vv) < 3) { std::fprintf(stderr, "bad --seq entry '%s'\n", t.c_str()); return 2; } n.push_back({ on, on + len, note, vv }); } }
-            else if (k == "--moves") {
-                std::ifstream in(v); if (! in) { std::fprintf(stderr, "cannot read %s\n", v.c_str()); return 1; }
-                for (std::string line; std::getline(in, line);) {
-                    std::stringstream s(line); double at; std::string id, value; if (! (s >> at >> id) || ! std::getline(s >> std::ws, value)) { if (line.empty()) continue; std::fprintf(stderr, "--moves wants lines of: seconds id value; not '%s'\n", line.c_str()); return 2; }
-                    const int i = id == "bend" ? -1 : (id == "wheel" ? -2 : paramIndex(id)); const auto x = i >= 0 ? parseValue(i, value) : std::optional<float>((float) std::atof(value.c_str()));
-                    if ((i == -1 && id != "bend") || ! x) { std::fprintf(stderr, "--moves: unknown id or value in '%s'\n", line.c_str()); return 2; }
-                    moves.push_back({ at, i, *x });
+    const bool editing = args[0] == "--edit" && args.size() >= 2;
+    const bool serving = args[0] == "--serve" && args.size() >= 2;
+    if (editing || serving) args.insert(args.begin() + 2, "-");
+    if (editing || serving || (args[0] == "--render" && args.size() >= 3)) {
+        std::ifstream rawIn(args[1], std::ios::binary);
+        std::stringstream rawStream; rawStream << rawIn.rdbuf();
+        if (! rawIn) { std::fprintf(stderr, "cannot read file '%s'.\n", args[1].c_str()); return 1; }
+        const std::string rawText = rawStream.str();
+        Patch loaded; std::string err;
+        if (! loaded.fromText(rawText, &err)) { std::fprintf(stderr, "%s", err.c_str()); return 1; }
+
+        std::vector<int> notes { 60 }; std::vector<TimedNote> n; std::vector<Move> moves;
+        double hold = 2, tail = 2, bpm = 120; float vel = 0.8f, wheel = 0; double loop = 0; int passes = 1;
+        std::vector<lab::ExpectOp> expects;
+        std::vector<lab::EditOp> edits;
+        std::vector<std::pair<int, float>> macroOverrides;
+        std::string savePath;
+
+        for (size_t i = 3; i < args.size(); i += 2) {
+            const auto& k = args[i];
+            if (i + 1 >= args.size()) { std::fprintf(stderr, "option '%s' requires a value.\n", k.c_str()); return 2; }
+            const auto& v = args[i + 1];
+            if (k == "--expect") {
+                std::string id, val;
+                if (! lab::splitKeyValue(v, id, val, err, "--expect")) { std::fprintf(stderr, "%s\n", err.c_str()); return 2; }
+                expects.push_back({ std::move(id), std::move(val) });
+            } else if (k == "--set") {
+                std::string id, val;
+                if (! lab::splitKeyValue(v, id, val, err, "--set")) { std::fprintf(stderr, "%s\n", err.c_str()); return 2; }
+                edits.push_back({ lab::EditOp::Kind::Set, std::move(id), std::move(val) });
+            } else if (k == "--mod-add") {
+                edits.push_back({ lab::EditOp::Kind::ModAdd, {}, v });
+            } else if (k == "--mod-set") {
+                edits.push_back({ lab::EditOp::Kind::ModSet, {}, v });
+            } else if (k == "--mod-remove") {
+                edits.push_back({ lab::EditOp::Kind::ModRemove, {}, v });
+            } else if (k == "--save") {
+                savePath = v;
+            } else if (editing) {
+                std::fprintf(stderr, "option '%s' is not valid for --edit.\n", k.c_str()); return 2;
+            } else if (k == "--notes") {
+                notes.clear(); std::stringstream s(v); for (std::string t; std::getline(s, t, ',');) notes.push_back(std::atoi(t.c_str()));
+            } else if (k == "--macro") {
+                const int m = std::atoi(v.c_str()); const auto eq = v.find('=');
+                if (m < 1 || m > kNumMacro || eq == std::string::npos) { std::fputs("--macro wants n=value, n from 1 to 8.\n", stderr); return 2; }
+                macroOverrides.push_back({ m - 1, std::clamp((float) std::atof(v.c_str() + eq + 1), 0.f, 1.f) });
+            } else if (k == "--seq") {
+                std::stringstream s(v);
+                for (std::string t; std::getline(s, t, ',');) {
+                    int note; double on, len; float vv = -1;
+                    if (std::sscanf(t.c_str(), "%d@%lf:%lf:%f", &note, &on, &len, &vv) < 3) { std::fprintf(stderr, "bad --seq entry '%s'.\n", t.c_str()); return 2; }
+                    n.push_back({ on, on + len, note, vv });
                 }
-                std::stable_sort(moves.begin(), moves.end(), [](const Move& a, const Move& b) { return a.at < b.at; });
-            }
-            else if (k == "--loop") { if (std::sscanf(v.c_str(), "%lf:%d", &loop, &passes) != 2 || loop <= 0 || passes < 1) { std::fputs("--loop wants beats:times\n", stderr); return 2; } }
-            else if (k == "--hold") hold = std::atof(v.c_str()); else if (k == "--tail") tail = std::atof(v.c_str()); else if (k == "--bpm") bpm = std::atof(v.c_str());
-            else if (k == "--vel") vel = (float) std::atof(v.c_str()); else if (k == "--wheel") wheel = (float) std::atof(v.c_str()); }
+            } else if (k == "--moves") {
+                std::ifstream in(v); if (! in) { std::fprintf(stderr, "cannot read '%s'.\n", v.c_str()); return 1; }
+                for (std::string ln; std::getline(in, ln);) {
+                    std::stringstream s(ln); double at; std::string id, value;
+                    if (! (s >> at >> id) || ! std::getline(s >> std::ws, value)) {
+                        if (ln.empty()) continue;
+                        std::fprintf(stderr, "--moves wants lines of: seconds id value; not '%s'.\n", ln.c_str()); return 2;
+                    }
+                    const int idx = id == "bend" ? -1 : (id == "wheel" ? -2 : paramIndex(id));
+                    const auto x = idx >= 0 ? parseValue(idx, value) : std::optional<float>((float) std::atof(value.c_str()));
+                    if ((idx == -1 && id != "bend") || ! x) { std::fprintf(stderr, "--moves: unknown id or value in '%s'.\n", ln.c_str()); return 2; }
+                    moves.push_back({ at, idx, *x });
+                }
+            } else if (k == "--phrase") {
+                std::ifstream in(v, std::ios::binary);
+                if (! in) { std::fprintf(stderr, "cannot read phrase file '%s'.\n", v.c_str()); return 1; }
+                std::stringstream ps; ps << in.rdbuf();
+                lab::PhraseData ph;
+                if (! lab::parsePhraseJson(ps.str(), ph, err)) { std::fprintf(stderr, "%s: %s\n", v.c_str(), err.c_str()); return 2; }
+                if (ph.hasBpm) bpm = ph.bpm;
+                if (ph.hasTail) tail = ph.tail;
+                if (ph.hasVel) vel = ph.vel;
+                if (ph.hasWheel) wheel = ph.wheel;
+                if (ph.hasLoop) { loop = ph.loopBeats; passes = ph.loopPasses; }
+                for (const auto& [m, mv] : ph.macros) macroOverrides.push_back({ m, mv });
+                for (const auto& pn : ph.notes) n.push_back({ pn.on, pn.off, pn.note, pn.vel });
+                for (const auto& pm : ph.moves) moves.push_back({ pm.at, pm.param, pm.value });
+            } else if (k == "--loop") {
+                if (std::sscanf(v.c_str(), "%lf:%d", &loop, &passes) != 2 || loop <= 0 || passes < 1) { std::fputs("--loop wants beats:times.\n", stderr); return 2; }
+            } else if (k == "--hold") { hold = std::atof(v.c_str()); }
+            else if (k == "--tail") { tail = std::atof(v.c_str()); }
+            else if (k == "--bpm") { bpm = std::atof(v.c_str()); }
+            else if (k == "--vel") { vel = (float) std::atof(v.c_str()); }
+            else if (k == "--wheel") { wheel = (float) std::atof(v.c_str()); }
+            else { std::fprintf(stderr, "unknown option '%s'.\n", k.c_str()); return 2; }
+        }
+
+        if (editing && savePath.empty()) { std::fputs("--edit requires --save FILE.\n", stderr); return 2; }
+
+        Patch edited;
+        if (! lab::applyEdits(loaded, edited, expects, edits, err)) { std::fprintf(stderr, "%s\n", err.c_str()); return 1; }
+
+        if (! savePath.empty()) {
+            if (! savePatchFile(savePath, edited, err)) { std::fprintf(stderr, "%s\n", err.c_str()); return 1; }
+        }
+        if (editing) return 0;
+
+        Patch p = edited;
+        for (const auto& [m, mv] : macroOverrides) p.values[(size_t) P::macro(m)] = mv;
+        std::stable_sort(moves.begin(), moves.end(), [](const Move& a, const Move& b) { return a.at < b.at; });
+
         if (n.empty()) for (int x : notes) n.push_back({ 0, hold, x, vel });
         if (loop > 0) { const auto once = n; for (int q = 1; q < passes; ++q) for (auto x : once) { const double by = std::lround(q * loop * 60 / bpm * kSr) / kSr; x.on += by; x.off += by; n.push_back(x); } }
         double end = 0; for (auto& x : n) { end = std::max(end, x.off); if (x.vel < 0) x.vel = vel; }
-        if (serving) return serve(args[1], n, end + tail, bpm, wheel, moves);
-        const auto a = render(p, n, end + tail, bpm, wheel, false, moves, loop); writeWav(args[2], a);
+        if (serving) {
+            const bool modified = ! edits.empty() || ! macroOverrides.empty();
+            return serve(p, modified ? lab::canonicalPatchText(p) : rawText, n, end + tail, bpm, wheel, moves);
+        }
+        const auto a = render(p, n, end + tail, bpm, wheel, false, moves, loop);
+        if (! writeWav(args[2], a)) { std::fprintf(stderr, "cannot write '%s'.\n", args[2].c_str()); return 1; }
         std::printf("%s: %.1f%% of realtime, limiter %.1f dB\n", args[2].c_str(), a.cpu * 100, gainToDb(a.minLimiter));
         return 0;
     }
