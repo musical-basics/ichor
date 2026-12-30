@@ -4,10 +4,12 @@ A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, unive
 
 * **Three wavetable oscillators**, each with its own table (52 to choose from), two warp slots (25 modes including sync, FM, AM and RM between
   oscillators), 16-voice unison and **its own filter** (24 types), plus sub, noise and a main filter
-* **4 envelopes, 8 drawable LFOs, 8 macros**, velocity, wheel, aftertouch and more, through a 32-slot matrix. Drag a source onto any control; almost every
+* **4 envelopes, 8 drawable LFOs, 4 step patterns, 8 macros**, velocity, wheel, aftertouch and more, through a 32-slot matrix. Drag a source onto any control; almost every
   parameter is a destination, including FX, LFO rates, envelope times and the matrix amounts themselves
 * **Resampling**: `ichor_render --resample` turns a sound, effects included, into a wavetable that is saved inside the new sound
-* **17 effects**, reorderable: hyper/dimension, two distortions, bitcrusher, two filters, disperser, flanger, phaser, chorus, frequency shifter, tremolo/gate, compressor/multiband,
+* **Step patterns** that move with every hit, inside a note or with the song, so that no two hits of a phrase sound the same, and glide where you want them to
+* **19 effects**, reorderable: hyper/dimension, two distortions, a three-stage **Grinder** with a filter and a multiband compressor between the stages, a **Mouth** whose shapes
+  stand in an order of your own, bitcrusher, two filters, disperser, flanger, phaser, chorus, frequency shifter, tremolo/gate, compressor/multiband,
   delay, reverb, EQ, utility
 * **Arpeggiator** with ten modes and a 32-step pattern editor
 * **130 factory presets**: basses, leads, synths, pads, arps, FX, each with four named macros

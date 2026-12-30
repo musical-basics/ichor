@@ -12,7 +12,7 @@ cp Presets/Factory/Bass/sump-growler.ichor "$W/"
 
 ### 1. Export the L0 parameter catalog (`--params --json`)
 
-Lists every parameter (428 total, `version: 2`, `sound_version: 2`) with `id`, `name`, `group`, `type`, `range`, `step`, `default`, `unit`, `origin`, `reference`, `scale` (`linear`/`log`/`pow`/`int`/`choice`/`bool` + formula), `choices`, `modulatable`, plus top-level `mod_sources` and `fx_units`. Plain `--params` keeps its text output unchanged.
+Lists every parameter (487 total, `version: 3`, `sound_version: 2`; the first 428 are those of 1.1.4 in the same order) with `id`, `name`, `group`, `type`, `range`, `step`, `default`, `unit`, `origin`, `reference`, `scale` (`linear`/`log`/`pow`/`int`/`choice`/`bool` + formula), `choices`, `modulatable`, plus top-level `mod_sources` and `fx_units`. Plain `--params` keeps its text output unchanged.
 
 ```sh
 "$R" --params --json > "$W/params.json"
@@ -80,3 +80,9 @@ Edits (`--set`, `--mod-*`) are saved to `--save` while phrase `macros` and `--ma
   --expect global.volume=-5.9dB --set global.volume=-3.5dB \
   --save "$W/sump-louder.ichor"
 ```
+
+## Three things that are easy to get wrong
+
+* **`FM Noise` needs the noise switched on.** The warp takes its signal from the noise section: with `noise.on = Off` it does nothing at all. Use `noise.on = On` with `noise.level = 0` when only the warp should hear it. The same holds for FM and RM from another oscillator: it has to be on, its level does not matter.
+* **`fx.comp.low`, `mid` and `high` are levels in dB, not depths.** They turn the three bands up or down after the compressor. How hard it works is `ratio` and `thresh`.
+* **Repeating a phrase with step patterns** (since 1.2.0): a pattern moved by `Hits` counts through the phrase. `stepN.restart` decides when it begins again; for a loop of 4 bars take 1, 2 or 4 bars.

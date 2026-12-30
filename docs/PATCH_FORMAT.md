@@ -25,7 +25,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   `osc.semi` spans 24 semitones, so exactly +12 st is amount 0.5. `osc.fine` spans 200 cents. `osc.octave` spans 8 octaves.
   Whole-step parameters (`octave`, `semi`, `transpose`) snap while modulated. For smooth pitch moves (808 and kick drops, risers, dives) use
   `oscN.pitch` or `global.pitch` (everything, sub included): both span 96 semitones, so +12 st is amount 0.125 and -24 st is -0.25.
-* Sources: `env1..4 lfo1..8 macro1..8 velocity note modwheel pitchbend aftertouch random alternate constant`.
+* Sources: `env1..4 lfo1..8 step1..4 macro1..8 velocity note modwheel pitchbend aftertouch random alternate constant`.
   `note` is (key-60)/60, -1..1. `random` is a new value per note (see `global.vary`). `alternate` flips 0/1 every note.
 * Destinations: any parameter id except those marked not modulatable (tables, polyphony, voice/glide modes, bend ranges, arp on/latch/pattern, limiter).
   Matrix amounts themselves are destinations. They run -1..1, so `mod = macro1 -> amt3 : 0.5` moves slot 3's amount by up to 1.0.
@@ -37,7 +37,15 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
 * `arp.steps = x:1:0 x:0.6:12 -:0:0 t:1:0 ...` up to 32 steps: `x` play, `-` rest, `t` play and tie into next; velocity; semitones. Needs `arp.pattern = On`.
 * `fx.order = dist, eq, reverb` units not listed follow in default order. Since 1.1.3 there are a second distortion (`dist2`) and a second
   filter (`filter2`), with the same parameters as the first ones, and a disperser (`disp`),
-  in the default order `filter, disp, dist2, filter2`.
+  in the default order `filter, disp, dist2, filter2`. Since 1.2.0 there are a formant filter (`mouth`) and three stages of dirt in one unit (`grind`), between
+  `disp` and `dist2`: `filter, disp, mouth, grind, dist2, filter2`. What they do: [fx_drive.md](fx_drive.md).
+* `stepN.values = 1 ~0.5 0 0.25` (N = 1 to 4, since 1.2.0) is a step pattern, a source for the matrix like an LFO: up to 32 values 0..1; `~` in front: the step glides to
+  its value from the one before it. Steps that are not listed are 0. All four patterns run whether or not something uses them; with no route they change nothing.
+  - `stepN.clock` says what moves it. `Hits`: every hit takes the next step (a chord is one hit, a legato note is none), so hit 1, 2, 3 ... of a phrase each get their own value.
+    `Note`: the steps run in time from the start of the note, again and again. `Note Once`: the same, but the last step stays. `Song`: they follow the song position.
+  - `stepN.length` 1 to 32 steps. `stepN.div` is how long a step lasts; with `Hits` it is how long the glide may take. `stepN.glide` is the part of that time a gliding step needs.
+  - `stepN.restart` (`Never`, `1 Bar`, `2 Bars`, `4 Bars`, `8 Bars`), with `Hits` only: the first hit after so many bars of the song takes step 1 again, so that a loop always sounds the same.
+    Bars have four beats. With the song stopped, hits are counted from the first note after silence.
 * `oscN.owntable = Sump r2 | 64x460 | AAEC...` is a wavetable that belongs to this sound; the oscillator plays it while `oscN.own = On`
   (off: the table chosen in `oscN.table`; the own table stays in the file). It is one line, typically 60 to 80 KB for a growl in 64 frames, at most 175 KB.
   - `64x460`: frames (1 to 64) x harmonics per frame (1 to 1023). Harmonics above the last audible one of a frame are not stored.

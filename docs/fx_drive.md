@@ -35,6 +35,30 @@ LP-BP-HP: 0 % low-pass, 50 % band-pass, 100 % high-pass. Q: 0.5 to 10. OUT only 
 
 Mode changes fade over about 18 ms. Audio-rate mode modulation will not work; stepped mode LFOs will.
 
+## Mouth (`fx.mouth.*`, since 1.2.0)
+
+Five peaks where a mouth puts them, plus the chest below 170 Hz. Up to eight shapes stand in an order of your own (`shape1` .. `shape8`, the first `count` are used).
+
+* MOVE (`clock`): `Position`: POSITION travels through the order by hand or by the matrix. `Hits`: every hit takes the next shape. `Note`, `Note Once`, `Song`: a new shape every
+  STEP, from the start of the note or with the song. POSITION is added in all of them. RESTART: as for step patterns ([PATCH_FORMAT.md](PATCH_FORMAT.md)).
+* GLIDE: the part of a step (with `Hits`: of STEP) that goes by on the way to the next shape. 0 jumps within a few milliseconds, 1 never stands still.
+* Shapes: `M OO UH OH AW AH A EH IH EE ER TEETH`. Dark to bright, more or less in this order. The first three peaks of the vowels are averages of men's voices from Peterson and Barney
+  (1952, JASA 24); the upper two, all levels and widths, M and TEETH are ours. All shapes are equally loud on a clipped sawtooth within 2 dB, only M is 4 dB quieter.
+* THROAT moves all peaks together, in semitones: down is a bigger animal. SHARP: 0 a hint of a vowel, 1 whistling peaks. DRIVE distorts before the filter: a mouth only shapes what is there.
+  BODY: how much of the chest comes through; at 0 the sound is thin.
+* It costs 0.1 % of a core. Everything after it brightens or flattens the vowel: put the Grinder behind it for teeth, in front of it for clear words.
+
+## Grinder (`fx.grind.*`, since 1.2.0)
+
+Three stages of dirt in a row, each with a mode from the table above or Off, and between two of them a filter and a compressor in three bands (up to 240 Hz, up to 2.4 kHz, above).
+
+* The filter (Peak, Band, Notch, Low, High) decides what the next stage bites on. Move FREQ, not the drives: that is what makes dirt talk. SPREAD puts the second filter so many semitones
+  above or below the first. A stage that is Off leaves out the filter in front of it.
+* UP lifts what is quiet, DOWN presses what is loud, both between the stages. A sound with 32 dB between loud and quiet parts comes out with 20 (UP 1), 22 (DOWN 1) or 10 (both). TIME: long
+  breathes, short chews. TILT: high band up, low band down, or the other way round.
+* KEEP LOW: everything below goes past all of it, so a bass keeps its weight and its phase. With a sub of its own underneath, 80 Hz and a little EQ around 110 Hz work.
+* It is level matched like the Distortion. It costs 1.9 % of a core, more than any other effect here: one is enough for a sound.
+
 ## Bitcrusher (`fx.crush.*`)
 
 * BITS is continuous, so it can be swept. From 5 bits up, anything quieter than half a step drops out. Towards 1-2 bits the

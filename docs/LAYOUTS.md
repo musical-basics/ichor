@@ -14,9 +14,10 @@ All five layouts drive the same synth, so each must reach **everything**, in how
 * Main filter: on, type, graph, cutoff, res, drive, var, mix, key
 * Envelopes 1-4: graph plus delay/attack/hold/decay/sustain/release (curves can be graph-only)
 * LFOs 1-8: editor, rate/sync, mode, phase, delay, rise, smooth
-* All mod-source chips (envelopes, LFOs, velocity, note, wheel, bend, aftertouch, random, alternate, constant) reachable for dragging while the
+* Step patterns 1-4: editor, move by, step length, number of steps, glide, restart (`StepsPanel` has everything in one piece)
+* All mod-source chips (envelopes, LFOs, step patterns, velocity, note, wheel, bend, aftertouch, random, alternate, constant) reachable for dragging while the
   oscillators and filters are visible; macros 1-8 (knob, name, chip)
-* Matrix, FX order plus every FX unit's panel (use EqView for the EQ and FilterView for the FX filter where there is room)
+* Matrix, FX order plus every FX unit's panel (use EqView for the EQ, FilterView for the FX filter, MouthView for the Mouth and GrindView for the Grinder where there is room; the eight shapes of the Mouth are not in its panel: MouthShapes)
 * Arpeggiator: on, mode, rate, gate, octaves, swing, latch, pattern, length, velocity amount, chance, transpose, step editor
 * Global: volume, polyphony, voice mode, glide + glide mode, bend up/down, velocity sensitivity, tune, transpose, limiter, vary
 * PresetBar + PresetBrowser, LayoutSwitcher (always visible), meter, keyboard
