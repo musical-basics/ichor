@@ -1,0 +1,428 @@
+59109 Chorus Division
+67760 Chorus Mix
+2241804 Chorus Rate
+2294471 Chorus Sync
+2314654 Chorus Tone
+2998121 Mod 1 Amount
+2998122 Mod 2 Amount
+2998123 Mod 3 Amount
+2998124 Mod 4 Amount
+2998125 Mod 5 Amount
+2998126 Mod 6 Amount
+2998127 Mod 7 Amount
+2998128 Mod 8 Amount
+2998129 Mod 9 Amount
+3920640 Equalizer High Freq
+3934215 Equalizer High Gain
+4344770 Equalizer High Type
+8377115 Bitcrusher Jitter
+22622812 Sub Semitone
+43941774 Bitcrusher On
+56682519 Chorus Depth
+64866903 Env 2 Attack Curve
+65401413 Equalizer On
+66013135 Utility Gain
+69275915 Chorus On
+80520049 Env 2 Attack
+87391263 LFO 2 Smooth
+91210247 Osc C Filter Cutoff
+92941799 Mod 10 Amount
+92941800 Mod 11 Amount
+92941801 Mod 12 Amount
+92941802 Mod 13 Amount
+92941803 Mod 14 Amount
+92941804 Mod 15 Amount
+92941805 Mod 16 Amount
+92941806 Mod 17 Amount
+92941807 Mod 18 Amount
+92941808 Mod 19 Amount
+92941830 Mod 20 Amount
+92941831 Mod 21 Amount
+92941832 Mod 22 Amount
+92941833 Mod 23 Amount
+92941834 Mod 24 Amount
+92941835 Mod 25 Amount
+92941836 Mod 26 Amount
+92941837 Mod 27 Amount
+92941838 Mod 28 Amount
+92941839 Mod 29 Amount
+92941861 Mod 30 Amount
+92941862 Mod 31 Amount
+92941863 Mod 32 Amount
+105069075 Osc C Unison Detune
+133110146 FX Filter Mix
+133114822 FX Filter Resonance
+133118541 FX Filter Variation
+146889157 Env 3 Release Curve
+149526814 Sub Octave
+150754356 Env 2 Decay Curve
+165781906 Osc C Filter On
+183491635 LFO 3 Delay
+183667632 Distortion Mix
+183669922 Distortion Output
+186617843 Env 4 Decay
+186626492 Env 4 Delay
+194653227 LFO 3 Phase
+197435539 Phaser Frequency
+197777147 Phaser Rate
+197829814 Phaser Sync
+211508346 LFO 7 Smooth
+211527425 Arp Use Step Pattern
+212114937 FX Filter On
+277821423 Sub Pan
+278830839 Osc C Unison Blend
+280860720 Osc C Filter Drive
+282782534 Osc C Filter Type
+287873578 Osc C Level
+291637281 Osc C Phase
+291684838 Osc C Pitch
+293712111 Osc C Route
+295123572 Osc C Wavetable
+297909583 Osc C Warp 1 Mode
+297909584 Osc C Warp 2 Mode
+298134636 Osc C Unison Width
+307136255 Env 3 Release
+318878764 Delay Feedback
+326042744 LFO 8 Delay
+326800008 Flanger On
+332100528 Noise Level
+337204336 LFO 8 Phase
+337939061 Noise Route
+342361586 Noise Width
+348428906 Arp Transpose
+351350913 Reverb Mod Depth
+370871467 Polyphony
+402880990 Distortion Drive
+411111772 Distortion Filter Morph
+416255386 Glide Time
+418123722 Osc C Octave
+424488245 Master Pitch
+451328965 Master Volume
+469540216 Env 1 Attack Curve
+485193362 Env 1 Attack
+492064576 LFO 1 Smooth
+495883560 Osc B Filter Cutoff
+507387520 Freq Shifter Stereo Offset
+509742388 Osc B Unison Detune
+516304857 Delay High Cut
+522275657 Flanger Rate
+522328324 Flanger Sync
+551562470 Env 2 Release Curve
+555427669 Env 1 Decay Curve
+555500570 Equalizer Mid Freq
+555514145 Equalizer Mid Gain
+555967921 LFO 1 Delay
+559094129 Env 2 Decay
+559102778 Env 2 Delay
+567129513 LFO 1 Phase
+570455219 Osc B Filter On
+573647491 Equalizer Low Q
+573670927 Equalizer Mid Q
+593286889 Filter Keytrack
+593288934 Filter Mix
+593293610 Filter Resonance
+593297329 Filter Variation
+599149626 Reverb Decay
+599314665 Equalizer High Q
+599746748 Osc C Unison Voices
+604991267 Filter Cutoff
+616181659 LFO 6 Smooth
+616817222 Reverb Width
+623300949 Delay Mix
+625598476 Utility Mix
+625601101 Utility Pan
+645722125 Freq Shifter Feedback
+647165440 Env 4 Release
+649991773 Output Limiter
+651307125 Osc A Unison Blend
+653091903 LFO 1 Division
+653337006 Osc A Filter Drive
+654015424 LFO 2 Division
+654938945 LFO 3 Division
+655258820 Osc A Filter Type
+655862466 LFO 4 Division
+656051566 Flanger Feedback
+656785987 LFO 5 Division
+657709508 LFO 6 Division
+658633029 LFO 7 Division
+659556550 LFO 8 Division
+660349864 Osc A Level
+664113567 Osc A Phase
+664161124 Osc A Pitch
+666188397 Osc A Route
+667599858 Osc A Wavetable
+668361402 Phaser On
+670385869 Osc A Warp 1 Mode
+670385870 Osc A Warp 2 Mode
+670610922 Osc A Unison Width
+694851158 Sub Level
+698519030 LFO 6 Delay
+700689691 Sub Route
+701385331 Sub Shape
+709680622 LFO 6 Phase
+712843206 Delay On
+738209742 Arp On
+749711098 Arp Gate
+749902802 Arp Mode
+810676256 Phaser Feedback
+819937641 Velocity Sensitivity
+822797035 Osc B Octave
+887782108 Reverb Mix
+900556873 Osc A Filter Cutoff
+911045355 Hyper / Dimension Dimension Size
+914415701 Osc A Unison Detune
+918769589 LFO 1 Mode
+918905586 LFO 1 Rate
+918913243 LFO 1 Rise
+918958253 LFO 1 Sync
+947103746 Compressor On
+947398740 LFO 2 Mode
+947534737 LFO 2 Rate
+947542394 LFO 2 Rise
+947587404 LFO 2 Sync
+954326791 FX Filter Cutoff
+956235783 Env 1 Release Curve
+956736931 Arp Chance
+966465595 Osc A On
+966495386 Osc B On
+966525177 Osc C On
+975128532 Osc A Filter On
+976027891 LFO 3 Mode
+976163888 LFO 3 Rate
+976171545 LFO 3 Rise
+976216555 LFO 3 Sync
+979559193 Env 1 Sustain
+1004420061 Osc B Unison Voices
+1004657042 LFO 4 Mode
+1004793039 LFO 4 Rate
+1004800696 LFO 4 Rise
+1004845706 LFO 4 Sync
+1012633995 Noise Keytrack
+1012638665 Noise Pan
+1020669160 Compressor Threshold
+1020854972 LFO 5 Smooth
+1033286193 LFO 5 Mode
+1033422190 LFO 5 Rate
+1033429847 LFO 5 Rise
+1033474857 LFO 5 Sync
+1059444628 Filter Drive
+1060231446 Osc A Fine
+1060233109 Osc A Filter Keytrack
+1060235154 Osc A Filter Mix
+1060581249 Osc A Phase Random
+1060614858 Osc A Semitone
+1061915344 LFO 6 Mode
+1062051341 LFO 6 Rate
+1062058998 LFO 6 Rise
+1062104008 LFO 6 Sync
+1065737701 Macro 1
+1065737702 Macro 2
+1065737703 Macro 3
+1065737704 Macro 4
+1065737705 Macro 5
+1065737706 Macro 6
+1065737707 Macro 7
+1065737708 Macro 8
+1070995316 LFO 4 Delay
+1080690699 Tremolo / Gate On
+1082156908 LFO 4 Phase
+1088860597 Osc B Fine
+1088862260 Osc B Filter Keytrack
+1088864305 Osc B Filter Mix
+1089210400 Osc B Phase Random
+1089244009 Osc B Semitone
+1090544495 LFO 7 Mode
+1090680492 LFO 7 Rate
+1090688149 LFO 7 Rise
+1090733159 LFO 7 Sync
+1117489748 Osc C Fine
+1117491411 Osc C Filter Keytrack
+1117493456 Osc C Filter Mix
+1117839551 Osc C Phase Random
+1117873160 Osc C Semitone
+1119173646 LFO 8 Mode
+1119309643 LFO 8 Rate
+1119317300 LFO 8 Rise
+1119362310 LFO 8 Sync
+1130892432 Phaser Stages
+1131022163 Phaser Stereo Phase
+1145342010 Flanger Delay
+1145346426 Flanger Depth
+1179934382 Transpose
+1209260848 FX Filter Drive
+1212009813 Arp Pattern Length
+1212311536 Filter Type
+1227470348 Osc A Octave
+1255887949 Sub On
+1260535054 Voice Mode
+1260749667 Master Tune
+1266064405 Filter On
+1279591731 Noise On
+1289146341 Tremolo / Gate Division
+1289154992 Tremolo / Gate Mix
+1298113982 Hyper / Dimension Rate
+1309104335 Tremolo / Gate Mode
+1309240332 Tremolo / Gate Rate
+1309292999 Tremolo / Gate Sync
+1319588378 Env 2 Sustain
+1327160262 Noise Tone
+1327169934 Noise Type
+1342655302 Bend Down
+1359601515 Compressor Multiband
+1362193037 Bitcrusher Mix
+1391840022 Phaser Division
+1391848673 Phaser Mix
+1398400997 Distortion Bias
+1398528932 Distortion Filter Freq
+1398734543 Distortion Mode
+1403003925 Env 4 Attack Curve
+1409093374 Osc A Unison Voices
+1409654914 Arp Rate
+1418657071 Env 4 Attack
+1425467125 Bitcrusher Bit Depth
+1425528285 LFO 4 Smooth
+1425936079 Bitcrusher Sample Rate
+1426008929 Bitcrusher Tone
+1428070144 Freq Shifter Frequency
+1428275755 Freq Shifter Mode
+1442925969 Compressor Low Band Gain
+1442926725 Compressor Mid Band Gain
+1442926745 Compressor Mix
+1443471602 LFO 2 Delay
+1446597810 Env 3 Decay
+1446606459 Env 3 Delay
+1454633194 LFO 2 Phase
+1483385183 Reverb On
+1488891378 Env 4 Decay Curve
+1498235770 Arp Pattern Velocity Amount
+1513555849 Env 1 Hold
+1518803047 Freq Shifter On
+1528215604 Arp Octaves
+1530027784 Compressor Ratio
+1538810806 Osc B Unison Blend
+1540840687 Osc B Filter Drive
+1540855048 Flanger Division
+1540863699 Flanger Mix
+1542185000 Env 2 Hold
+1542762501 Osc B Filter Type
+1547853545 Osc B Level
+1549925719 Hyper / Dimension Detune
+1551617248 Osc B Phase
+1551664805 Osc B Pitch
+1553403442 Hyper / Dimension Dimension Mix
+1553692078 Osc B Route
+1555103539 Osc B Wavetable
+1557889550 Osc B Warp 1 Mode
+1557889551 Osc B Warp 2 Mode
+1558114603 Osc B Unison Width
+1570814151 Env 3 Hold
+1584884676 Compressor Release
+1586022711 LFO 7 Delay
+1588961313 Flanger Stereo Phase
+1591932117 Delay Low Cut
+1597184303 LFO 7 Phase
+1599443302 Env 4 Hold
+1622050329 Osc C Warp 1 Amount
+1622080120 Osc C Warp 2 Amount
+1632635374 Reverb Low Cut
+1644244454 Osc C Keytrack
+1659617563 Env 3 Sustain
+1668492811 Distortion On
+1693346365 Glide Mode
+1715133873 Chorus Feedback
+1751165536 Reverb Damping Freq
+1751620481 Reverb Size
+1751665338 Reverb Type
+1757021242 Chorus Delay 1
+1757021243 Chorus Delay 2
+1770825205 Arp Latch
+1774561533 Env 1 Release
+1777935023 Arp Swing
+1780869346 Compressor Makeup Gain
+1780906757 Compressor High Band Gain
+1800926628 Distortion Filter Position
+1807677238 Env 3 Attack Curve
+1818563834 Osc B Warp 1 Amount
+1818593625 Osc B Warp 2 Amount
+1819074096 Env 1 Decay
+1819082745 Env 1 Delay
+1823310856 Phaser Depth
+1823330384 Env 3 Attack
+1828466752 Reverb Predelay
+1830201598 LFO 3 Smooth
+1840757959 Osc B Keytrack
+1842985406 Hyper / Dimension Mix
+1864548075 Compressor Attack
+1889699492 Env 4 Release Curve
+1893564691 Env 3 Decay Curve
+1918931223 Tremolo / Gate Depth
+1920798354 Utility Bass Mono Freq
+1929840189 Hyper / Dimension On
+1932858869 Tremolo / Gate Shape
+1947769892 Tremolo / Gate Stereo Phase
+1954318681 LFO 8 Smooth
+1958498997 LFO 5 Delay
+1969660589 LFO 5 Phase
+1979154644 FX Filter Type
+1985735892 Freq Shifter Mix
+1993484997 Distortion Filter Q
+1998215160 Delay Left Time
+1998215166 Delay Right Time
+1999646748 Env 4 Sustain
+2000977535 Delay Width
+2004802342 Equalizer Low Freq
+2004815917 Equalizer Low Gain
+2005226472 Equalizer Low Type
+2015077339 Osc A Warp 1 Amount
+2015107130 Osc A Warp 2 Amount
+2017037887 Bend Up
+2027441846 Equalizer Mix
+2029116975 Utility On
+2037271464 Osc A Keytrack
+2043146689 Osc A Pan
+2043147128 Osc A WT Position
+2043148740 Osc A Filter Resonance
+2043152459 Osc A Filter Variation
+2044070210 Osc B Pan
+2044070649 Osc B WT Position
+2044072261 Osc B Filter Resonance
+2044075980 Osc B Filter Variation
+2044993731 Osc C Pan
+2044994170 Osc C WT Position
+2044995782 Osc C Filter Resonance
+2044999501 Osc C Filter Variation
+2061417334 Utility Width
+2074140383 Hyper / Dimension Voices
+2089957218 Reverb Mod Rate
+2114590718 Env 2 Release
+2142192162 Delay Left Division
+2142192168 Delay Right Division
+2142203104 Delay Ducking
+2142465482 Delay Mode
+2142654146 Delay Sync
+125976566 Distortion 2 Filter Position
+133168943 FX Filter 2 On
+179973548 Disperser Mix
+183726429 Distortion 2 On
+467050167 Distortion 2 Bias
+467178102 Distortion 2 Filter Freq
+467383713 Distortion 2 Mode
+823748154 FX Filter 2 Drive
+1132775176 Disperser Amount
+1158651914 Disperser Pinch
+1260790173 Vary Each Time
+1273982090 FX Filter 2 Type
+1284012328 Disperser Frequency
+1400550046 Distortion 2 Mix
+1400552336 Distortion 2 Output
+1595776332 Distortion 2 Drive
+1604007114 Distortion 2 Filter Morph
+1668373647 Disperser On
+1668494643 Distortion 2 Filter Q
+1888335165 FX Filter 2 Cutoff
+1980751628 FX Filter 2 Mix
+1980756304 FX Filter 2 Resonance
+1980760023 FX Filter 2 Variation
+2043146410 Osc A Own Table
+2044069931 Osc B Own Table
+2044993452 Osc C Own Table
