@@ -1,0 +1,158 @@
+ichor 1
+name = Trip Hammer
+# listen: Heavy triplet blows, three hard and one held back, each one falling into the floor.
+category = Bass
+sound = 2
+author = Ichor
+desc = Square and reese through an acid low-pass that shuts after every blow. A slow pattern decides how hard each blow is, another one changes the size of the mouth from hit to hit. Macros: SLAM, SPEED, FOLD, HOARSE, CHEST.
+
+osc1.table = Analog Square
+osc1.pos = 0.45
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.18
+osc1.warp2 = FM Noise
+osc1.warp2amt = 0.803
+osc2.on = On
+osc2.table = Reese Motion
+osc2.pos = 0.3
+osc2.level = 0.6
+osc2.phase = 0
+osc2.rand = 0
+osc3.on = On
+osc3.table = Init Shapes
+osc3.octave = 0
+osc3.semi = 7
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+noise.on = On
+noise.type = White
+noise.level = 0.1538
+noise.route = FX
+noise.tone = 0.6
+
+filter.on = On
+filter.type = Diode Acid
+filter.cutoff = 260
+filter.res = 0.55
+filter.drive = 0.7
+filter.var = 0.6
+
+step1.clock = Note
+step1.div = 1/8T
+step1.length = 4
+step1.glide = 0.55
+step1.values = 1 0.7 1 0.45
+step2.clock = Note
+step2.div = 1/16T
+step2.length = 2
+step2.glide = 0.8
+step2.values = 1 ~0
+step3.length = 5
+step3.restart = 1 Bar
+step3.values = 0.3 1 0.5 0.8 0
+
+mod = step2 -> filter.cutoff : 0.7287 aux=step1
+mod = step2 -> osc1.warp1amt : 0.694 aux=step1
+mod = step2 -> fx.grind.freq : 0.3817
+mod = step2 -> osc1.level : 0.3
+mod = step3 -> osc2.pos : 0.6
+mod = step3 -> fx.mouth.size : 0.2
+mod = env2 -> osc1.pitch : 0.08
+mod = env2 -> osc2.pitch : 0.08
+mod = env2 -> osc3.pitch : 0.08
+mod = env3 -> fx.util.gain : 0.33
+env2.decay = 0.05
+
+fx.order = dist, mouth, grind, crush, eq, filter2, util
+fx.dist.on = On
+fx.dist.mode = Fuzz
+fx.dist.filter = Post
+fx.dist.morph = 1
+fx.dist.freq = 85
+fx.dist.q = 0.1
+fx.dist.drive = 0.4685
+fx.mouth.on = On
+fx.mouth.clock = Note
+fx.mouth.div = 1/16T
+fx.mouth.count = 2
+fx.mouth.glide = 0.7
+fx.mouth.shape1 = AH
+fx.mouth.shape2 = OO
+fx.mouth.sharp = 0.4242
+fx.mouth.drive = 0.3
+fx.mouth.body = 0.7973
+fx.grind.on = On
+fx.grind.type1 = Diode 2
+fx.grind.drive1 = 0.6091
+fx.grind.type2 = Linear Fold
+fx.grind.drive2 = 0.3748
+fx.grind.type3 = Hard Clip
+fx.grind.drive3 = 0.4685
+fx.grind.filter = Peak
+fx.grind.freq = 200.0
+fx.grind.res = 0.55
+fx.grind.spread = 9
+fx.grind.up = 0.7668
+fx.grind.down = 0.6
+fx.grind.tilt = -1.176
+fx.grind.keep = 75
+fx.crush.on = On
+fx.crush.bits = 6.129
+fx.crush.rate = 6500
+fx.crush.mix = 0.3
+fx.mouth.size = 4.293
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.68
+sub.route = Direct Out
+
+env1.attack = 0.003
+env1.release = 0.02
+env3.attack = 0.001
+env3.decay = 0.1
+env3.sustain = 1
+env3.release = 0.03
+
+global.mode = Mono
+global.glide = 0.03
+global.velsens = 0.2
+global.volume = 3.97
+
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 115
+fx.eq.lowq = 0.3
+fx.eq.lowgain = 7.533
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.res = 0
+fx.filter2.cutoff = 10850.0
+fx.filter2.drive = 0.35
+fx.util.on = On
+fx.util.width = 0
+fx.util.gain = -20
+
+mod = macro1 -> filter.cutoff : 0.18
+mod = macro2 -> step1.div : 0.17
+mod = macro2 -> step2.div : 0.17
+mod = macro3 -> fx.grind.drive2 : 0.5
+mod = macro4 -> noise.level : 0.5
+mod = macro4 -> osc1.warp2amt : 0.25
+mod = macro5 -> fx.eq.lowgain : 0.2
+
+macro1 = 0
+macro1.name = SLAM
+macro2 = 0
+macro2.name = SPEED
+macro3 = 0
+macro3.name = FOLD
+macro4 = 0
+macro4.name = HOARSE
+macro5 = 0
+macro5.name = CHEST

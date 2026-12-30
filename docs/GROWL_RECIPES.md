@@ -1,4 +1,4 @@
-# Eight machine growls and screeches: the recipes
+# Machine growls and screeches: the recipes
 
 Lionel on `growls0b` (29 December 2026): "i think robot is closest. the other ones sound cheesy. maybe they need to add dirtier effects and also have more
 bass. they also need more movement and more intentinoally modeling of dubstep growls and screeches."
@@ -88,6 +88,48 @@ steps: the first half is growl, the second half scream, and the position is the 
 an asymmetric clip, a band-pass that climbs from 320 Hz to 2 to 4 kHz with the break, a disperser at 300 Hz (every step smears downwards), a sine fold, a last clip; metal noise joins in as it breaks. When it is broken it
 flips up an octave. Under it a grit layer at 87 Hz with FM from the sub, swelling with the jumps. Gestures: break late, at once, on the last third, fall back out of the scream, climb and return, stay a growl, bark,
 stutter, collapse at the end with a dive of 7 semitones.
+
+## Set 2: eight growls and two screeches for 1.2.0 (`tools/growl/set2`)
+
+30 December 2026, for a drop at 140 to 150 BPM. Nobody has heard them yet. They need no score and no macro moves: play the same note again and every hit is another one, because the hits themselves
+move the step patterns and the Mouth. All ten share one path: source, filter, distortion, **Mouth, Grinder**, bits and rate, EQ, low-pass, mono. Each has its own sub, a sine that goes past all of it (overtones
+below -110 dB) and lies 1.5 dB under the growl; for a drop with a sub of its own set `sub.level = 0`. Macros: four or five gestures each, all at 0; CHEST lifts 115 Hz in all of them.
+
+| | What it is | Moved by the hits of a bar | Moved inside a note | Between the stages of dirt |
+|---|---|---|---|---|
+| **01 Hydraulic Jaw** | square with FM and noise, a saw 6 semitones up, comb | mouth AW EH OH A ER; table; the 3rd and 5th hit chew faster | six steps of 1/16T, two of them glide | Fuzz, band, Zero-Square, band, Hard Clip |
+| **02 Yard Dog** | growl table, ring modulated saw | where the mouth begins | mouth OO AW A EE once through the note; four gliding steps of 1/16T | Diode 1, band, Fuzz, band, Asym |
+| **03 Chain Hoist** | FM table with ring modulation, driven comb | mouth ER UH A; speed; distance of the two bands | eight steps chop, five others move the band: they meet again after 40 | Hard Clip, band, Rectify, band, Fuzz |
+| **04 Trip Hammer** | square and reese, acid low-pass | reese table, size of the mouth | blow and fall in 1/16T; a second pattern sets how hard each blow is | Diode 2, peak, Linear Fold, peak, Hard Clip |
+| **05 Gutter Choir** | growl table with soft sync, FM saw | where the row of vowels begins; the 5th hit talks twice as fast | eight vowels, 1/16T each | Asym, peak, Zero-Square, peak, Diode 1 |
+| **06 Rust Throat** | saw torn by noise, Phase Grit 6 semitones up, two notches | mouth ER AH UH EH; second table; distance of the two peaks | one slow curve over the note, seven steps of 1/32 as a rattle | Fuzz, peak, Sine Fold, peak, Hard Clip |
+| **07 Switchback** | two growls: a square through a comb, a screech table through a ladder | they take turns; the second one chews faster | four steps of 1/16T | Fuzz, band, Diode 1, band, Hard Clip |
+| **08 Bolt Cutter** | hard sync square, ring modulated saw, flange | mouth AH OO ER A; size of the mouth | twelve uneven steps of 1/32; a curve closes it; the front falls 17 semitones | Zero-Square, peak, Fuzz, peak, Hard Clip |
+| **09 Brake Line** (screech) | FM sine three octaves up, ring modulated by the bass square | height; mouth TEETH EE EH TEETH A | falls 13 semitones onto its note, shakes in 1/16T | Fuzz, peak, Sine Fold, peak, Hard Clip |
+| **10 Wire Scream** (screech) | screech table with FM and noise, acid low-pass near screaming | how far it falls, up to 19 semitones | pitch, filter, FM and dirt on one curve; mouth EE EH A AH; steps of 1/32 | Diode 2, peak, Fuzz, peak, Hard Clip |
+
+Measured on one phrase of two bars at 145 BPM without the sub, all at the same energy, against the version of Robot that Lionel called "MUCH better. (although still needs fine tuning before it is commercially viable)":
+
+| | travel, octaves | speed, octaves/s | change, dB/s | dirt | below 120 Hz, dB | 80 to 200 Hz, dB | centre, Hz | hits apart, dB |
+|---|---|---|---|---|---|---|---|---|
+| Robot, dirty version | 1.60 | 19 | 165 | 0.62 | -20.4 | -28.6 | 773 | 2.3 |
+| 01 Hydraulic Jaw | 3.06 | 34 | 218 | 0.60 | -12.8 | -25.5 | 714 | 3.2 |
+| 02 Yard Dog | 2.57 | 27 | 180 | 0.59 | -8.7 | -27.3 | 794 | 3.3 |
+| 03 Chain Hoist | 2.99 | 28 | 161 | 0.59 | -13.2 | -26.7 | 725 | 3.9 |
+| 04 Trip Hammer | 2.40 | 29 | 187 | 0.64 | -10.0 | -25.7 | 834 | 3.1 |
+| 05 Gutter Choir | 2.40 | 23 | 135 | 0.65 | -9.2 | -24.6 | 773 | 2.4 |
+| 06 Rust Throat | 2.32 | 22 | 152 | 0.63 | -10.4 | -25.5 | 703 | 3.9 |
+| 07 Switchback | 3.21 | 35 | 240 | 0.59 | -14.1 | -26.9 | 753 | 4.4 |
+| 08 Bolt Cutter | 3.26 | 23 | 173 | 0.63 | -10.3 | -25.7 | 758 | 3.4 |
+| 09 Brake Line | 2.22 | 16 | 156 | 0.58 | -12.4 | -30.0 | 1704 | 3.3 |
+| 10 Wire Scream | 2.67 | 16 | 142 | 0.58 | -12.5 | -30.9 | 2015 | 4.4 |
+
+Travel, speed, change and dirt: `growl_metrics` of the Sound Design Lab (dirt = share of the energy that is not on the overtones). Hits apart: mean difference between the spectra of two hits. So all eight growls
+move further and faster and have 6 to 12 dB more below 120 Hz, in the same register. They are **about as dirty, not dirtier**: four lie above Robot, four up to 0.03 below, and three change less from moment to moment.
+The numbers were a target while the patches were built (drives, bits, noise and tone were searched by program), so they show that the aim was met, not that the sounds are good.
+
+What each new part does, found by switching it off: without the step patterns speed falls to between 6 and 22 octaves/s, without the Grinder dirt falls to between 0.45 and 0.60 and the travel to a third or a half in most of them;
+the Mouth mostly separates the hits. A **narrow band** between the stages moved the sound more than a peak did in 01, 02, 03 and 07, which fits the "tight band-pass" in the write-ups ([GROWL_GAPS.md](GROWL_GAPS.md)).
 
 ## The guard rail
 
