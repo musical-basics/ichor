@@ -906,18 +906,47 @@ private:
     std::vector<std::pair<ParamWidget*, int>> envDials, lfoDials;
 };
 
+// Four step patterns, one under the other: what moves it on the left, the steps, how many and how they glide on the right.
+class StepsPage final : public Page {
+public:
+    StepsPage(Ctx& c, Variants&) : Page(c) {
+        for (int i = 0; i < kNumStepLanes; ++i) {
+            const int y = i * (kRow + 12); auto at = [i](int p) { return P::step(i, p); };
+            write(String(i + 1), { 0, y - 2, 30, 34 });
+            add<ModChip>({ 34, y + 2, 96, 24 }, c, SrcStep1 + i);
+            add<Choice>({ 0, y + 38, 130, 24 }, c, at(P::StClock), c.theme.accent).prefix = "Move by: ";
+            step[(size_t) i] = &add<Choice>({ 0, y + 64, 130, 24 }, c, at(P::StDiv), c.theme.accent);
+            again[(size_t) i] = &add<Choice>({ 0, y + 90, 130, 24 }, c, at(P::StRestart), c.theme.accent);
+            add<StepView>({ 146, y, 640, kRow }, c, i);
+            add<Dial>({ 798, y + 6, 92, kRow - 10 }, c, at(P::StLength), kInk, "STEPS"); add<Dial>({ 892, y + 6, 92, kRow - 10 }, c, at(P::StGlide), kSoft, "GLIDE");
+        }
+        tick();
+    }
+private:
+    static constexpr int kRow = 121;
+    void tick() override {                                       // what a setting means depends on what moves the pattern
+        for (int i = 0; i < kNumStepLanes; ++i) {
+            const auto k = (size_t) i; const int clock = juce::roundToInt(ctx.proc.param(P::step(i, P::StClock)).plain());
+            if (clock == shown[k]) continue;
+            shown[k] = clock; step[k]->prefix = clock == ScHits ? "Glide over: " : "One step: "; step[k]->repaint();
+            again[k]->prefix = "From 1 after: "; again[k]->setVisible(clock == ScHits);
+        }
+    }
+    std::array<Choice*, kNumStepLanes> step {}, again {}; std::array<int, kNumStepLanes> shown { -1, -1, -1, -1 };
+};
+
 class ModPage final : public Page {
 public:
     ModPage(Ctx& c, Variants& v)
-        : Page(c), sources(addView<SourcesView>(c, v)), matrix(add<MatrixView>({ 0, 0, kWide, 20 + 19 * 26 }, v.rows.ctx)),          // header and whole rows
+        : Page(c), sources(addView<SourcesView>(c, v)), steps(addView<StepsPage>(c, v)), matrix(add<MatrixView>({ 0, 0, kWide, 20 + 19 * 26 }, v.rows.ctx)),          // header and whole rows
           words(addTo<Words>(head, { 0, 0, 500, 48 }, c.theme, 40.f, 26.f)) {
-        words.set({ { "Shapes", false, {}, {} }, { "Matrix", false, {}, {} } });
+        words.set({ { "Shapes", false, {}, {} }, { "Steps", false, {}, {} }, { "Matrix", false, {}, {} } });
         words.onChange = [this](int i) { sub(i); };
         sub(0);
     }
-    void sub(int i) override { words.choose(i); sources.setVisible(i == 0); matrix.setVisible(i == 1); }
+    void sub(int i) override { words.choose(i); sources.setVisible(i == 0); steps.setVisible(i == 1); matrix.setVisible(i == 2); }
 private:
-    SourcesView& sources; MatrixView& matrix; Words& words;
+    SourcesView& sources; StepsPage& steps; MatrixView& matrix; Words& words;
 };
 
 // ================================================================ FX
@@ -925,7 +954,8 @@ class FxPage final : public Page, private juce::ChangeListener {
 public:
     FxPage(Ctx& c, Variants& v)
         : Page(c), title(addTo<Words>(head, { 0, 0, 400, 48 }, c.theme, 40.f, 0.f)), power(addTo<Toggle>(head, { 0, 9, 32, 32 }, c, P::fx(0, P::FxOn), c.theme.accent)),
-          eq(add<EqView>(kPicture, v.order.ctx)), filter(add<FilterView>(kPicture, c, FilterView::Fx, c.theme.accent)), scope(add<ScopeView>(kPicture, c, ScopeView::Mode::Spectrum, c.theme.accent)) {
+          eq(add<EqView>(kPicture, v.order.ctx)), filter(add<FilterView>(kPicture, c, FilterView::Fx, c.theme.accent)), scope(add<ScopeView>(kPicture, c, ScopeView::Mode::Spectrum, c.theme.accent)),
+          mouth(add<MouthView>(kPicture, c, c.theme.accent)), grind(add<GrindView>(kPicture, c, c.theme.accent)) {
         add<FxOrderList>({ -2, 0, 194, kBodyHeight }, v.order.ctx, true);
         ctx.selection.addChangeListener(this);
         changeListenerCallback(nullptr);
@@ -935,7 +965,7 @@ public:
     // The unit's panel is the kit's; its dials get their values written into the rings like everywhere else.
     void paintOverChildren(Graphics& g) override { if (panel) values(g, *panel); }
 private:
-    static constexpr int kPanelHeight = 116;               // makes every unit one row of large dials
+    static constexpr int kPanelHeight = 116, kTallPanel = 212;               // makes every unit one row of large dials; the Grinder has too many for one
     inline static const Area kPicture { 230, 0, kWide - 230, kBodyHeight - kPanelHeight - 22 }, kPanel { kBleed + 230 - 4, kBodyHeight - kPanelHeight, kWide - 230 + 8, kPanelHeight };
     void changeListenerCallback(juce::ChangeBroadcaster*) override {
         const int u = ctx.selection.fxUnit();
@@ -944,15 +974,17 @@ private:
         title.set({ { fxName(u), false, {}, {} } });
         title.shrink();
         power.setParam(P::fx(u, P::FxOn)); power.setTopLeftPosition(title.getRight() + 2, power.getY());
-        eq.setVisible(u == P::FxEq); filter.setVisible(P::fxKind(u) == P::FxFilter); scope.setVisible(! eq.isVisible() && ! filter.isVisible());
+        eq.setVisible(u == P::FxEq); filter.setVisible(P::fxKind(u) == P::FxFilter); mouth.setVisible(u == P::FxMouth); grind.setVisible(u == P::FxGrind);
+        scope.setVisible(! eq.isVisible() && ! filter.isVisible() && ! mouth.isVisible() && ! grind.isVisible());
         if (filter.isVisible()) filter.setWhich(FilterView::whichFx(u), ctx.theme.accent);
         panel = std::make_unique<FxPanel>(ctx, u, false);
         addAndMakeVisible(*panel);
-        settle();
+        settle(u == P::FxGrind ? kTallPanel - kPanelHeight : 0);
+        grind.setBounds(kPicture.withTrimmedBottom(kTallPanel - kPanelHeight).translated(kBleed, 0));
     }
     // The panel centres its groups. Take the slack off both sides so they start at the column edge instead.
-    void settle() {
-        auto r = kPanel;
+    void settle(int taller) {
+        auto r = kPanel.withTop(kPanel.getY() - taller);
         auto shape = [this] { std::vector<Area> a; for (auto* c : panel->getChildren()) a.push_back(c->getBounds() - panel->getChildren().getFirst()->getPosition()); return a; };
         panel->setBounds(r);
         for (const auto wanted = shape(); r.getWidth() > 100;) {
@@ -977,7 +1009,7 @@ private:
             } else values(g, *c);
         }
     }
-    Words& title; Toggle& power; EqView& eq; FilterView& filter; ScopeView& scope; std::unique_ptr<FxPanel> panel; int unit = -1;
+    Words& title; Toggle& power; EqView& eq; FilterView& filter; ScopeView& scope; MouthView& mouth; GrindView& grind; std::unique_ptr<FxPanel> panel; int unit = -1;
 };
 
 // ================================================================ ARP
@@ -1127,7 +1159,7 @@ public:
         pageList.push_back(std::make_unique<FxPage>(c, variants)); pageList.push_back(std::make_unique<ArpPage>(c)); pageList.push_back(std::make_unique<GlobalPage>(c));
         for (auto& p : pageList) { addChildComponent(p->head); addChildComponent(*p); }
 
-        for (int s : { (int) SrcEnv1, (int) SrcEnv2, (int) SrcEnv3, (int) SrcEnv4, (int) SrcLfo1, (int) SrcLfo2, (int) SrcLfo3, (int) SrcLfo4, (int) SrcLfo5, (int) SrcLfo6, (int) SrcLfo7, (int) SrcLfo8,
+        for (int s : { (int) SrcEnv1, (int) SrcEnv2, (int) SrcEnv3, (int) SrcEnv4, (int) SrcLfo1, (int) SrcLfo2, (int) SrcLfo3, (int) SrcLfo4, (int) SrcLfo5, (int) SrcLfo6, (int) SrcLfo7, (int) SrcLfo8, (int) SrcStep1, (int) SrcStep2, (int) SrcStep3, (int) SrcStep4,
                        (int) SrcVelocity, (int) SrcNote, (int) SrcModWheel, (int) SrcPitchBend, (int) SrcAftertouch, (int) SrcRandom, (int) SrcAlternate, (int) SrcConstant }) { chips.push_back(std::make_unique<ModChip>(c, s)); addAndMakeVisible(*chips.back()); }
         for (int i = 0; i < kNumMacro; ++i) { macros.push_back(std::make_unique<Macro>(c, i)); addAndMakeVisible(*macros.back()); }
         c.clock.add(this);
@@ -1162,12 +1194,12 @@ public:
         for (auto& p : pageList) { p->head.setBounds(kLeft, kMargin - 2, 660, 48); p->setBounds(kLeft - kBleed, kBody, kWide + 2 * kBleed, kBodyHeight); }
         pageList[0]->head.setBounds({}); pageList[0]->setBounds(kLeft - kBleed, kMargin, kWide + 2 * kBleed, PlayPage::kTall);
         keys.setBounds(kLeft, 662, kWide, 50);
-        // twenty chips in three groups: envelopes, LFOs, playing
+        // 24 chips in four groups: envelopes, LFOs, step patterns, playing
         float x = (float) kLeft;
-        const float gap = 4, between = 16, w = ((float) kWide - 17 * gap - 2 * between) / 20.f;
+        const float gap = 3, between = 11, w = ((float) kWide - 20 * gap - 3 * between) / 24.f;
         for (size_t i = 0; i < chips.size(); ++i) {
             chips[i]->setBounds(Rect(x, 630, w, 24).toNearestInt());
-            x += w + (i == 3 || i == 11 ? between : gap);
+            x += w + (i == 3 || i == 11 || i == 15 ? between : gap);
         }
         place();
     }
@@ -1176,7 +1208,7 @@ private:
     struct Screen { const char* name; int page, sub; };
     enum PageId { Play, See, Osc, Filter, Mod, Fx, Arp, Global };                                  // the order of the rail
     static constexpr Screen kScreens[] { { "Play", Play, 0 }, { "Browser", Play, 1 }, { "River", See, 0 }, { "Lifeline", See, 1 }, { "Organism", See, 2 }, { "Osc A", Osc, 0 }, { "Osc B", Osc, 1 }, { "Osc C", Osc, 2 }, { "Sub Noise", Osc, 3 },
-                                         { "Filter Amp", Filter, 0 }, { "Mod Shapes", Mod, 0 }, { "Mod Matrix", Mod, 1 }, { "FX", Fx, -1 }, { "FX EQ", Fx, P::FxEq }, { "FX Filter", Fx, P::FxFilter }, { "Arp", Arp, 0 }, { "Global", Global, 0 } };
+                                         { "Filter Amp", Filter, 0 }, { "Mod Shapes", Mod, 0 }, { "Mod Steps", Mod, 1 }, { "Mod Matrix", Mod, 2 }, { "FX", Fx, -1 }, { "FX EQ", Fx, P::FxEq }, { "FX Filter", Fx, P::FxFilter }, { "FX Mouth", Fx, P::FxMouth }, { "FX Grinder", Fx, P::FxGrind }, { "Arp", Arp, 0 }, { "Global", Global, 0 } };
     // Opens the page where a parameter lives.
     void edit(int p) {
         auto open = [this](PageId id, int sub) { go(id); pageList[(size_t) id]->sub(sub); };
@@ -1186,7 +1218,8 @@ private:
         else if (p < P::LfoBase) { ctx.selection.setSource(SrcEnv1 + (p - P::EnvBase) / P::kEnvCount); open(Mod, 0); }
         else if (p < P::MacroBase) { ctx.selection.setSource(SrcLfo1 + (p - P::LfoBase) / P::kLfoCount); open(Mod, 0); }
         else if (p < P::AmtBase) go(Play);
-        else if (p < P::ArpBase) open(Mod, 1);
+        else if (p < P::ArpBase) open(Mod, 2);
+        else if (p >= P::StepBase && p < P::FxMoreBase) { ctx.selection.setSource(SrcStep1 + (p - P::StepBase) / P::kStepCount); open(Mod, 1); }
         else if (p < P::GloBase) go(Arp);
         else if (p < P::FxBase) go(Global);
         else for (int u = 0; u < P::kNumFx; ++u) if (p >= P::fxBase(u) && p < P::fxBase(u) + P::kFxCounts[u]) open(Fx, u);

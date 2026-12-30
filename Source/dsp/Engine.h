@@ -41,7 +41,7 @@ public:
         std::array<std::atomic<float>, kNumEnv> envProgress {};
         std::atomic<float> peakL { 0 }, peakR { 0 }, limiterGain { 1 };
         std::array<std::atomic<int>, kNumStepLanes> laneStep {};   // which step each pattern is on
-        std::atomic<int> voices { 0 }, arpStep { -1 }, mouthStep { 0 };
+        std::atomic<int> voices { 0 }, arpStep { -1 }, mouthPlace { 0 };      // mouthPlace: MouthPlace, from | to << 3 | blend * 255 << 6
         static constexpr int kScope = 8192;                        // power of two
         std::array<std::atomic<float>, kScope> scopeL {}, scopeR {};
         std::atomic<uint32_t> scopeWrite { 0 };                    // total samples written

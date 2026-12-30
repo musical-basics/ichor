@@ -51,6 +51,8 @@ public:
     void setMacroName(int i, const juce::String&);
     ichor::ArpStep arpStep(int i) const { return patch.arpSteps[(size_t) i]; }
     void setArpStep(int i, const ichor::ArpStep&);
+    ichor::StepLane stepLane(int i) const { const juce::ScopedLock l(patchLock); return patch.stepLanes[(size_t) i]; }
+    void setStepLane(int i, const ichor::StepLane&);
     std::shared_ptr<const ichor::TableData> ownTable(int osc) const { const juce::ScopedLock l(patchLock); return patch.tables[(size_t) osc]; }     // null if the sound has none there
     const std::array<int, ichor::P::kNumFx>& fxOrder() const { return patch.fxOrder; }
     void moveFx(int unit, int newPosition);

@@ -721,6 +721,7 @@ public:
         panel.addMouseListener(this, true);
         if (u == P::FxEq) view = std::make_unique<EqView>(c);
         if (P::fxKind(u) == P::FxFilter) view = std::make_unique<FilterView>(c, FilterView::whichFx(u), look(c).amber);
+        if (u == P::FxMouth) view = std::make_unique<MouthShapes>(c, look(c).amber);
         if (view) addAndMakeVisible(*view);
         ctx.selection.addChangeListener(this); ctx.clock.add(this);
     }
@@ -728,7 +729,7 @@ public:
     void place(int position, Box at) { if (position != pos) { pos = position; repaint(); } setBounds(at); }
     void resized() override {
         auto r = getLocalBounds().withTrimmedLeft(kGutter);
-        if (view) { view->setBounds(r.removeFromRight(unit == P::FxEq ? 196 : 150).reduced(0, 6).withTrimmedRight(6)); }
+        if (view) { view->setBounds(r.removeFromRight(unit == P::FxEq ? 196 : (unit == P::FxMouth ? 180 : 150)).reduced(0, 6).withTrimmedRight(6)); }
         panel.setBounds(r);
     }
     void paint(Graphics& g) override {
@@ -763,7 +764,7 @@ private:
         const auto racks = cells(getLocalBounds(), 2, gap);
         for (int side = 0; side < 2; ++side) {
             const int rows = std::min(per, P::kNumFx - side * per);
-            auto weight = [&](int i) { return order[(size_t) (side * per + i)] == P::FxEq ? 1.55f : 1.f; };       // the equalizer needs two rows of dials
+            auto weight = [&](int i) { const int u = order[(size_t) (side * per + i)]; return u == P::FxEq || u == P::FxGrind ? 1.55f : 1.f; };       // these need two rows of dials
             float total = 0; for (int i = 0; i < rows; ++i) total += weight(i);
             const auto r = racks[(size_t) side];
             const float room = (float) (r.getHeight() - gap * (rows - 1));
@@ -837,6 +838,19 @@ public:
         knob({ 768, k, 72, kh }, g(P::GloPitch), plain);
         for (const int x : { 188, 386, 606 }) grooves.push_back({ x, 28, 1, 52 });
     }
+};
+
+class StepsPage final : public juce::Component {
+public:
+    StepsPage(Ctx& c, int width) : theme(look(c)), steps(c, look(c).amber) {
+        addAndMakeVisible(steps); setSize(width, row::height); steps.setBounds(getLocalBounds().withTrimmedTop(26).reduced(12, 10));
+    }
+    void paint(Graphics& g) override {
+        const auto& t = theme; t.plate(g, getLocalBounds().toFloat(), true);
+        t.legend(g, "STEP PATTERNS", Rect(12, 8, 300, 18), t.text, 12.f, Weight::Bold, juce::Justification::centredLeft);
+    }
+private:
+    const ConsoleTheme& theme; StepsPanel steps;
 };
 
 class PatchPage final : public juce::Component {
@@ -928,17 +942,17 @@ class ConsoleLayout final : public Layout {
 public:
     static constexpr int kWidth = 1280, kHeight = 860;
     explicit ConsoleLayout(Ctx& c)
-        : Layout(c), tabs(c, { "MIX", "FX", "PATCHBAY" }), presets(c), switcher(c), mixPage(c), master(c), mod(c),
-          fxPage(c, mixPage.getWidth()), patchPage(c, mixPage.getWidth()), keys(c, true) {
+        : Layout(c), tabs(c, { "MIX", "FX", "STEPS", "PATCHBAY" }), presets(c), switcher(c), mixPage(c), master(c), mod(c),
+          fxPage(c, mixPage.getWidth()), stepsPage(c, mixPage.getWidth()), patchPage(c, mixPage.getWidth()), keys(c, true) {
         for (juce::Component* x : { (juce::Component*) &tabs, (juce::Component*) &presets, (juce::Component*) &switcher, (juce::Component*) &mixPage, (juce::Component*) &master, (juce::Component*) &mod, (juce::Component*) &keys })
             addAndMakeVisible(x);
-        addChildComponent(fxPage); addChildComponent(patchPage);
+        addChildComponent(fxPage); addChildComponent(stepsPage); addChildComponent(patchPage);
         master.onOpenRack = [this] { tabs.select(1); };
-        tabs.onChange = [this](int i) { mixPage.setVisible(i == 0); fxPage.setVisible(i == 1); patchPage.setVisible(i == 2); };
+        tabs.onChange = [this](int i) { mixPage.setVisible(i == 0); fxPage.setVisible(i == 1); stepsPage.setVisible(i == 2); patchPage.setVisible(i == 3); };
     }
     void resized() override {
         const int top = 48, left = 8;
-        for (juce::Component* p : { (juce::Component*) &mixPage, (juce::Component*) &fxPage, (juce::Component*) &patchPage }) p->setTopLeftPosition(left, top);
+        for (juce::Component* p : { (juce::Component*) &mixPage, (juce::Component*) &fxPage, (juce::Component*) &stepsPage, (juce::Component*) &patchPage }) p->setTopLeftPosition(left, top);
         master.setTopLeftPosition(mixPage.getRight() + 3, top);
         mod.setTopLeftPosition(getWidth() - 8 - ModSection::kWidth, top);
         const int right = mod.getX();
@@ -953,11 +967,11 @@ public:
         g.setColour(t.text);
         drawFit(g, "ICHOR", Rect(20, 9, 120, 30), t.font(21.f, Weight::Bold).withExtraKerningFactor(0.22f), juce::Justification::centredLeft);
     }
-    juce::StringArray pages() const override { return { "Mix", "FX", "Patchbay" }; }
+    juce::StringArray pages() const override { return { "Mix", "FX", "Steps", "Patchbay" }; }
     void showPage(int i) override { tabs.select(i); }
 private:
     Tabs tabs; PresetBar presets; LayoutSwitcher switcher;
-    MixPage mixPage; MasterStrip master; ModSection mod; FxPage fxPage; PatchPage patchPage; KeyboardStrip keys;
+    MixPage mixPage; MasterStrip master; ModSection mod; FxPage fxPage; StepsPage stepsPage; PatchPage patchPage; KeyboardStrip keys;
 };
 
 } // namespace

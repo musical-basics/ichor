@@ -287,7 +287,7 @@ static int layoutTest(float zoom, const juce::File& saveTo) {
                 ed.layout()->showPage(page); settle();
                 walk.where = juce::String(ui::layouts()[(size_t) l].name) + "/" + pages[page] + "/" + sound + ": ";
                 walk(*ed.layout());
-                for (int s = SrcEnv1; s <= SrcLfo8; ++s) { ed.selected().setSource(s); settle(); ed.layout()->showPage(page); walk(*ed.layout()); }
+                for (int s = SrcEnv1; s < kNumSources; ++s) if (s <= SrcLfo8 || s >= SrcStep1) { ed.selected().setSource(s); settle(); ed.layout()->showPage(page); walk(*ed.layout()); }
                 for (int u = 0; u < P::kNumFx; ++u) { ed.selected().setFxUnit(u); settle(); ed.layout()->showPage(page); walk(*ed.layout()); }
             }
         }

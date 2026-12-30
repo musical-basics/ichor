@@ -210,6 +210,8 @@ private:
         if (nf > 0) a[Tail] = { 10, 24, 0.1f };
         if (direct) a[Leave] = { 40, 76, 0.2f };
         a[Out] = { 44, 72, 0.4f };
+        float fixed = 0; for (int i = 0; i < kSlots; ++i) if (i != Fx) fixed += a[z(i)].least;
+        a[Fx].least = jmin(a[Fx].least, kX1 - kX0 - fixed);              // all nineteen effects at once: they move closer together rather than out of the picture
         float least = 0, want = 0, grow = 0; for (const auto& s : a) { least += s.least; want += s.want; grow += s.grow; }
         const float all = kX1 - kX0;
         for (auto& s : a) s.w = want <= all ? s.want + (all - want) * s.grow / grow : s.least + (s.want - s.least) * jlimit(0.f, 1.f, (all - least) / (want - least));

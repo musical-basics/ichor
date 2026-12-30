@@ -8,9 +8,9 @@
 //   B      ..                                         | ..
 //   C      ..                                         | ..
 //   SUB    | NOISE         | MACROS                   | MAIN FILTER
-//   ENV 1  | ENV 2         | ENV 3     | ENV 4        | MATRIX, 17 rows
+//   ENV 1  | ENV 2         | ENV 3     | ENV 4        | MATRIX, 12 rows
 //   LFO index, editor      | FX chain, opened unit    | |
-//   ARP                    | output and voice, keys   | |
+//   ARP                    | output and voice, keys   | STEP PATTERN
 //
 // Colour means function: blue makes sound, coral filters, straw and olive modulate, lilac is FX, green is played by hand.
 // Cells at their default value print quietly and changed ones print bright, so the sheet reads as "what is this patch".
@@ -503,7 +503,7 @@ class FxSheet final : public juce::Component, private FrameClock::Listener {
 public:
     FxSheet(Ctx& c, int u) : ctx(c), unit(u) {
         using namespace P;
-        const int S = 1, L = 3;                        // rows
+        const int S = 1, M = 2, L = 3;                        // rows
         switch (fxKind(unit)) {
             case FxHyper:   dial(HypRate, 0, 0, L); dial(HypDetune, 1, 0, L); dial(HypVoices, 2, 0, L); dial(HypDimSize, 0, 3, L, "DIM SIZE"); dial(HypDimMix, 1, 3, L, "DIM MIX"); break;
             case FxDist:    pick(DistMode, 0, 0); pick(DistFilt, 0, 1, "FILTER"); dial(DistDrive, 1, 0, L); dial(DistBias, 2, 0, L); dial(DistOut, 3, 0, L, "OUTPUT");
@@ -528,12 +528,13 @@ public:
             case FxShift:   pick(ShiMode, 0, 0); dial(ShiFreq, 1, 0, L); dial(ShiFeedback, 2, 0, L, "FEEDBACK"); dial(ShiStereo, 3, 0, L); break;
             case FxUtil:    dial(UtiWidth, 0, 0, L); dial(UtiBassMono, 1, 0, L); dial(UtiPan, 2, 0, L); dial(UtiGain, 3, 0, L); break;
             case FxDisp:    dial(DisFreq, 0, 0, L, "FREQUENCY"); dial(DisAmount, 1, 0, L); dial(DisPinch, 2, 0, L); break;
-            case FxMouth:   pick(MouClock, 0, 0); pick(MouDiv, 0, 1); dial(MouCount, 0, 2, S); dial(MouPos, 1, 0, L); dial(MouGlide, 2, 0, L); dial(MouSize, 3, 0, L); dial(MouSharp, 0, 3, L); dial(MouDrive, 1, 3, L); dial(MouBody, 2, 3, L); break;
-            case FxGrind:   pick(GriType1, 0, 0); pick(GriType2, 0, 1); pick(GriType3, 0, 2); dial(GriDrive1, 1, 0, S); dial(GriDrive2, 1, 1, S); dial(GriDrive3, 1, 2, S); dial(GriFreq, 2, 0, L); dial(GriSpread, 3, 0, L);
-                            pick(GriFilt, 0, 3); dial(GriRes, 0, 4, S); dial(GriTilt, 0, 5, S); dial(GriUp, 1, 3, L); dial(GriDown, 2, 3, S); dial(GriTime, 2, 4, S); dial(GriKeep, 2, 5, S); break;
+            case FxMouth:   pick(MouClock, 0, 0, "MOVE BY"); pick(MouDiv, 1, 0, "STEP"); pick(MouRestart, 2, 0, "AGAIN"); dial(MouCount, 3, 0, S); put(std::make_unique<MouthShapes>(ctx, ctx.theme.fx), at(0, 1, 2).getUnion(at(3, 1, 2)));
+                            dial(MouPos, 0, 3, S, "PLACE"); dial(MouGlide, 1, 3, S); dial(MouSize, 2, 3, S); dial(MouSharp, 3, 3, S); dial(MouDrive, 0, 4, M); dial(MouBody, 1, 4, M); dial(MouOut, 2, 4, M); dial(FxMix, 3, 4, M); break;
+            case FxGrind:   pick(GriType1, 0, 0); pick(GriType2, 0, 1); pick(GriType3, 0, 2); dial(GriDrive1, 1, 0, S); dial(GriDrive2, 1, 1, S); dial(GriDrive3, 1, 2, S); pick(GriFilt, 2, 0, "FILTER"); dial(GriRes, 3, 0, S); dial(GriFreq, 2, 1, M); dial(GriSpread, 3, 1, M);
+                            dial(GriUp, 0, 3, L); dial(GriDown, 1, 3, L); dial(GriTime, 2, 3, S); dial(GriTilt, 2, 4, S); dial(GriKeep, 2, 5, S); dial(GriOut, 3, 3, S); dial(FxMix, 3, 4, M); break;
             default: break;
         }
-        if (unit != FxEq) dial(FxMix, 3, 3, L);
+        if (unit != FxEq && unit != FxMouth && unit != FxGrind) dial(FxMix, 3, 3, L);
         frame();
         ctx.clock.add(this);
     }
@@ -575,7 +576,7 @@ public:
     explicit GridLayout(Ctx& c) : Layout(c) {
         header();
         for (int i = 0; i < kNumOsc; ++i) oscillator(i);
-        subAndNoise(); macros(); mainFilter(); envelopes(); lfos(); effects(); arpeggiator(); output(); matrix();
+        subAndNoise(); macros(); mainFilter(); envelopes(); lfos(); effects(); arpeggiator(); output(); matrix(); stepPatterns();
         ctx.selection.addChangeListener(this);
         ctx.proc.structureChanged.addChangeListener(this);
         ctx.proc.presets().addChangeListener(this);
@@ -819,7 +820,7 @@ private:
     }
 
     void matrix() {
-        const int top = kEnvTop, height = kLowTop + 5 * kRow - kGap - top;
+        const int top = kEnvTop, height = kLowTop - kGutter - 2 * kPad - top;
         tiles.push_back({ { kMargin + 4 * (kTile + kGutter), top - kPad, 2 * kTile + kGutter, height + 2 * kPad }, blend(ctx.theme.env, ctx.theme.lfo, 0.5f) });
         const Recti row = cells(top, 12, 0, 6);
         for (int i = 0; i < 8; ++i) {                                        // sources without a tile of their own
@@ -829,9 +830,21 @@ private:
         add<MatrixView>(row.withTop(top + 22).withHeight(height - 22 + 2));
     }
 
+    // The pattern that was picked last, under the matrix it feeds.
+    void stepPatterns() {
+        using namespace P;
+        const int top = kLowTop; const Colour c = ctx.theme.sourceColour(SrcStep1);
+        auto at = [=](int col, int row, int cols = 1, int rows = 1) { return cells(top, col, row, cols, rows); };
+        tile(top, 4, 2, 5, c);
+        for (int i = 0; i < kNumStepLanes; ++i) add<ModChip>(at(12 + i, 0).withHeight(20), (int) SrcStep1 + i);
+        stepView = &add<StepView>(at(12, 1, 6, 3), 0);
+        stepCells = { &add<Cell>(at(16, 0), step(0, StLength), c, "STEPS"), &add<Cell>(at(17, 0), step(0, StGlide), c, "GLIDE"), &add<Pick>(at(12, 4, 2), step(0, StClock), c, "MOVE BY"), &add<Pick>(at(14, 4, 2), step(0, StDiv), c, "TIME"), &add<Pick>(at(16, 4, 2), step(0, StRestart), c, "AGAIN") };
+    }
+
     // ---- keeping up ----
     void frame() override {
         gates.update(ctx);
+        stepCells[4]->setDimmed(juce::roundToInt(ctx.proc.param(P::step(stepShown, P::StClock)).plain()) != ScHits);
         for (auto& t : tiles) {
             auto open = [&](int p) { return p < 0 || ctx.proc.param(p).getValue() >= 0.5f; };
             if (const bool on = open(t.gate) && open(t.gate2); on != t.on) { t.on = on; repaint(t.area); }
@@ -841,6 +854,11 @@ private:
     }
     void selectionChanged() {
         if (const int s = ctx.selection.source(); s >= SrcLfo1 && s <= SrcLfo8) lfoShown = s - SrcLfo1;
+        else if (s >= SrcStep1 && s <= SrcStep4 && s - SrcStep1 != stepShown) {
+            stepShown = s - SrcStep1; stepView->setLane(stepShown);
+            static constexpr int own[5] { P::StLength, P::StGlide, P::StClock, P::StDiv, P::StRestart };
+            for (size_t i = 0; i < 5; ++i) { stepCells[i]->setParam(P::step(stepShown, own[i])); stepCells[i]->setTint(ctx.theme.sourceColour(s)); }
+        }
         const Colour c = ctx.theme.sourceColour(SrcLfo1 + lfoShown);
         static constexpr int params[8] { P::LfoRate, P::LfoDiv, P::LfoSync, P::LfoModeP, P::LfoPhase, P::LfoDelay, P::LfoRise, P::LfoSmooth };
         for (size_t i = 0; i < 8; ++i) { lfoCells[i]->setParam(P::lfo(lfoShown, params[i])); lfoCells[i]->setTint(c); }
@@ -898,7 +916,8 @@ private:
     std::array<std::array<Cell*, 6>, kNumEnv> envCells {}; std::array<size_t, kNumEnv> envWord {};
     std::array<ParamWidget*, 8> lfoCells {}; std::array<juce::Label*, kNumMacro> macroNames {};
     LfoView* lfoView = nullptr; ShapeMenu* shape = nullptr;
-    int lfoShown = 0, fxShown = -1;
+    StepView* stepView = nullptr; std::array<ParamWidget*, 5> stepCells {};
+    int lfoShown = 0, stepShown = 0, fxShown = -1;
     std::unique_ptr<Switch> power; std::unique_ptr<FxSheet> sheet;
 };
 

@@ -10,6 +10,9 @@
 //   LfoView                       150 x 80    300 x 140+      shapes with 32+ points want 300 wide
 //   ArpView                       260 x 80    420 x 110+      semitone numbers from 17 px per step; shows 16 to 32 steps by width,
 //                                                             two rows when steps get narrow and it is 140+ high
+//   StepView                      160 x 50    420 x 90+
+//   MouthView                     300 x 160   600 x 300+     the shapes stand below the curve
+//   GrindView                     180 x 80    320 x 150+
 //   EqView                        180 x 80    320 x 150+
 //   ScopeView                      90 x 36    200 x 80+
 //   MeterView vertical             12 x 60     22 x 90+       horizontal: 80 x 12, 140 x 18+
@@ -19,6 +22,10 @@
 // Theme::paintDisplay, so give them their full bounds and no extra frame. Below 24 x 24 only that background is drawn.
 #pragma once
 #include "ui/Context.h"
+#include <array>
+#include <vector>
+
+namespace ichor { struct MouthPlace; }
 
 namespace ui {
 
@@ -109,6 +116,74 @@ private:
     void frame() override;
     void changeListenerCallback(juce::ChangeBroadcaster*) override;
     Ctx& ctx; struct Impl; std::unique_ptr<Impl> impl;
+};
+
+// One step pattern: drag paints values across the steps (shift: fine, else in steps of 5 %), a click in the row below makes a step glide. The step it stands on is lit.
+class StepView : public juce::Component, private FrameClock::Listener, private juce::ChangeListener {
+public:
+    StepView(Ctx&, int lane);
+    ~StepView() override;
+    void setLane(int);
+    void paint(juce::Graphics&) override;
+    void mouseDown(const juce::MouseEvent&) override;
+    void mouseDrag(const juce::MouseEvent&) override;
+    void mouseUp(const juce::MouseEvent&) override;
+private:
+    void frame() override;
+    void changeListenerCallback(juce::ChangeBroadcaster*) override;
+    Ctx& ctx; int lane; struct Impl; std::unique_ptr<Impl> impl;
+};
+
+// The eight shapes of the Mouth in their order, in one row or two; the one it stands on is lit, those beyond COUNT are pale. A click on a shape chooses another one.
+class MouthShapes : public juce::Component, private FrameClock::Listener {
+public:
+    MouthShapes(Ctx&, juce::Colour tint);
+    ~MouthShapes() override;
+    void resized() override;
+    static ichor::MouthPlace place(Ctx&, const std::array<float, ichor::P::kMouCount>& plain);      // where it stands right now
+private:
+    void frame() override;
+    struct Slot;
+    Ctx& ctx; std::vector<std::unique_ptr<Slot>> slots;
+};
+
+// The Mouth: its curve over the live spectrum, and below it the shapes.
+class MouthView : public juce::Component, private FrameClock::Listener {
+public:
+    MouthView(Ctx&, juce::Colour tint);
+    ~MouthView() override;
+    void paint(juce::Graphics&) override;
+    void resized() override;
+private:
+    void frame() override;
+    Ctx& ctx; juce::Colour tint; MouthShapes shapes; struct Impl; std::unique_ptr<Impl> impl;
+};
+
+// All four step patterns with everything that belongs to them, one under the other or two by two. From 420 x 100 for each.
+class StepsPanel : public juce::Component, private FrameClock::Listener {
+public:
+    StepsPanel(Ctx&, juce::Colour tint, int columns = 1);
+    ~StepsPanel() override;
+    void resized() override;
+    static juce::String stepWords(int clock);                                                       // what the division means when this moves the pattern
+private:
+    void frame() override;
+    struct Lane;
+    Ctx& ctx; int columns; std::vector<std::unique_ptr<Lane>> lanes;
+};
+
+// The Grinder: the filters between its stages over the live spectrum. Drag the first one: frequency and resonance; the second one: SPREAD.
+class GrindView : public juce::Component, private FrameClock::Listener {
+public:
+    GrindView(Ctx&, juce::Colour tint);
+    ~GrindView() override;
+    void paint(juce::Graphics&) override;
+    void mouseDown(const juce::MouseEvent&) override;
+    void mouseDrag(const juce::MouseEvent&) override;
+    void mouseUp(const juce::MouseEvent&) override;
+private:
+    void frame() override;
+    Ctx& ctx; juce::Colour tint; struct Impl; std::unique_ptr<Impl> impl;
 };
 
 class EqView : public juce::Component, private FrameClock::Listener {          // three draggable bands over a live spectrum; wheel over a band = Q

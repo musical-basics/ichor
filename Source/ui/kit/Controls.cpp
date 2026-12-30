@@ -630,6 +630,10 @@ void ModChip::paint(juce::Graphics& g) {
         const auto given = ctx.proc.macroName(source - SrcMacro1).trim();
         if (given.isNotEmpty() && given != String(modSourceInfo(source).name)) name = given;
     }
+    if (getWidth() < 48) {                                                // many chips in one line: shorter names instead of cut ones
+        if (source >= SrcStep1) name = "ST " + String(source - SrcStep1 + 1);
+        else if (source == SrcModWheel) name = "WHL"; else if (source == SrcAftertouch) name = "AFT"; else if (source == SrcConstant) name = "CST"; else if (source == SrcVelocity) name = "VEL"; else if (source == SrcRandom) name = "RND";
+    }
     ctx.theme.paintChip(g, getLocalBounds().toFloat(), name, ctx.selection.source() == source, isMouseOver(), juce::jmax(0.f, shown),
                         (int) ctx.proc.routesFrom(source).size(), ctx.theme.sourceColour(source));
 }

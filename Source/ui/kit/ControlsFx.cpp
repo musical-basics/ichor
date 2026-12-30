@@ -15,7 +15,7 @@ constexpr std::array<const char*, P::kNumFx> kShortNames { "HYPER", "DIST", "FLA
 constexpr int kCaption = 20, kGroupGap = 14, kRowGap = 6;
 constexpr float kMaxDial = 84.f, kMaxCell = 118.f;
 
-enum class Show { Always, DistFilterOn, EqLowGain, EqHighGain };
+enum class Show { Always, DistFilterOn, EqLowGain, EqHighGain, MouthMoves, MouthHits };
 struct Ctl {
     enum Kind { Dial, Rate, Pick, Switch } kind; int p; int div = -1, sync = -1; const char* label = ""; Show show = Show::Always; bool multibandOnly = false; const char* tight = nullptr;   // tight: label or prefix when group captions are gone
 };
@@ -25,6 +25,7 @@ Ctl dial(int p, const char* label = "", Show s = Show::Always, const char* tight
 Ctl band(int p) { return { Ctl::Dial, p, -1, -1, "", Show::Always, true }; }
 Ctl rate(int hz, int sync, int div, const char* label = "") { return { Ctl::Rate, hz, div, sync, label, Show::Always, false }; }
 Ctl pick(int p, const char* prefix = nullptr) { return { Ctl::Pick, p, -1, -1, "", Show::Always, false, prefix }; }
+Ctl pickIf(int p, Show s, const char* prefix = nullptr) { return { Ctl::Pick, p, -1, -1, "", s, false, prefix }; }
 Ctl flip(int p, const char* label) { return { Ctl::Switch, p, -1, -1, label, Show::Always, false }; }
 
 // Local parameter numbers; Mix is always the last group.
@@ -53,7 +54,7 @@ std::vector<GroupSpec> specFor(int unit) {
         case FxShift:   return { { "SHIFT", { pick(ShiMode) }, { dial(ShiFreq), dial(ShiFeedback), dial(ShiStereo) } }, mix };
         case FxUtil:    return { { "STEREO", {}, { dial(UtiWidth), dial(UtiBassMono), dial(UtiPan) } }, { "OUTPUT", {}, { dial(UtiGain) } }, mix };
         case FxDisp:    return { { "SMEAR", {}, { dial(DisFreq), dial(DisAmount), dial(DisPinch) } }, mix };
-        case FxMouth:   return { { "ORDER", { pick(MouClock), pick(MouDiv) }, { dial(MouCount), dial(MouPos, "PLACE"), dial(MouGlide) } },
+        case FxMouth:   return { { "ORDER", { pick(MouClock), pickIf(MouDiv, Show::MouthMoves), pickIf(MouRestart, Show::MouthHits) }, { dial(MouCount), dial(MouPos, "PLACE"), dial(MouGlide) } },
                                  { "THROAT", {}, { dial(MouSize, "SIZE"), dial(MouSharp), dial(MouDrive), dial(MouBody), dial(MouOut) } }, mix };
         case FxGrind:   return { { "STAGES", { pick(GriType1), pick(GriType2), pick(GriType3) }, { dial(GriDrive1), dial(GriDrive2), dial(GriDrive3) } },
                                  { "BETWEEN", { pick(GriFilt, "Filter: ") }, { dial(GriFreq), dial(GriRes), dial(GriSpread), dial(GriUp), dial(GriDown), dial(GriTime), dial(GriTilt) } },
@@ -105,6 +106,8 @@ struct FxPanel::Impl final : private FrameClock::Listener {
             case Show::DistFilterOn: return value(P::DistFilt) > 0.5f;
             case Show::EqLowGain: return value(P::EqLowType) < 1.5f;        // a high pass has no gain
             case Show::EqHighGain: return value(P::EqHighType) < 1.5f;
+            case Show::MouthMoves: return value(P::MouClock) > 0.5f;            // by hand there is nothing to time
+            case Show::MouthHits: return value(P::MouClock) > 0.5f && value(P::MouClock) < 1.5f;
         }
         return true;
     }
@@ -113,6 +116,7 @@ struct FxPanel::Impl final : private FrameClock::Listener {
         int b = value(P::FxOn) >= 0.5f ? 1 : 0;
         if (P::fxKind(unit) == P::FxDist && value(P::DistFilt) > 0.5f) b |= 2;
         if (P::fxKind(unit) == P::FxComp && value(P::CompMulti) >= 0.5f) b |= 2;
+        if (unit == P::FxMouth) { if (value(P::MouClock) > 0.5f) b |= 2; if (value(P::MouClock) > 0.5f && value(P::MouClock) < 1.5f) b |= 4; }
         if (unit == P::FxEq) { if (value(P::EqLowType) < 1.5f) b |= 2; if (value(P::EqHighType) < 1.5f) b |= 4; }
         return b;
     }

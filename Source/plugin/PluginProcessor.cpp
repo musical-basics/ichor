@@ -143,6 +143,7 @@ std::vector<int> IchorProcessor::routesFrom(int source) const {
 void IchorProcessor::setLfoShape(int i, const LfoShape& s) { { const juce::ScopedLock l(patchLock); patch.lfoShapes[(size_t) i] = s; } structureEdited(); }
 void IchorProcessor::setMacroName(int i, const juce::String& n) { { const juce::ScopedLock l(patchLock); patch.macroNames[(size_t) i] = n.toStdString(); } structureEdited(); }
 void IchorProcessor::setArpStep(int i, const ArpStep& s) { { const juce::ScopedLock l(patchLock); patch.arpSteps[(size_t) i] = s; } structureEdited(); }
+void IchorProcessor::setStepLane(int i, const StepLane& s) { { const juce::ScopedLock l(patchLock); patch.stepLanes[(size_t) i] = s; } structureEdited(); }
 void IchorProcessor::moveFx(int unit, int pos) {
     {
         const juce::ScopedLock l(patchLock);

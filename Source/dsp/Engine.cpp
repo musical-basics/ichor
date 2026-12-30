@@ -1,5 +1,6 @@
 #include "Engine.h"
 #include "Resample.h"
+#include "fx/Mouth.h"
 #include <algorithm>
 #include <cfenv>
 #include <cstring>
@@ -465,6 +466,10 @@ void Engine::publish() {
     ui.voices.store(count, std::memory_order_relaxed);
     ui.limiterGain.store(lowestGain, std::memory_order_relaxed);
     ui.arpStep.store(arp.currentStep(), std::memory_order_relaxed);
+    if (asBool(plain[(size_t) P::fx(P::FxMouth, P::MouOn)])) {
+        const auto q = mouthPlace(global.val.data() + P::fx(P::FxMouth, 0), ctx.t);
+        ui.mouthPlace.store(q.from | q.to << 3 | asInt(q.blend * 255) << 6, std::memory_order_relaxed);
+    }
     for (size_t i = 0; i < (size_t) kNumStepLanes; ++i) ui.laneStep[i].store(m.steps[i].step(), std::memory_order_relaxed);
 }
 

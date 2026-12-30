@@ -201,7 +201,7 @@ struct FlowTheme final : Theme {
         Rect t = in.reduced(3, 0);
         if (routes > 0) {
             const float d = juce::jmin(13.f, r.getHeight() * 0.56f);
-            if (r.getWidth() >= 46) {
+            if (r.getWidth() >= 50) {
                 const Rect badge = t.removeFromRight(d).withSizeKeepingCentre(d, d);
                 g.setColour(hue); g.fillEllipse(badge);
                 g.setColour(onColour(hue)); g.setFont(numberFont(juce::jmax(9.f, d * 0.72f))); g.drawText(String(routes), badge, Just::centred, false);
@@ -746,6 +746,8 @@ public:
         panel = std::make_unique<FxPanel>(ctx, u, false);
         if (u == P::FxEq) graph = std::make_unique<EqView>(ctx);
         else if (P::fxKind(u) == P::FxFilter) graph = std::make_unique<FilterView>(ctx, FilterView::whichFx(u), ctx.theme.fx);
+        else if (u == P::FxMouth) graph = std::make_unique<MouthView>(ctx, ctx.theme.fx);
+        else if (u == P::FxGrind) graph = std::make_unique<GrindView>(ctx, ctx.theme.fx);
         else graph = std::make_unique<ScopeView>(ctx, ScopeView::Mode::Spectrum, ctx.theme.accent);
         for (auto* k : { (juce::Component*) power.get(), (juce::Component*) panel.get(), graph.get() }) addAndMakeVisible(k);
         resized(); repaint();
@@ -761,7 +763,7 @@ public:
     void paint(Graphics& g) override {
         const auto& t = ctx.theme;
         g.setColour(t.text); drawFit(g, fxName(unit), Rect(30, 0, 260, 22), t.font(15.f, Weight::Medium), Just::centredLeft);
-        caption(g, t, unit == P::FxEq ? "Drag a band; wheel changes its width" : (P::fxKind(unit) == P::FxFilter ? "Drag for cutoff and resonance" : "Output spectrum; click for the waveform"), Rect((float) (getWidth() - kGraph), 0, (float) kGraph, 14), Just::centredLeft, 10.5f);
+        caption(g, t, unit == P::FxEq ? "Drag a band; wheel changes its width" : (P::fxKind(unit) == P::FxFilter ? "Drag for cutoff and resonance" : (unit == P::FxMouth ? "Click a shape to change it" : (unit == P::FxGrind ? "Drag the filters between the stages" : "Output spectrum; click for the waveform"))), Rect((float) (getWidth() - kGraph), 0, (float) kGraph, 14), Just::centredLeft, 10.5f);
     }
 private:
     static constexpr int kGraph = 300;
@@ -771,13 +773,13 @@ private:
 // ================================================================ the layout
 class FlowLayout final : public Layout, private FrameClock::Listener, private juce::ChangeListener {
 public:
-    enum Drawer { Envelopes, Lfos, Matrix, Arp, Global, Effect, kDrawers };
+    enum Drawer { Envelopes, Lfos, Steps, Matrix, Arp, Global, Effect, kDrawers };
 
     explicit FlowLayout(Ctx& c)
         : Layout(c), shelf(*this), presets(shelf.add<PresetBar>(c)), scope(shelf.add<ScopeView>(c, ScopeView::Mode::Wave, c.theme.accent)), switcher(shelf.add<LayoutSwitcher>(c)),
           mainOn(shelf.add<Toggle>(c, P::filt(P::FltOn), c.theme.filter)), mainType(shelf.add<Choice>(c, P::filt(P::FltType), c.theme.filter, true)), mainCurve(shelf.add<FilterView>(c, FilterView::Main, c.theme.filter)),
           order(shelf.add<FxOrderList>(c, true)), meter(shelf.add<MeterView>(c, true)), volume(shelf.add<Knob>(c, P::glo(P::GloVolume), c.theme.accent, "VOL")), limiter(shelf.add<Toggle>(c, P::glo(P::GloLimiter), c.theme.accent, "LIMIT")),
-          tabs(shelf.add<Tabs>(c, juce::StringArray { "Envelopes", "LFOs", "Matrix", "Arp", "Global", "Effect" }, true)), keys(shelf.add<KeyboardStrip>(c, true)) {
+          tabs(shelf.add<Tabs>(c, juce::StringArray { "Envelopes", "LFOs", "Steps", "Matrix", "Arp", "Global", "Effect" }, true)), keys(shelf.add<KeyboardStrip>(c, true)) {
         for (int i = 0; i < kNumOsc; ++i) lanes[(size_t) i] = oscs[(size_t) i] = &shelf.add<OscLane>(c, i);
         lanes[LaneSub] = &shelf.add<SubLane>(c); lanes[LaneNoise] = &shelf.add<NoiseLane>(c);
         for (auto* l : lanes) l->onFocus = [this](int i) { setFocus(i); };
@@ -790,12 +792,13 @@ public:
                 if (drawer == Matrix) return;
                 if (s >= SrcEnv1 && s <= SrcEnv4) tabs.select(Envelopes);
                 if (s >= SrcLfo1 && s <= SrcLfo8) tabs.select(Lfos);
+                if (s >= SrcStep1 && s <= SrcStep4) tabs.select(Steps);
             };
             chips.push_back(&chip);
         }
         for (int i = 0; i < kNumMacro; ++i) macros.push_back(&shelf.add<MacroKnob>(c, i));
 
-        pagesById = { &shelf.add<EnvPage>(c), &shelf.add<LfoPage>(c), &shelf.add<MatrixPage>(c), &shelf.add<ArpPage>(c), &shelf.add<GlobalPage>(c), &shelf.add<FxPage>(c) };
+        pagesById = { &shelf.add<EnvPage>(c), &shelf.add<LfoPage>(c), &shelf.add<StepsPanel>(c, c.theme.accent, 2), &shelf.add<MatrixPage>(c), &shelf.add<ArpPage>(c), &shelf.add<GlobalPage>(c), &shelf.add<FxPage>(c) };
         tabs.onChange = [this](int i) { setDrawer(i); };
         order.addMouseListener(this, false);
         ctx.selection.addChangeListener(this);
@@ -811,12 +814,14 @@ public:
         order.removeMouseListener(this);
     }
 
-    juce::StringArray pages() const override { return { "Envelopes", "LFOs", "Matrix", "Arp", "Global", "Effect", "Effect EQ", "Effect Filter", "Osc B open", "Osc C open" }; }
+    juce::StringArray pages() const override { return { "Envelopes", "LFOs", "Steps", "Matrix", "Arp", "Global", "Effect", "Effect EQ", "Effect Filter", "Osc B open", "Osc C open", "Effect Mouth", "Effect Grinder" }; }
     void showPage(int p) override {
-        if (p == 6) ctx.selection.setFxUnit(P::FxEq);
-        if (p == 7) ctx.selection.setFxUnit(P::FxFilter);
-        setFocus(p == 8 ? LaneB : (p == 9 ? LaneC : LaneA));
-        tabs.select(p < 6 ? p : (p < 8 ? (int) Effect : (p == 8 ? (int) Envelopes : (int) Lfos)));
+        if (p == 7) ctx.selection.setFxUnit(P::FxEq);
+        if (p == 8) ctx.selection.setFxUnit(P::FxFilter);
+        if (p == 11) ctx.selection.setFxUnit(P::FxMouth);
+        if (p == 12) ctx.selection.setFxUnit(P::FxGrind);
+        setFocus(p == 9 ? LaneB : (p == 10 ? LaneC : LaneA));
+        tabs.select(p < (int) kDrawers ? p : (p == 9 ? (int) Envelopes : (p == 10 ? (int) Lfos : (int) Effect)));
     }
 
     void resized() override;
@@ -888,11 +893,11 @@ void FlowLayout::resized() {
     meter.setBounds(c.withSizeKeepingCentre(22, c.getHeight()));
 
     const int gap = 4, group = 14;
-    const float w = (float) (kWidth - 2 * kEdge - 2 * group - 17 * gap) / 20.f;
+    const float w = (float) (kWidth - 2 * kEdge - 3 * group - 20 * gap) / 24.f;
     float x = kEdge;
     for (int i = 0; i < (int) chips.size(); ++i) {
         chips[(size_t) i]->setBounds(Rect(x, kChipsY, w, kChipsHeight).toNearestInt());
-        x += w + (float) (i == 3 || i == 11 ? group : gap);
+        x += w + (float) (i == 3 || i == 11 || i == 19 ? group : gap);
     }
 
     const Box macroCard(976, kDrawerY, kWidth - kEdge - 976, kDrawerHeight);
