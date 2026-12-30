@@ -35,6 +35,8 @@ manual, Performers. [5] Computer Music, step LFO on a formant filter in Zebra. [
 | Stages of dirt with something between them | **Grinder**: three stages with 14 modes, between them a filter and an up and down compressor in three bands; everything below KEEP LOW stays clean | FX, Grinder |
 | A mouth that says what you want | **Mouth**: up to eight shapes in your own order, moved by hits, notes, the song or by hand; the chest below 170 Hz has its own control | FX, Mouth |
 
+In Stage: [Steps](layouts/4-stage-mod-steps.png), [Mouth](layouts/4-stage-fx-mouth.png), [Grinder](layouts/4-stage-fx-grinder.png). The other four layouts have them too.
+
 The commander's guess was these three. We tested it against the list above, and it held: what else came up (formant wavetables, FM, combs, a sub of its own, resampling) Ichor has already.
 What is still missing, in our order: moving a note's own **pattern by key or by hand while it plays** (key switches), and **printing and cutting** inside the plugin instead of with `ichor_render`.
 
