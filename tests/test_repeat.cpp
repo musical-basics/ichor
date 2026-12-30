@@ -250,7 +250,7 @@ static void versions() {
     Patch old; CHECK(old.fromText("ichor 1\nname = x\n"), "old text"); CHECK(old.sound == 1 && old.values[(size_t) P::gloMore(P::GmVary)] == 1, "a text without a number is from before");
     Patch back; back.fromText(old.toText()); CHECK(back.sound == 1 && back.values == old.values, "an old sound stays old"); back.fromText(p.toText()); CHECK(back.sound == kSound && back.values == p.values, "a new one stays new");
     old.values[(size_t) P::gloMore(P::GmVary)] = 0; back.fromText(old.toText()); CHECK(back.sound == 1 && back.values == old.values, "VARY switched off in an old sound comes back");
-    CHECK(P::gloMore(P::GmVary) == kNumParams - 1 && paramDef(kNumParams - 1).id == "global.vary", "VARY is the last parameter");
+    CHECK(P::gloMore(P::GmVary) == 427 && paramDef(427).id == "global.vary", "VARY is the last parameter of 1.1.3");
 }
 
 static void tables() {                                            // automation asks for a table that nobody has built

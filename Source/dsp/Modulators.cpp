@@ -297,4 +297,37 @@ float GlobalLfoPhase::process(const float* p, const Transport& t, int n) {
     return now < 1.f ? now : 0.f;
 }
 
+// ---------------------------------------------------------------- step patterns
+
+StepPlace stepPlace(int clock, int length, int division, float glide, int hit, double beats, const Transport& t) {
+    const int len = std::clamp(length, 1, kLaneSteps);
+    const double one = std::round((double) divisionBeats(division) * 48.0) / 48.0;       // as in cyclesPerSample
+    const bool song = clock == ScSong && t.playing && std::isfinite(t.ppq) && std::abs(t.ppq) < 1e9;
+    const double at = (song ? t.ppq : std::clamp(beats, 0.0, 1e9)) / one + 1e-9;
+    double which = clock == ScHits ? (double) std::max(0, hit) : std::floor(at), inside = clock == ScHits ? at : at - which;
+    if (clock == ScOnce && which >= len) { which = len - 1; inside = 1; }
+
+    StepPlace s;
+    const auto n = (int64_t) which;
+    s.step = (int) ((n % len + len) % len);
+    s.before = (s.step + len - 1) % len;
+    if (n == 0 && ! song) s.before = clock == ScHits ? s.before : s.step;                // nothing comes before the first step of a note
+    const double g = unit(glide);
+    s.blend = g > 0 ? (float) std::min(1.0, inside / g) : 1.f;
+    return s;
+}
+
+void StepRunner::noteOn(const float* p, const Transport& t) {
+    hit = t.hits[(size_t) std::clamp(asInt(p[StRestart]), 0, kNumRestarts - 1)];
+    beats = 0;
+}
+
+float StepRunner::process(const float* p, const StepLane& lane, const Transport& t, double sr, int n) {
+    const auto s = stepPlace(asInt(p[StClock]), asInt(p[StLength]), asInt(p[StDiv]), p[StGlide], hit, beats, t);
+    now = s.step;
+    beats += (double) n * std::max(1.0, t.bpm) / (60.0 * sr);
+    const float y = lane.v[(size_t) s.step];
+    return lane.slide[(size_t) s.step] ? lerp(lane.v[(size_t) s.before], y, s.blend) : y;
+}
+
 } // namespace ichor

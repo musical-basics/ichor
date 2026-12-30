@@ -76,7 +76,7 @@ struct Canvas {
 };
 
 const char* fxShort(int u) {
-    static constexpr const char* n[P::kNumFx] { "Hyper", "Distort", "Flanger", "Phaser", "Chorus", "Delay", "Comp", "Reverb", "EQ", "Filter", "Crush", "Trem", "Shift", "Utility", "Distort 2", "Filter 2", "Disperse" };
+    static constexpr const char* n[P::kNumFx] { "Hyper", "Distort", "Flanger", "Phaser", "Chorus", "Delay", "Comp", "Reverb", "EQ", "Filter", "Crush", "Trem", "Shift", "Utility", "Distort 2", "Filter 2", "Disperse", "Mouth", "Grinder" };
     return n[u];
 }
 
@@ -1061,7 +1061,9 @@ private:
             "The equalizer turns ranges of frequencies up or down.", "The FX filter holds back part of the frequencies of everything that comes in.",
             "The bitcrusher makes the wave coarser, which adds rough high tones.", "The tremolo turns the level up and down.", "The frequency shifter moves every tone by the same number of hertz.", "Utility sets width, position and level.",
             "The second distortion bends what the first one and everything after it have made.", "The second FX filter holds back part of the frequencies once more.",
-            "The disperser delays low and high tones differently, which turns every cycle into a tiny chirp."
+            "The disperser delays low and high tones differently, which turns every cycle into a tiny chirp.",
+            "The mouth lets through what a mouth of a certain shape would, and goes from shape to shape.",
+            "The grinder distorts the sound up to three times; in between it filters it and lifts what is quiet."
         };
         return n[u];
     }

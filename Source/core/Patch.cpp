@@ -105,7 +105,7 @@ Patch::Patch() {
     for (int i = 0; i < kNumMacro; ++i) macroNames[(size_t) i] = "Macro " + std::to_string(i + 1);
     using namespace P;
     // The order among older units must never change: patches that use it do not write it down.
-    fxOrder = { FxHyper, FxDist, FxCrush, FxFilter, FxDisp, FxDist2, FxFilter2, FxFlanger, FxPhaser, FxChorus, FxShift, FxTrem, FxComp, FxDelay, FxReverb, FxEq, FxUtil };
+    fxOrder = { FxHyper, FxDist, FxCrush, FxFilter, FxDisp, FxMouth, FxGrind, FxDist2, FxFilter2, FxFlanger, FxPhaser, FxChorus, FxShift, FxTrem, FxComp, FxDelay, FxReverb, FxEq, FxUtil };
 }
 
 std::string Patch::toText() const {
@@ -144,6 +144,12 @@ std::string Patch::toText() const {
         }
         o << "\n";
     }
+    for (int i = 0; i < kNumStepLanes; ++i)
+        if (const auto& lane = stepLanes[(size_t) i]; ! (lane == init.stepLanes[(size_t) i])) {
+            o << "step" << (i + 1) << ".values =";
+            for (size_t k = 0; k < lane.v.size(); ++k) o << ' ' << (lane.slide[k] ? "~" : "") << num(lane.v[k]);
+            o << "\n";
+        }
     if (fxOrder != init.fxOrder) {
         o << "fx.order = ";
         for (int i = 0; i < P::kNumFx; ++i) o << (i ? ", " : "") << fxKey(fxOrder[(size_t) i]);
@@ -220,6 +226,21 @@ bool Patch::fromText(std::string_view text, std::string* errors) {
                 arpSteps[i] = { f[0] != "-", f[0] == "t", std::clamp(vel, 0.f, 1.f), std::clamp((int) std::lround(semis), -24, 24) };
             }
             if (! good) fail("bad arp.steps (up to 32 of x|-|t with optional :vel:semis)");
+        }
+        else if (key.size() == 12 && key.compare(0, 4, "step") == 0 && key.compare(5, 7, ".values") == 0) {
+            const int l = key[4] - '0';
+            if (l < 1 || l > kNumStepLanes) { fail("bad step pattern in '" + key + "'"); continue; }
+            StepLane lane; lane.v.fill(0);
+            size_t i = 0; bool good = true;
+            std::istringstream in { std::string(val) };
+            for (std::string tok; in >> tok; ++i) {
+                const bool slides = tok.front() == '~';
+                float y = 0;
+                if (i >= (size_t) kLaneSteps || ! number(std::string_view(tok).substr(slides ? 1 : 0), y)) { good = false; break; }
+                lane.v[i] = std::clamp(y, 0.f, 1.f); lane.slide[i] = slides;
+            }
+            if (! good || i == 0) fail("bad " + key + " (1 to 32 values from 0 to 1, with ~ in front of one that is reached gliding)");
+            else stepLanes[(size_t) l - 1] = lane;
         }
         else if (key == "fx.order") {
             std::array<int, P::kNumFx> o {}; size_t n = 0; std::array<bool, P::kNumFx> used {}; bool good = true;

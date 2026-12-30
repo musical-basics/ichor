@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cfenv>
 #include <cstring>
+#include <limits>
 #include <optional>
 
 namespace ichor {
@@ -48,6 +49,7 @@ void Engine::reset() {
     volume = -1; limEnv = 0; dcL = dcR = dcxL = dcxR = 0;
     ctx.bend = bendTarget;
     snap = true; fresh = true; wasPlaying = false; hush = 1e9;
+    anyHit = false; ctx.t.hits.fill(0); hits.fill(0); sinceHit = 0;
 }
 
 void Engine::setOffline(bool now_) {
@@ -76,6 +78,30 @@ uint32_t Engine::seedFor(int note) {
     return hash32((uint32_t) cell, (uint32_t) (cell >> 32) * 31 + (uint32_t) (note & 127) + (nth << 7));
 }
 
+// False if the note belongs to the hit before it: a chord, played within 12 ms.
+bool Engine::countHit() {
+    constexpr int64_t none = std::numeric_limits<int64_t>::min();
+    const double gap = (double) (now - lastHit) / sr;
+    if (anyHit && gap <= 0.012) return false;
+    const bool song = ctx.t.playing && std::abs(place) < 1e9;
+    for (int i = 0; i < kNumRestarts; ++i) {
+        const auto k = (size_t) i; const double length = restartBeats(i);
+        bool again = ! anyHit;
+        if (song && length > 0) {
+            const auto cell = (int64_t) std::floor((place + 1.0 / 48) / length);         // a note that is a little early belongs to the bar it leads into
+            again |= cell != hitCell[k] || place < hitPlace - 1e-6;                      // the second: a loop has come round
+            hitCell[k] = cell;
+        } else {
+            hitCell[k] = none;
+            again |= length > 0 && gap * std::max(1.0, ctx.t.bpm) / 60 > length;        // the song stands still: a pause as long as the pattern
+        }
+        hits[k] = again ? 0 : hits[k] + 1;
+    }
+    anyHit = true; lastHit = now; hitPlace = song ? place : 0; sinceHit = 0;
+    ctx.t.hits = hits; ctx.t.sinceHit = 0;
+    return true;
+}
+
 void Engine::watch() {
     if (probeOwner == nullptr) { probeOwner = std::make_unique<Probe>(); probePtr.store(probeOwner.get(), std::memory_order_release); }
     watchers.fetch_add(1);
@@ -84,7 +110,7 @@ void Engine::watch() {
 void Engine::setStructure(const Patch& p) {
     const std::lock_guard<std::mutex> oneAtATime(structureLock);
     auto s = std::make_unique<Structure>();
-    s->routes = p.routes; s->arp = p.arpSteps; s->fxOrder = p.fxOrder; s->sound = p.sound;
+    s->routes = p.routes; s->arp = p.arpSteps; s->steps = p.stepLanes; s->fxOrder = p.fxOrder; s->sound = p.sound;
     for (size_t i = 0; i < (size_t) kNumLfo; ++i) s->lfo[i].bake(p.lfoShapes[i]);
     s->serial = ++structures;
     for (size_t i = 0; i < (size_t) kNumOsc; ++i) if (const auto& d = p.tables[i]; d != nullptr) {
@@ -159,7 +185,8 @@ void Engine::noteOn(int note, float velocity) {
     if (numHeld < 128) held[(size_t) numHeld++] = { note, velocity };
 
     ++noteCount; alternate = ! alternate; noteSeed = seedFor(note);
-    global.noteOn(ctx, note, velocity, (float) ((noteSeed * 2654435761u) >> 8) / 16777216.f, alternate, false);
+    const bool newHit = (mode != VmLegato || ! overlapping) && countHit();
+    global.noteOn(ctx, note, velocity, (float) ((noteSeed * 2654435761u) >> 8) / 16777216.f, alternate, false, newHit);
 
     if (mode != VmPoly) {
         Voice* cur = nullptr;
@@ -247,7 +274,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
         numHeld = 0;
         fx.reset();
     }
-    ctx.baseNorm = norm.data(); ctx.basePlain = plain.data(); ctx.st = &st; ctx.t = t;
+    ctx.baseNorm = norm.data(); ctx.basePlain = plain.data(); ctx.st = &st; ctx.t = t; ctx.t.hits = hits; ctx.t.sinceHit = sinceHit;
     if (snap.load(std::memory_order_relaxed)) smoothParams(1);
     if (starts) for (size_t i = 0; i < (size_t) kNumLfo; ++i) ctx.freePhase[i] = freeLfo[i].process(&plain[(size_t) P::lfo((int) i, 0)], t, 0);     // a note in this first block reads them before they have moved
 
@@ -281,6 +308,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
         ctx.t.ppq = at;
         renderBlock(L + pos, R + pos, n);
         pos += n; now += (uint64_t) n;
+        sinceHit += (double) n * std::max(1.0, t.bpm) / (60.0 * sr); ctx.t.sinceHit = sinceHit;
     }
     while (next < events.n) handle(events.e[(size_t) next++]);
     if (numSamples > 0) adopted.store(st.serial, std::memory_order_release);          // nothing here points into an older structure's tables any more
@@ -423,7 +451,7 @@ void Engine::publish() {
     const ModBank& m = live ? voices[(size_t) newest].mods : global;
     std::array<float, kNumParams> off {};
     for (int k = 0; k < m.numDest; ++k) off[(size_t) m.dest[(size_t) k]] = m.offset[(size_t) k];
-    for (int k = 0; k < global.numDest; ++k) if (global.dest[(size_t) k] >= P::ArpBase) off[(size_t) global.dest[(size_t) k]] = global.offset[(size_t) k];
+    for (int k = 0; k < global.numDest; ++k) if (! perVoice(global.dest[(size_t) k])) off[(size_t) global.dest[(size_t) k]] = global.offset[(size_t) k];
     for (size_t i = 0; i < off.size(); ++i) ui.modOffset[i].store(off[i], std::memory_order_relaxed);
     for (size_t i = 0; i < (size_t) kNumSources; ++i) ui.source[i].store(m.src[i], std::memory_order_relaxed);
     for (int i = 0; i < kNumMacro; ++i) ui.source[(size_t) (SrcMacro1 + i)].store(m.val[(size_t) P::macro(i)], std::memory_order_relaxed);
@@ -437,6 +465,7 @@ void Engine::publish() {
     ui.voices.store(count, std::memory_order_relaxed);
     ui.limiterGain.store(lowestGain, std::memory_order_relaxed);
     ui.arpStep.store(arp.currentStep(), std::memory_order_relaxed);
+    for (size_t i = 0; i < (size_t) kNumStepLanes; ++i) ui.laneStep[i].store(m.steps[i].step(), std::memory_order_relaxed);
 }
 
 } // namespace ichor

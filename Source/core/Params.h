@@ -18,6 +18,8 @@ constexpr int kMaxVoices = 32;
 constexpr int kMaxUnison = 16;
 constexpr int kCtl = 32;             // control block: every DSP module renders 1..kCtl samples per call
 constexpr int kArpSteps = 32;
+constexpr int kNumStepLanes = 4, kLaneSteps = 32;      // step patterns, modulation sources since 1.2.0
+constexpr int kMouthSlots = 8;
 
 enum class Curve : uint8_t { Linear, Log, Pow, Int, Choice, Bool };
 enum class Unit : uint8_t { None, Hz, Sec, Db, Percent, Semi, Cents, Octave, Pan, Degrees, Ratio, Bipolar };
@@ -56,8 +58,10 @@ enum GloP : int { GloVolume, GloPolyphony, GloVoiceMode, GloGlide, GloGlideMode,
 
 // ---- FX units. Index 0 is always On, index 1 is always Mix ----
 enum FxId : int { FxHyper, FxDist, FxFlanger, FxPhaser, FxChorus, FxDelay, FxComp, FxReverb, FxEq, FxFilter, FxCrush, FxTrem, FxShift, FxUtil,
-                  FxDist2, FxFilter2, FxDisp,          // since 1.1.3: new units go here, so that no older parameter changes its place
+                  FxDist2, FxFilter2, FxDisp,          // since 1.1.3
+                  FxMouth, FxGrind,                    // since 1.2.0: new units go here. Their parameters stand behind everything older, see fxBase
                   kNumFx };
+constexpr int kNumFxBefore120 = FxDisp + 1;
 // What a unit is: the second distortion is a distortion too, with the same parameters.
 constexpr int fxKind(int unit) { return unit == FxDist2 ? FxDist : (unit == FxFilter2 ? FxFilter : unit); }
 enum FxCommon : int { FxOn, FxMix };
@@ -76,10 +80,13 @@ enum TreP : int { TreOn, TreMix, TreMode, TreRate, TreSync, TreDiv, TreDepth, Tr
 enum ShiP : int { ShiOn, ShiMix, ShiMode, ShiFreq, ShiFeedback, ShiStereo, kShiCount };
 enum UtiP : int { UtiOn, UtiMix, UtiWidth, UtiBassMono, UtiPan, UtiGain, kUtiCount };
 enum DisP : int { DisOn, DisMix, DisFreq, DisAmount, DisPinch, kDisCount };
+enum MouP : int { MouOn, MouMix, MouClock, MouDiv, MouRestart, MouCount, MouPos, MouGlide, MouShape1, MouSize = MouShape1 + kMouthSlots, MouSharp, MouDrive, MouBody, MouOut, kMouCount };
+constexpr int kGrindStages = 3;
+enum GriP : int { GriOn, GriMix, GriType1, GriDrive1, GriType2, GriDrive2, GriType3, GriDrive3, GriFilt, GriFreq, GriRes, GriSpread, GriUp, GriDown, GriTime, GriTilt, GriKeep, GriOut, kGriCount };
 
 constexpr int kFxCounts[kNumFx] { kHypCount, kDistCount, kFlaCount, kPhaCount, kChoCount, kDelCount, kCompCount,
                                   kRevCount, kEqCount, kFfCount, kCruCount, kTreCount, kShiCount, kUtiCount,
-                                  kDistCount, kFfCount, kDisCount };
+                                  kDistCount, kFfCount, kDisCount, kMouCount, kGriCount };
 
 constexpr int OscBase   = 0;
 constexpr int SubBase   = OscBase + kNumOsc * kOscCount;
@@ -103,30 +110,40 @@ constexpr int macro(int i)        { return MacroBase + i; }
 constexpr int amt(int slot)       { return AmtBase + slot; }
 constexpr int arp(int p)          { return ArpBase + p; }
 constexpr int glo(int p)          { return GloBase + p; }
-constexpr int fxBase(int unit)    { int b = FxBase; for (int i = 0; i < unit; ++i) b += kFxCounts[i]; return b; }
-constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
-
 // ---- since 1.1.3: more for the oscillators, behind everything older ----
 enum OscMoreP : int { OmOwn, kOscMoreCount };            // OmOwn: play the patch's own table instead of the chosen one
-constexpr int OscMoreBase = FxBase + [] { int n = 0; for (int c : kFxCounts) n += c; return n; }();
+constexpr int OscMoreBase = FxBase + [] { int n = 0; for (int i = 0; i < kNumFxBefore120; ++i) n += kFxCounts[i]; return n; }();
 constexpr int oscMore(int i, int p) { return OscMoreBase + i * kOscMoreCount + p; }
 enum GloMoreP : int { GmVary, kGloMoreCount };           // GmVary: random numbers are new every time; off: they belong to the place in the song
 constexpr int GloMoreBase = oscMore(kNumOsc, 0);
 constexpr int gloMore(int p) { return GloMoreBase + p; }
 
+// ---- since 1.2.0: step patterns, then the newer effects ----
+enum StepP : int { StClock, StDiv, StLength, StGlide, StRestart, kStepCount };
+constexpr int StepBase = GloMoreBase + kGloMoreCount;
+constexpr int step(int lane, int p) { return StepBase + lane * kStepCount + p; }
+constexpr int FxMoreBase = StepBase + kNumStepLanes * kStepCount;
+
+constexpr int fxBase(int unit) {
+    int b = unit < kNumFxBefore120 ? FxBase : FxMoreBase;
+    for (int i = unit < kNumFxBefore120 ? 0 : kNumFxBefore120; i < unit; ++i) b += kFxCounts[i];
+    return b;
+}
+constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
+
 } // namespace P
 
-constexpr int kNumParams = P::gloMore(P::kGloMoreCount);
+constexpr int kNumParams = P::fxBase(P::kNumFx);
 // Modulated separately in every voice. The others (effects, arp, most global parameters) have one value for the whole synth.
 constexpr bool perVoice(int p) {
-    return p < P::ArpBase || (p >= P::OscMoreBase && p < P::GloMoreBase) || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
+    return p < P::ArpBase || (p >= P::OscMoreBase && p < P::GloMoreBase) || (p >= P::StepBase && p < P::FxMoreBase) || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
         || p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch);
 }
 
 // Hosts of the Audio Unit may know a parameter by its place in a list that JUCE sorts by this number, then by a hash of the id (Logic does, says JUCE). So parameters that a
 // release adds take the next number, for good, and stand behind everything older. tests/plugin/au_order.txt is the list of 1.1.2.
-constexpr int paramGeneration(int p) { return p < P::fxBase(P::FxDist2) ? 1 : 2; }          // 1: up to 1.1.2; 2: 1.1.3
-static_assert(P::fxBase(P::FxDist2) == 402 && kNumParams == 428, "1.1.3 is out: a new parameter needs generation 3");
+constexpr int paramGeneration(int p) { return p < P::fxBase(P::FxDist2) ? 1 : (p < P::StepBase ? 2 : 3); }          // 1: up to 1.1.2; 2: 1.1.3; 3: 1.2.0
+static_assert(P::fxBase(P::FxDist2) == 402 && P::StepBase == 428, "1.1.3 is out: a new parameter needs generation 3");
 
 // Corrections that change how a sound comes out get a number here, so that everything saved before them keeps sounding as it did (Patch::sound).
 //   1  everything up to 1.1.2: a text without a number. Its VARY is on unless it says otherwise.
@@ -156,6 +173,7 @@ enum ModSource : int {
     SrcLfo1, SrcLfo2, SrcLfo3, SrcLfo4, SrcLfo5, SrcLfo6, SrcLfo7, SrcLfo8,
     SrcMacro1, SrcMacro2, SrcMacro3, SrcMacro4, SrcMacro5, SrcMacro6, SrcMacro7, SrcMacro8,
     SrcVelocity, SrcNote, SrcModWheel, SrcPitchBend, SrcAftertouch, SrcRandom, SrcAlternate, SrcConstant,
+    SrcStep1, SrcStep2, SrcStep3, SrcStep4,          // since 1.2.0
     kNumSources
 };
 struct ModSourceInfo { const char* id; const char* name; const char* shortName; bool bipolar; };

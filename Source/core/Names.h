@@ -104,6 +104,30 @@ inline const NameList& distModeNames() {
                               "Zero-Square", "Rectify", "Asym", "Tape", "Fuzz", "Sine Shape", "Exciter" };
     return n;
 }
+// Grinder: what a stage of dirt does. Behind Off the same shapers as distModeNames(), in the same order.
+inline const NameList& grindStageNames() {
+    static const NameList n = [] { NameList l { "Off" }; for (const auto& m : distModeNames()) l.push_back(m); return l; }();
+    return n;
+}
+inline const NameList& grindFilterNames() { static const NameList n { "Off", "Peak", "Band", "Notch", "Low", "High" }; return n; }
+enum GrindFilter : int { GfOff, GfPeak, GfBand, GfNotch, GfLow, GfHigh, kNumGrindFilters };
+
+// Mouth shapes, from closed to open to spread. The formants are in dsp/fx/Mouth.cpp.
+inline const NameList& mouthNames() {
+    static const NameList n { "M", "OO", "UH", "OH", "AW", "AH", "A", "EH", "IH", "EE", "ER", "TEETH" };
+    return n;
+}
+constexpr int kNumMouths = 12;
+
+// What moves a step pattern: a knob (mouth only), every new note, the time since the note began (over and over, or once), the place in the song.
+inline const NameList& stepClockNames() { static const NameList n { "Hits", "Note", "Note Once", "Song" }; return n; }
+enum StepClock : int { ScHits, ScNote, ScOnce, ScSong };
+inline const NameList& mouthClockNames() { static const NameList n { "Position", "Hits", "Note", "Note Once", "Song" }; return n; }
+// The first hit after so many bars of four beats takes the first step again.
+inline const NameList& restartNames() { static const NameList n { "Never", "1 Bar", "2 Bars", "4 Bars", "8 Bars" }; return n; }
+constexpr int kNumRestarts = 5;
+constexpr double restartBeats(int i) { return i <= 0 ? 0.0 : 4.0 * (double) (1 << (i - 1)); }
+
 inline const NameList& distFilterNames() { static const NameList n { "Off", "Pre", "Post" }; return n; }
 inline const NameList& phaserStageNames() { static const NameList n { "2", "4", "6", "8", "12" }; return n; }
 inline const NameList& delayModeNames() { static const NameList n { "Stereo", "Ping-Pong", "Cross", "Tape" }; return n; }

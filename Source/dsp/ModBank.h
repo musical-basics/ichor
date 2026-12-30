@@ -11,6 +11,7 @@ struct Structure {
     std::array<ModRoute, kNumModSlots> routes {};
     std::array<LfoTable, kNumLfo> lfo {};
     std::array<ArpStep, kArpSteps> arp {};
+    std::array<StepLane, kNumStepLanes> steps {};
     std::array<int, P::kNumFx> fxOrder {};
     int sound = kSound;
     std::array<const Wavetable*, kNumOsc> tables {};         // the patch's own; the engine keeps them alive
@@ -29,7 +30,7 @@ struct ModContext {
 class ModBank {
 public:
     void prepare(double sampleRate);
-    void noteOn(const ModContext&, int note, float velocity, float random, bool alternate, bool fromZero);
+    void noteOn(const ModContext&, int note, float velocity, float random, bool alternate, bool fromZero, bool newHit = true);     // newHit: step patterns take their next step
     void retune(int note) { src[SrcNote] = (float) (note - 60) / 60.f; }
     void noteOff() { for (auto& e : env) e.noteOff(); }
     void kill() { for (auto& e : env) e.kill(); }
@@ -40,6 +41,7 @@ public:
     std::array<float, kNumSources> src {};
     std::array<Envelope, kNumEnv> env;
     std::array<Lfo, kNumLfo> lfo;
+    std::array<StepRunner, kNumStepLanes> steps;
 
     // Destinations touched in the last evaluation, for the UI rings.
     std::array<int, kNumModSlots> dest {};
@@ -48,6 +50,7 @@ public:
     std::array<float, kNumModSlots> routed {};   // what each matrix slot adds, normalised units
 
 private:
+    double sr = 44100;
     std::array<float, kNumLfo> lfoDepth {};      // bipolar LFO routes fade in around the centre, not up from -1
     void evaluate(const ModContext&);
 };

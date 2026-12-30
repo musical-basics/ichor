@@ -40,7 +40,8 @@ public:
         std::array<std::atomic<int>, kNumEnv> envStage {};         // Envelope::Stage
         std::array<std::atomic<float>, kNumEnv> envProgress {};
         std::atomic<float> peakL { 0 }, peakR { 0 }, limiterGain { 1 };
-        std::atomic<int> voices { 0 }, arpStep { -1 };
+        std::array<std::atomic<int>, kNumStepLanes> laneStep {};   // which step each pattern is on
+        std::atomic<int> voices { 0 }, arpStep { -1 }, mouthStep { 0 };
         static constexpr int kScope = 8192;                        // power of two
         std::array<std::atomic<float>, kScope> scopeL {}, scopeR {};
         std::atomic<uint32_t> scopeWrite { 0 };                    // total samples written
@@ -63,6 +64,7 @@ private:
     void pullStructure();
     void startOver();
     uint32_t seedFor(int note);
+    bool countHit();
     Voice& allocate();
     void publish();
     void observe(Probe&, int n, const VoiceTaps&);
@@ -101,6 +103,8 @@ private:
     uint64_t age = 0; uint32_t noteCount = 0, serials = 0;
     // Random numbers. With VARY every note gets a new one from noteCount. Without, and while the song plays, they come from the note's place in it.
     uint32_t noteSeed = 0; uint64_t now = 0, lastDraw = 0; double place = 0; int64_t drawCell = 0; std::array<uint8_t, 128> drawn {};      // drawn: how often each key began in this cell
+    // Hits, for the step patterns: counted from the start of every 1, 2, 4 or 8 bars of the song.
+    bool anyHit = false; uint64_t lastHit = 0; double hitPlace = 0; std::array<int64_t, kNumRestarts> hitCell {}; std::array<int, kNumRestarts> hits {}; double sinceHit = 0;
     bool offline = false, fresh = true, wasPlaying = false; double hush = 1e9;        // hush: samples since voices or effects were last heard
     struct Hands { float bend = 0, wheel = 0, aftertouch = 0; } hands;      // where the controllers were when the last export began
     int newest = -1;

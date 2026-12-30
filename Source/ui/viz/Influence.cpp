@@ -52,6 +52,7 @@ String Influence::source(int s) const {
         case SrcRandom: return "a random value per note";
         case SrcAlternate: return "every other note";
         case SrcConstant: return "a constant";
+        case SrcStep1: return "step pattern 1"; case SrcStep2: return "step pattern 2"; case SrcStep3: return "step pattern 3"; case SrcStep4: return "step pattern 4";
         default: return detail::sourceName(ctx, s);
     }
 }

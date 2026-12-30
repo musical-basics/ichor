@@ -178,7 +178,8 @@ private:
         if (p < P::ArpBase) return 0.35f;                 // moves a modulator, and through it the sound
         if (p < P::GloBase) return on(P::arp(P::ArpOn));
         if (p < P::FxBase) return 1;
-        for (int u = 0; u < P::kNumFx; ++u) if (p < P::fxBase(u) + P::kFxCounts[u]) return on(P::fx(u, P::FxOn));
+        if (p >= P::StepBase && p < P::FxMoreBase) return 0.35f;
+        for (int u = 0; u < P::kNumFx; ++u) if (p >= P::fxBase(u) && p < P::fxBase(u) + P::kFxCounts[u]) return on(P::fx(u, P::FxOn));
         return 1;
     }
     // How big a change is to the ear, about 0..1: pitch in semitones, cutoffs in octaves, the rest as a share of the knob's range.

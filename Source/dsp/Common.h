@@ -15,6 +15,10 @@ struct Transport {
     double ppq = 0;          // quarter-note position at the start of the current sub-block
     bool playing = false;
     double loopTo = 1e300, loopLength = 0;       // a host may go back to the start of its loop inside a block: from beat loopTo on, a note's place in the song is loopLength earlier
+
+    // For step patterns, filled in by the engine: which hit this is, counted from 0 for every one of restartNames(), and beats since it began. A chord is one hit.
+    std::array<int, kNumRestarts> hits {};
+    double sinceHit = 0;
 };
 
 struct NoteEvent {

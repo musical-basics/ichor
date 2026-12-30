@@ -10,7 +10,7 @@ using Rect = juce::Rectangle<float>;
 namespace {
 
 constexpr std::array<const char*, P::kNumFx> kShortNames { "HYPER", "DIST", "FLANGER", "PHASER", "CHORUS", "DELAY", "COMP", "REVERB", "EQ", "FILTER", "CRUSH", "TREM", "SHIFT", "UTILITY",
-                                                                 "DIST 2", "FILTER 2", "DISPERSE" };
+                                                                 "DIST 2", "FILTER 2", "DISPERSE", "MOUTH", "GRINDER" };
 
 constexpr int kCaption = 20, kGroupGap = 14, kRowGap = 6;
 constexpr float kMaxDial = 84.f, kMaxCell = 118.f;
@@ -53,6 +53,11 @@ std::vector<GroupSpec> specFor(int unit) {
         case FxShift:   return { { "SHIFT", { pick(ShiMode) }, { dial(ShiFreq), dial(ShiFeedback), dial(ShiStereo) } }, mix };
         case FxUtil:    return { { "STEREO", {}, { dial(UtiWidth), dial(UtiBassMono), dial(UtiPan) } }, { "OUTPUT", {}, { dial(UtiGain) } }, mix };
         case FxDisp:    return { { "SMEAR", {}, { dial(DisFreq), dial(DisAmount), dial(DisPinch) } }, mix };
+        case FxMouth:   return { { "ORDER", { pick(MouClock), pick(MouDiv) }, { dial(MouCount), dial(MouPos, "PLACE"), dial(MouGlide) } },
+                                 { "THROAT", {}, { dial(MouSize, "SIZE"), dial(MouSharp), dial(MouDrive), dial(MouBody), dial(MouOut) } }, mix };
+        case FxGrind:   return { { "STAGES", { pick(GriType1), pick(GriType2), pick(GriType3) }, { dial(GriDrive1), dial(GriDrive2), dial(GriDrive3) } },
+                                 { "BETWEEN", { pick(GriFilt, "Filter: ") }, { dial(GriFreq), dial(GriRes), dial(GriSpread), dial(GriUp), dial(GriDown), dial(GriTime), dial(GriTilt) } },
+                                 { "", {}, { dial(GriKeep), dial(GriOut) } }, mix };
         default:        return { mix };
     }
 }

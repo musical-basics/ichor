@@ -17,8 +17,8 @@
 
 namespace ichor::lab {
 
-constexpr int kParamListVersion = 2;             // matches paramGeneration() in Params.h (1: <=1.1.2, 2: >=1.1.3)
-constexpr const char* kIchorVersion = "1.1.4";
+constexpr int kParamListVersion = 3;             // matches paramGeneration() in Params.h (1: <=1.1.2, 2: >=1.1.3, 3: >=1.2.0)
+constexpr const char* kIchorVersion = "1.2.0";
 
 // ---- small string helpers ----
 inline std::string trimStr(std::string_view s) {
@@ -297,6 +297,16 @@ inline ParamMeta paramMeta(int idx) {
             return { "choice", false, 0.0, "tempo-synced rhythmic division relative to host BPM (quarter note = 1/4 = 1 beat)" };
         if (id.ends_with(".route"))
             return { "choice", false, 0.0, "signal bus routing destination (Main Filter, FX, or Direct Out bypassing FX)" };
+        if (id == "fx.mouth.clock")
+            return { "choice", false, 0.0, "what chooses the mouth shape: POS, every hit, time since the hit (looping or once), song position" };
+        if (id.rfind("step", 0) == 0 && id.ends_with(".clock"))
+            return { "choice", false, 0.0, "what advances the step pattern: every hit, time since the hit (looping or once), song position" };
+        if (id.ends_with(".restart"))
+            return { "choice", false, 0.0, "the hit count begins again with the first hit of every so many bars (4 beats) of the song" };
+        if (id.rfind("fx.mouth.shape", 0) == 0)
+            return { "choice", false, 0.0, "mouth shape in this place of the order, five formants each" };
+        if (id.rfind("fx.grind.type", 0) == 0)
+            return { "choice", false, 0.0, "waveshaper of this stage, Off = stage left out" };
         if (id.ends_with(".ftype") || id == "filter.type" || id == "fx.filter.type" || id == "fx.filter2.type")
             return { "choice", false, 0.0, "filter topology / DSP mode selector" };
         if (id.ends_with(".table"))
@@ -333,6 +343,8 @@ inline ParamMeta paramMeta(int idx) {
                 return { "dB", true, 0.0, "dB post-waveshaper output gain relative to unity (0 dB = 1.0x)" };
             if (id == "fx.eq.lowgain" || id == "fx.eq.midgain" || id == "fx.eq.highgain")
                 return { "dB", true, 0.0, "dB EQ band boost/cut relative to flat 0 dB response" };
+            if (id == "fx.grind.tilt")
+                return { "dB", true, 0.0, "dB added above 2400 Hz and taken away below 240 Hz between two stages" };
             if (id == "fx.util.gain")
                 return { "dB", true, 0.0, "dB utility output gain relative to unity (0 dB = 1.0x)" };
             return { "dB", true, 0.0, "dB gain relative to unity (0 dB = 1.0x)" };
@@ -342,6 +354,10 @@ inline ParamMeta paramMeta(int idx) {
                 return { "Hz", true, 0.0, "frequency shift or ring-mod carrier in Hz relative to 0 Hz (positive shifts up, negative down)" };
             if (id == "fx.crush.rate")
                 return { "Hz", true, 0.0, "sample-and-hold clock rate in Hz from 0 Hz (48000 Hz = full sample rate)" };
+            if (id == "fx.grind.keep")
+                return { "Hz", true, 0.0, "crossover in Hz: everything below it passes the Grinder untouched (24 dB/oct)" };
+            if (id == "fx.grind.freq")
+                return { "Hz", true, 0.0, "frequency in Hz of the filter between stages 1 and 2; the next one stands SPREAD semitones away" };
             if (id == "fx.util.bassmono")
                 return { "Hz", true, 0.0, "absolute bass-mono crossover in Hz from 0 Hz (20 Hz = off, full mono below cutoff from 25 Hz up)" };
             if (id.ends_with(".cutoff") && id.rfind("fx.", 0) != 0)
@@ -364,6 +380,10 @@ inline ParamMeta paramMeta(int idx) {
         case Unit::Semi:
             if (id == "global.bendup" || id == "global.benddown")
                 return { "semitones", true, 0.0, "pitch bend range in semitones at full wheel deflection (12-TET)" };
+            if (id == "fx.mouth.size")
+                return { "semitones", true, 0.0, "semitones all formants are moved by (+ = smaller mouth)" };
+            if (id == "fx.grind.spread")
+                return { "semitones", true, 0.0, "semitones from the first filter between the stages to the second" };
             if (id == "arp.transpose")
                 return { "semitones", true, 0.0, "whole semitones added to arpeggiated MIDI note numbers (12-TET)" };
             if (id == "global.pitch" || id == "global.transpose")
@@ -403,6 +423,10 @@ inline ParamMeta paramMeta(int idx) {
                 return { "fraction", true, 1.0, "stereo side multiplier (0 = mono, 1 = unchanged stereo, 2 = double side)" };
             if (id == "arp.gate")
                 return { "fraction", true, 0.0, "note gate length as fraction of step duration (1.0 = full step, >1.0 overlaps next step)" };
+            if (id == "fx.mouth.pos")
+                return { "fraction", true, 0.0, "place in the order of mouth shapes from 0 (first) to 1 (last); with another clock: where the order begins" };
+            if (id == "fx.mouth.glide" || (id.rfind("step", 0) == 0 && id.ends_with(".glide")))
+                return { "fraction", true, 0.0, "share of a step spent gliding to its value (0 = jumps)" };
             if (id.ends_with(".pos"))
                 return { "fraction", true, 0.0, "wavetable frame position from 0 (first frame) to 1 (last frame)" };
             if (id.ends_with(".mix") || id.ends_with(".fmix") || id.ends_with(".dimmix"))
@@ -432,6 +456,10 @@ inline ParamMeta paramMeta(int idx) {
                 return { "voices", true, 0.0, "whole voice count" };
             if (id == "arp.octaves")
                 return { "octaves", true, 1.0, "number of octaves spanned by arpeggiator (1 = played octave only)" };
+            if (id == "fx.mouth.count")
+                return { "shapes", true, 0.0, "number of mouth shapes in use (1..8)" };
+            if (id.rfind("step", 0) == 0 && id.ends_with(".length"))
+                return { "steps", true, 0.0, "number of steps in use (1..32); their values are the patch line stepN.values" };
             if (id == "arp.length")
                 return { "steps", true, 0.0, "number of active steps in arpeggiator pattern (1..32)" };
             return { "none", true, 0.0, "dimensionless numeric value" };

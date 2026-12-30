@@ -187,6 +187,7 @@ void dragSource(Ctx& ctx, juce::Component& from, int source, const juce::MouseEv
 void addSourceItems(juce::PopupMenu& m, Ctx& ctx, juce::Component& owner, int current, std::function<void(int)> pick, bool withNone) {
     auto add = [&](int s) { m.addItem(item(sourceName(ctx, s), owner, [pick, s] { pick(s); }, s == current, true, s + 1).setColour(ctx.theme.sourceColour(s))); };
     m.addSectionHeader("Envelopes"); for (int s = SrcEnv1; s <= SrcEnv4; ++s) add(s);
+    m.addSectionHeader("Step patterns"); for (int s = SrcStep1; s <= SrcStep4; ++s) add(s);
     m.addSectionHeader("Per note"); for (int s : { (int) SrcRandom, (int) SrcAlternate, (int) SrcConstant }) add(s);
     m.addColumnBreak();
     m.addSectionHeader("LFOs"); for (int s = SrcLfo1; s <= SrcLfo8; ++s) add(s);
@@ -232,7 +233,7 @@ void addDestinationItems(juce::PopupMenu& m, Ctx&, juce::Component& owner, int c
     };
     for (const char* o : { "Osc A", "Osc B", "Osc C", "Sub", "Noise", "Main Filter" }) single(o, o);
     m.addSeparator();
-    family("Envelopes", "Env ", 0); family("LFOs", "LFO ", 0); single("Macros", "Macros"); single("Mod Matrix", "Matrix amounts");
+    family("Envelopes", "Env ", 0); family("LFOs", "LFO ", 0); family("Step patterns", "Steps ", 0); single("Macros", "Macros"); single("Mod Matrix", "Matrix amounts");
     m.addSeparator();
     family("Effects", "FX ", 3); single("Arpeggiator", "Arpeggiator"); single("Global", "Global");
 }

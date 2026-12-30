@@ -60,6 +60,14 @@ struct ArpStep {
     bool operator==(const ArpStep&) const = default;
 };
 
+// A drawn row of values. slide: the value is reached gliding from the one before it.
+struct StepLane {
+    std::array<float, kLaneSteps> v {};
+    std::array<bool, kLaneSteps> slide {};
+    StepLane() { for (size_t i = 0; i < v.size(); ++i) v[i] = i % 2 == 0 ? 1.f - 0.25f * (float) (i / 2 % 4) : 0.f; }     // 1 0 .75 0 .5 0 .25 0
+    bool operator==(const StepLane&) const = default;
+};
+
 #if defined(__clang__)
 #pragma clang diagnostic pop
 #endif
@@ -72,6 +80,7 @@ struct Patch {
     std::array<LfoShape, kNumLfo> lfoShapes {};
     std::array<std::string, kNumMacro> macroNames {};
     std::array<ArpStep, kArpSteps> arpSteps {};
+    std::array<StepLane, kNumStepLanes> stepLanes {};
     std::array<int, P::kNumFx> fxOrder {};
     std::array<std::shared_ptr<const TableData>, kNumOsc> tables {};       // the sound's own wavetables, played by an oscillator whose OWN is on; never modified, only replaced
 

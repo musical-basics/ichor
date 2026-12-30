@@ -528,6 +528,9 @@ public:
             case FxShift:   pick(ShiMode, 0, 0); dial(ShiFreq, 1, 0, L); dial(ShiFeedback, 2, 0, L, "FEEDBACK"); dial(ShiStereo, 3, 0, L); break;
             case FxUtil:    dial(UtiWidth, 0, 0, L); dial(UtiBassMono, 1, 0, L); dial(UtiPan, 2, 0, L); dial(UtiGain, 3, 0, L); break;
             case FxDisp:    dial(DisFreq, 0, 0, L, "FREQUENCY"); dial(DisAmount, 1, 0, L); dial(DisPinch, 2, 0, L); break;
+            case FxMouth:   pick(MouClock, 0, 0); pick(MouDiv, 0, 1); dial(MouCount, 0, 2, S); dial(MouPos, 1, 0, L); dial(MouGlide, 2, 0, L); dial(MouSize, 3, 0, L); dial(MouSharp, 0, 3, L); dial(MouDrive, 1, 3, L); dial(MouBody, 2, 3, L); break;
+            case FxGrind:   pick(GriType1, 0, 0); pick(GriType2, 0, 1); pick(GriType3, 0, 2); dial(GriDrive1, 1, 0, S); dial(GriDrive2, 1, 1, S); dial(GriDrive3, 1, 2, S); dial(GriFreq, 2, 0, L); dial(GriSpread, 3, 0, L);
+                            pick(GriFilt, 0, 3); dial(GriRes, 0, 4, S); dial(GriTilt, 0, 5, S); dial(GriUp, 1, 3, L); dial(GriDown, 2, 3, S); dial(GriTime, 2, 4, S); dial(GriKeep, 2, 5, S); break;
             default: break;
         }
         if (unit != FxEq) dial(FxMix, 3, 3, L);

@@ -59,4 +59,20 @@ private:
     double lastPpq = -1e300;
 };
 
+// Where a step pattern stands. `blend` runs 0..1 while a step that glides is on its way from `before` to `step`.
+// Everything follows from the hit, the time since it began and the place in the song, so the same bar gives the same steps every time.
+struct StepPlace { int step = 0, before = 0; float blend = 1; };
+StepPlace stepPlace(int clock, int length, int division, float glide, int hit, double beatsSinceHit, const Transport&);
+
+// One row of a step pattern. p points at &values[P::step(i,0)]. Output 0..1.
+class StepRunner {
+public:
+    void noteOn(const float* p, const Transport&);       // takes the number of the hit from the transport
+    float process(const float* p, const StepLane&, const Transport&, double sampleRate, int n);      // the value at the start of the n samples
+    int step() const { return now; }
+private:
+    int hit = 0, now = 0;
+    double beats = 0;
+};
+
 } // namespace ichor

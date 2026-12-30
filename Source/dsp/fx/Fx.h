@@ -27,6 +27,8 @@ std::unique_ptr<FxUnit> makeChorus();     // Chorus.cpp
 std::unique_ptr<FxUnit> makeTremolo();    // Tremolo.cpp
 std::unique_ptr<FxUnit> makeShifter();    // Shifter.cpp
 std::unique_ptr<FxUnit> makeDisperser();  // Disperser.cpp
+std::unique_ptr<FxUnit> makeMouth();      // Mouth.cpp
+std::unique_ptr<FxUnit> makeGrinder();    // Grinder.cpp
 std::unique_ptr<FxUnit> makeDistortion(); // Distortion.cpp } drive / dynamics / tone group
 std::unique_ptr<FxUnit> makeCrusher();    // Crusher.cpp
 std::unique_ptr<FxUnit> makeCompressor(); // Compressor.cpp
@@ -37,6 +39,10 @@ std::unique_ptr<FxUnit> makeDelay();      // Delay.cpp      } time / space group
 std::unique_ptr<FxUnit> makeReverb();     // Reverb.cpp
 
 std::unique_ptr<FxUnit> makeFx(int unit); // FxChain.cpp
+
+// The filter between two stages of the Grinder, as weights of a state-variable filter: m0 in + m1 band + m2 low, damping k. Also for the UI.
+struct GrindFilterShape { float k, m0, m1, m2; };
+GrindFilterShape grindFilter(int kind, float res);
 
 // EQ curve for the UI. p points at &values[P::fx(P::FxEq, 0)].
 class EqCurve {

@@ -62,6 +62,7 @@ Colour Theme::sourceColour(int s) const {
     if (s >= SrcEnv1 && s <= SrcEnv4) return vary(env, s - SrcEnv1);
     if (s >= SrcLfo1 && s <= SrcLfo8) return vary(lfo, s - SrcLfo1);
     if (s >= SrcMacro1 && s <= SrcMacro8) return vary(macro, s - SrcMacro1);
+    if (s >= SrcStep1 && s <= SrcStep4) return vary(lfo.interpolatedWith(env, 0.5f), s - SrcStep1);
     return other;
 }
 

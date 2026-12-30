@@ -15,7 +15,8 @@ constexpr FxIdent kFxIdents[P::kNumFx] {
     { "hyper", "Hyper / Dimension" }, { "dist", "Distortion" }, { "flanger", "Flanger" }, { "phaser", "Phaser" },
     { "chorus", "Chorus" }, { "delay", "Delay" }, { "comp", "Compressor" }, { "reverb", "Reverb" }, { "eq", "Equalizer" },
     { "filter", "FX Filter" }, { "crush", "Bitcrusher" }, { "trem", "Tremolo / Gate" }, { "shift", "Freq Shifter" }, { "util", "Utility" },
-    { "dist2", "Distortion 2" }, { "filter2", "FX Filter 2" }, { "disp", "Disperser" }
+    { "dist2", "Distortion 2" }, { "filter2", "FX Filter 2" }, { "disp", "Disperser" },
+    { "mouth", "Mouth" }, { "grind", "Grinder" }
 };
 
 struct Builder {
@@ -315,6 +316,52 @@ std::vector<ParamDef> build() {
     b.group("global.", "", "Global More");
     b.toggle(gloMore(GmVary), "vary", "VARY", "Vary Each Time", false).modulatable = false;
 
+    for (int i = 0; i < kNumStepLanes; ++i) {
+        const auto n = std::to_string(i + 1);
+        b.group("step" + n + ".", "Steps " + n + " ", "Steps " + n);
+        auto s = [i](int p) { return step(i, p); };
+        b.choice(s(StClock), "clock", "CLOCK", "Clock", stepClockNames(), ScHits);
+        b.choice(s(StDiv), "div", "STEP", "Step Length", divisionNames(), Div1_16);
+        b.integer(s(StLength), "length", "STEPS", "Number of Steps", 1, kLaneSteps, 8);
+        b.lin(s(StGlide), "glide", "GLIDE", "Glide", 0, 1, 0.5f);
+        b.choice(s(StRestart), "restart", "RESTART", "Restart", restartNames(), 2);
+    }
+    { int u = FxMouth; unit(u); mix(u, 1);
+      b.choice(fx(u, MouClock), "clock", "MOVE", "Move By", mouthClockNames(), 1);
+      b.choice(fx(u, MouDiv), "div", "STEP", "Step Length", divisionNames(), Div1_8);
+      b.choice(fx(u, MouRestart), "restart", "RESTART", "Restart", restartNames(), 2);
+      b.integer(fx(u, MouCount), "count", "SHAPES", "Number of Shapes", 1, kMouthSlots, 4);
+      b.lin(fx(u, MouPos), "pos", "POSITION", "Position", 0, 1, 0);
+      b.lin(fx(u, MouGlide), "glide", "GLIDE", "Glide", 0, 1, 0.35f);
+      constexpr std::array<int, kMouthSlots> order { 3, 5, 9, 1, 7, 4, 10, 6 };          // OH AH EE OO EH AW ER A
+      for (int i = 0; i < kMouthSlots; ++i) {
+          const auto n = std::to_string(i + 1);
+          b.choice(fx(u, MouShape1 + i), ("shape" + n).c_str(), ("SHAPE " + n).c_str(), ("Shape " + n).c_str(), mouthNames(), order[(size_t) i]);
+      }
+      b.lin(fx(u, MouSize), "size", "THROAT", "Throat", -12, 12, 0, Unit::Semi);
+      b.lin(fx(u, MouSharp), "sharp", "SHARP", "Sharpness", 0, 1, 0.5f);
+      b.lin(fx(u, MouDrive), "drive", "DRIVE", "Drive", 0, 1, 0.2f);
+      b.lin(fx(u, MouBody), "body", "BODY", "Body", 0, 1, 0.5f);
+      b.lin(fx(u, MouOut), "out", "OUT", "Output", -24, 12, 0, Unit::Db); }
+    { int u = FxGrind; unit(u); mix(u, 1);
+      constexpr std::array<int, kGrindStages> type { 2, 12, 3 };                          // Soft Clip, Fuzz, Hard Clip
+      constexpr std::array<float, kGrindStages> drive { 0.4f, 0.5f, 0.5f };
+      for (int i = 0; i < kGrindStages; ++i) {
+          const auto n = std::to_string(i + 1);
+          b.choice(fx(u, GriType1 + 2 * i), ("type" + n).c_str(), ("STAGE " + n).c_str(), ("Stage " + n + " Type").c_str(), grindStageNames(), type[(size_t) i]);
+          b.lin(fx(u, GriDrive1 + 2 * i), ("drive" + n).c_str(), ("DRIVE " + n).c_str(), ("Stage " + n + " Drive").c_str(), 0, 1, drive[(size_t) i]);
+      }
+      b.choice(fx(u, GriFilt), "filter", "FILTER", "Filter", grindFilterNames(), GfPeak);
+      b.log(fx(u, GriFreq), "freq", "FREQ", "Filter Freq", 60, 12000, 900);
+      b.lin(fx(u, GriRes), "res", "RES", "Filter Resonance", 0, 1, 0.5f);
+      b.lin(fx(u, GriSpread), "spread", "SPREAD", "Filter Spread", -24, 24, 12, Unit::Semi);
+      b.lin(fx(u, GriUp), "up", "UP", "Lift Quiet", 0, 1, 0.5f);
+      b.lin(fx(u, GriDown), "down", "DOWN", "Press Loud", 0, 1, 0.5f);
+      b.lin(fx(u, GriTime), "time", "TIME", "Compressor Time", 0, 1, 0.35f);
+      b.lin(fx(u, GriTilt), "tilt", "TILT", "Tilt", -12, 12, 0, Unit::Db);
+      b.log(fx(u, GriKeep), "keep", "KEEP LOW", "Keep Low Below", 20, 400, 80);
+      b.lin(fx(u, GriOut), "out", "OUT", "Output", -24, 12, 0, Unit::Db); }
+
     for ([[maybe_unused]] auto& p : b.d) assert(! p.id.empty());
     return std::move(b.d);
 }
@@ -446,7 +493,8 @@ const ModSourceInfo& modSourceInfo(int s) {
         { "macro5", "Macro 5", "M5", false }, { "macro6", "Macro 6", "M6", false }, { "macro7", "Macro 7", "M7", false }, { "macro8", "Macro 8", "M8", false },
         { "velocity", "Velocity", "VELO", false }, { "note", "Note", "NOTE", true }, { "modwheel", "Mod Wheel", "WHEEL", false },
         { "pitchbend", "Pitch Bend", "BEND", true }, { "aftertouch", "Aftertouch", "AFTER", false }, { "random", "Random", "RAND", false },
-        { "alternate", "Alternate", "ALT", false }, { "constant", "Constant", "CONST", false }
+        { "alternate", "Alternate", "ALT", false }, { "constant", "Constant", "CONST", false },
+        { "step1", "Steps 1", "STEP 1", false }, { "step2", "Steps 2", "STEP 2", false }, { "step3", "Steps 3", "STEP 3", false }, { "step4", "Steps 4", "STEP 4", false }
     };
     return t[s < 0 || s >= kNumSources ? 0 : s];
 }

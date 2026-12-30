@@ -185,7 +185,8 @@ private:
         if (p < P::ArpBase) { other = ctx.proc.route(p - P::AmtBase).source; return -1; }
         if (p < P::GloBase) return -1;
         if (p < P::FxBase) return p == P::glo(P::GloVolume) || p == P::glo(P::GloLimiter) ? (int) PartOut : p == P::glo(P::GloVelSens) ? (int) PartSkin : 0;
-        for (int u = 0; u < P::kNumFx; ++u) if (p < P::fxBase(u) + P::kFxCounts[u]) return PartFx + u;
+        if (p >= P::StepBase && p < P::FxMoreBase) { other = SrcStep1 + (p - P::StepBase) / P::kStepCount; return -1; }
+        for (int u = 0; u < P::kNumFx; ++u) if (p >= P::fxBase(u) && p < P::fxBase(u) + P::kFxCounts[u]) return PartFx + u;
         return -1;
     }
 
