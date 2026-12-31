@@ -1,0 +1,43 @@
+# Bolt Cutter and Trip Hammer, four bars at 145 bpm. Written over the bass line of bars 57 to 60 of First Sketch (the second half of its second drop).
+# Trip Hammer opens every bar and has the weight; Bolt Cutter answers and has the bite. On the snares both strike, and share the sound (m6).
+bpm 145
+bars 4
+part sub    sub.ichor         -4.3
+part hammer trip-hammer.ichor  0
+part bolt   bolt-cutter.ichor  0
+
+sub 1:0  28.8 F1  0.9
+sub 1:30 16.8 F1  0.9
+sub 2:0  28.8 F1  0.9
+sub 2:30 6    Bb1 0.9
+sub 2:36 6    Gb1 0.9
+sub 2:42 5.4  F1  0.9
+sub 3:0  8.4  F1  0.9
+sub 3:9  8.4  F1  0.9
+sub 3:18 10.8 F1  0.9
+sub 3:30 11.4 Gb1 0.9
+sub 3:42 5.4  F1  0.9
+sub 4:0  16.8 C2  0.9
+sub 4:18 5.4  F1  0.9
+
+hammer      1:0  17 F1    1    m6=0
+bolt        1:18 5  F1    0.95 m6=0
+hammer+bolt 1:24 11 F1    1    m6=1
+bolt        1:36 10 F1+12 0.9  m1=0.5 m6=0
+
+hammer      2:0  8  F1    1    m1=0 m6=0
+hammer      2:9  8  F1    0.9  m1=0.3
+bolt        2:18 5  F1    0.95 m1=0
+hammer+bolt 2:24 5  F1    1    m1=0 m6=1
+hammer      2:30 5  Bb1   0.95 m6=0
+bolt        2:36 5  Gb1   0.95 m6=0
+bolt        2:42 5  F1    0.95 m2=0.6
+
+hammer      3:0  8  F1    1    m6=0
+bolt        3:9  8  F1    0.95 m2=0 m6=0
+hammer+bolt 3:18 11 F1    1    m6=1
+hammer+bolt 3:30 11 Gb1   1    m6=1
+bolt        3:42 5  F1    0.95 m1=0.5 m6=0
+
+hammer+bolt 4:0  16 C2    1    m1=0 m6=1
+hammer      4:18 5  F1    1    m6=0

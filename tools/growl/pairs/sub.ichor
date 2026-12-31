@@ -1,0 +1,18 @@
+ichor 1
+name = Plain Sub
+category = Bass
+sound = 2
+author = Ichor
+desc = A sine and nothing else, for trying two growls together.
+
+osc1.on = Off
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.8
+sub.route = Direct Out
+env1.attack = 0.004
+env1.release = 0.03
+global.mode = Mono
+global.velsens = 0.2
+global.volume = 0
