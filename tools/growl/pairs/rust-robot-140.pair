@@ -1,0 +1,22 @@
+# Rust Throat and the dirty Robot in the half-time drop of L25, comparison 2: the same notes at the same places, 140 bpm, shared between the two.
+# Rust Throat asks with its long breath, the Robot answers short and chopped and has the weight. Where both strike they share the sound (m6).
+bpm 140
+bars 4
+part sub   sub.ichor           -4.3
+part robot dirty-robot.ichor    0
+part rust  rust-throat.ichor    0
+
+sub         1:0     90    F1  0.90
+sub         3:0     66    F1  0.90
+sub         4:18    27.6  Eb1 0.88
+
+rust        1:6     16.8  F1  0.96 m6=0
+robot       1:30    14.4  F1  0.92 m6=0
+robot+rust  2:0     15.6  F1  0.98 m6=1
+robot       2:30    6.6   Ab1 0.92 m6=0
+rust        2:37    7.4   Ab1 0.92 m6=0
+robot+rust  3:6     16.8  F1  0.96 m6=1
+rust        3:30    14.4  F1  0.94 m6=0 m1=0.4
+robot       4:0     15.6  F1  0.98 m6=0 m2=0.5
+rust        4:30    8.4   Bb1 0.92 m1=0
+robot+rust  4:39    7.8   Ab1 0.92 m2=0 m6=1

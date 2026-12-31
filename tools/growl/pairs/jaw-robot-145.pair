@@ -1,0 +1,28 @@
+# Hydraulic Jaw and the dirty Robot in the triplet drop of L25, comparison 1: the same places, 145 bpm, shared between the two.
+# The Robot opens every bar and has the weight; the Jaw takes over inside the hit and chews in triplets. Where both strike they share the sound (m6).
+bpm 145
+bars 4
+part sub   sub.ichor           -4.3
+part robot dirty-robot.ichor    0
+part jaw   hydraulic-jaw.ichor  0
+
+sub         1:0     69.6  F1  0.90
+sub         2:21.6  24    Ab1 0.86
+sub         3:0     69.6  F1  0.90
+sub         4:21.6  14.4  Bb1 0.88
+sub         4:36    10.8  Ab1 0.86
+
+robot       1:4     8     F1  0.96 m6=0
+jaw         1:12    10    F1  0.94 m6=0
+jaw+robot   1:28    16.8  F1  0.96 m6=1
+jaw         2:4     8     F1  0.98 m6=0
+robot       2:12    7.4   F1  0.92 m6=0
+jaw+robot   2:20    6     Ab1 0.90 m6=1
+robot       2:28    15.6  F1  0.96 m6=0
+robot       3:4     18    F1  0.96 m6=0 m2=0.5
+robot       3:28    8     F1  0.92 m2=0
+jaw         3:36    8.8   F1  0.94 m6=0 m2=0.6
+jaw         4:4     8     F1  0.98 m2=0
+robot       4:12    7.4   F1  0.94 m6=0
+jaw+robot   4:20    6     Bb1 0.92 m6=1
+jaw+robot   4:28    15.6  F1  0.98 m6=1
