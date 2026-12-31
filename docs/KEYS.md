@@ -48,7 +48,7 @@ In Stage: [Strike](layouts/4-stage-strike.png). The picture there is middle C at
 |---|---|---|
 | Stiffness B, grand piano, C1, C2, E2, A2, C3 [1] | 3.19, 1.30, 1.08, 1.11, 1.29 · 10⁻⁴ | 3.19, 1.26, 1.10, 1.06, 1.28 · 10⁻⁴ |
 | the same, E3 [1] | 1.10 · 10⁻⁴ | 1.56 · 10⁻⁴ |
-| upright, key 59 and the highest [2] | 1.67 · 10⁻³, 0.024 | 1.61 · 10⁻³, 0.026 |
+| upright, key 59 and the highest [2] | 1.67 · 10⁻³, 0.024 | 1.61 · 10⁻³, 0.023 (set; two partials are too few to measure it) |
 | E flat 4 at first, and later [3] | 8 dB a second, then less than a quarter of it | 7.9, then 2.7 (a third) |
 | 20 dB softer after: C3; C4 to A4 [4] | 3.8 s; 0.7 to 3.5 s, no two keys alike | 3.8 s; 2.2 to 1.6 s |
 | Hammer on the string, medium hard [5] | 4 ms in the bass, under 1 ms at the top | 3.9 ms at C2, 0.3 ms at the highest key |
