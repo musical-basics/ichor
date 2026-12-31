@@ -853,6 +853,16 @@ private:
     const ConsoleTheme& theme; StepsPanel steps;
 };
 
+class StrikePage final : public juce::Component {
+public:
+    StrikePage(Ctx& c, int width) : theme(look(c)), strike(c, look(c).amber) {
+        addAndMakeVisible(strike); setSize(width, row::height); strike.setBounds(getLocalBounds().reduced(14, 12));
+    }
+    void paint(Graphics& g) override { theme.plate(g, getLocalBounds().toFloat(), true); }
+private:
+    const ConsoleTheme& theme; StrikePanel strike;
+};
+
 class PatchPage final : public juce::Component {
 public:
     PatchPage(Ctx& c, int width) : matrix(c, width, 446), arp(c, width, 206), global(c, width, 88) {
@@ -942,22 +952,22 @@ class ConsoleLayout final : public Layout {
 public:
     static constexpr int kWidth = 1280, kHeight = 860;
     explicit ConsoleLayout(Ctx& c)
-        : Layout(c), tabs(c, { "MIX", "FX", "STEPS", "PATCHBAY" }), presets(c), switcher(c), mixPage(c), master(c), mod(c),
-          fxPage(c, mixPage.getWidth()), stepsPage(c, mixPage.getWidth()), patchPage(c, mixPage.getWidth()), keys(c, true) {
+        : Layout(c), tabs(c, { "MIX", "STRIKE", "FX", "STEPS", "PATCHBAY" }), presets(c), switcher(c), mixPage(c), master(c), mod(c),
+          strikePage(c, mixPage.getWidth()), fxPage(c, mixPage.getWidth()), stepsPage(c, mixPage.getWidth()), patchPage(c, mixPage.getWidth()), keys(c, true) {
         for (juce::Component* x : { (juce::Component*) &tabs, (juce::Component*) &presets, (juce::Component*) &switcher, (juce::Component*) &mixPage, (juce::Component*) &master, (juce::Component*) &mod, (juce::Component*) &keys })
             addAndMakeVisible(x);
-        addChildComponent(fxPage); addChildComponent(stepsPage); addChildComponent(patchPage);
-        master.onOpenRack = [this] { tabs.select(1); };
-        tabs.onChange = [this](int i) { mixPage.setVisible(i == 0); fxPage.setVisible(i == 1); stepsPage.setVisible(i == 2); patchPage.setVisible(i == 3); };
+        addChildComponent(strikePage); addChildComponent(fxPage); addChildComponent(stepsPage); addChildComponent(patchPage);
+        master.onOpenRack = [this] { tabs.select(2); };
+        tabs.onChange = [this](int i) { mixPage.setVisible(i == 0); strikePage.setVisible(i == 1); fxPage.setVisible(i == 2); stepsPage.setVisible(i == 3); patchPage.setVisible(i == 4); };
     }
     void resized() override {
         const int top = 48, left = 8;
-        for (juce::Component* p : { (juce::Component*) &mixPage, (juce::Component*) &fxPage, (juce::Component*) &stepsPage, (juce::Component*) &patchPage }) p->setTopLeftPosition(left, top);
+        for (juce::Component* p : { (juce::Component*) &mixPage, (juce::Component*) &strikePage, (juce::Component*) &fxPage, (juce::Component*) &stepsPage, (juce::Component*) &patchPage }) p->setTopLeftPosition(left, top);
         master.setTopLeftPosition(mixPage.getRight() + 3, top);
         mod.setTopLeftPosition(getWidth() - 8 - ModSection::kWidth, top);
         const int right = mod.getX();
         keys.setBounds(left, top + row::height + 6, master.getRight() - left, kHeight - top - row::height - 14);
-        tabs.setBounds(150, 9, 270, 30);
+        tabs.setBounds(150, 9, 316, 30);
         presets.setBounds(476, 10, master.getRight() - 476, 28);
         switcher.setBounds(right + ModSection::kWidth - 150, 12, 150, 24);
     }
@@ -967,11 +977,11 @@ public:
         g.setColour(t.text);
         drawFit(g, "ICHOR", Rect(20, 9, 120, 30), t.font(21.f, Weight::Bold).withExtraKerningFactor(0.22f), juce::Justification::centredLeft);
     }
-    juce::StringArray pages() const override { return { "Mix", "FX", "Steps", "Patchbay" }; }
+    juce::StringArray pages() const override { return { "Mix", "Strike", "FX", "Steps", "Patchbay" }; }
     void showPage(int i) override { tabs.select(i); }
 private:
     Tabs tabs; PresetBar presets; LayoutSwitcher switcher;
-    MixPage mixPage; MasterStrip master; ModSection mod; FxPage fxPage; StepsPage stepsPage; PatchPage patchPage; KeyboardStrip keys;
+    MixPage mixPage; MasterStrip master; ModSection mod; StrikePage strikePage; FxPage fxPage; StepsPage stepsPage; PatchPage patchPage; KeyboardStrip keys;
 };
 
 } // namespace

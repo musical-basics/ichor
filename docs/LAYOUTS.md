@@ -11,6 +11,7 @@ All five layouts drive the same synth, so each must reach **everything**, in how
 * Oscillators A, B, C: on, table, graph, position, octave/semi/fine, keytrack, level, pan, phase, random, unison voices/detune/blend/width,
   both warp slots with amounts, and **each oscillator's own filter** (on, type, graph, cutoff, res, drive, var, mix, key), route
 * Sub (on, shape, oct, semi, level, pan, route), Noise (on, type, level, pan, tone, width, key, route)
+* Strike: on, type, route, picture and fifteen knobs (`StrikePanel` has everything in one piece, `StrikePanel::used` says which knobs do something for this type). Grid shows it in the tile of the step patterns: a button switches, and a sound that uses it opens it
 * Main filter: on, type, graph, cutoff, res, drive, var, mix, key
 * Envelopes 1-4: graph plus delay/attack/hold/decay/sustain/release (curves can be graph-only)
 * LFOs 1-8: editor, rate/sync, mode, phase, delay, rise, smooth

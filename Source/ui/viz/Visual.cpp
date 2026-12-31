@@ -47,6 +47,7 @@ juce::Colour Visual::tapColour(int tap) const {
     if (tap >= TapOscOut && tap < TapOscOut + kNumOsc) return t.osc[(size_t) (tap - TapOscOut)];
     if (tap == TapSub) return t.sub;
     if (tap == TapNoise) return t.noise;
+    if (tap == TapStrike) return t.accent;
     if (tap == TapMainIn || tap == TapMainOut) return t.filter;
     if (tap == TapOut) return t.text;
     return t.fx;

@@ -172,6 +172,31 @@ private:
     Ctx& ctx; int columns; std::vector<std::unique_ptr<Lane>> lanes;
 };
 
+// What a blow on middle C sets going: every partial a line at its pitch that fades as the partial does. Time runs from left to right, ever faster.
+class StrikeView : public juce::Component, private FrameClock::Listener {
+public:
+    StrikeView(Ctx&, juce::Colour tint);
+    ~StrikeView() override;
+    void paint(juce::Graphics&) override;
+private:
+    void frame() override;
+    Ctx& ctx; juce::Colour tint; struct Impl; std::unique_ptr<Impl> impl;
+};
+
+// Everything that belongs to Strike: how it is hit, what rings, how it ends. Wide and low, or tall; from 700 x 200.
+class StrikePanel : public juce::Component, private FrameClock::Listener {
+public:
+    StrikePanel(Ctx&, juce::Colour tint);
+    ~StrikePanel() override;
+    void resized() override;
+    static constexpr int kKnobs = 15;
+    static int param(int i);                                                                        // in rows of five: the blow; the string; the end and the way out
+    static bool used(Ctx&, int param);                                                              // does it do anything for what is struck now?
+private:
+    void frame() override;
+    Ctx& ctx; struct Parts; std::unique_ptr<Parts> parts;
+};
+
 // The Grinder: the filters between its stages over the live spectrum. Drag the first one: frequency and resonance; the second one: SPREAD.
 class GrindView : public juce::Component, private FrameClock::Listener {
 public:

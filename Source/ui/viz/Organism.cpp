@@ -28,8 +28,8 @@ constexpr Pt kCentre { 505, 237 };
 const Rect kCell { 170, 0, 630, kTall };                        // drawn as pixels
 constexpr float kGlyphX = 196, kPartsX = 806, kFar = 274;       // the actors' column, the list of parts, the end of the atmosphere
 constexpr float kRest = 0.62f;                                  // size of the silent body
-constexpr int kSeeds = 5, kSub = 3, kNoise = 4;
-constexpr int PartWall = kSeeds, PartSkin = PartWall + 1, PartFx = PartSkin + 1, PartOut = PartFx + P::kNumFx;        // parts of the picture; the sources are 0..4
+constexpr int kSeeds = 6, kSub = 3, kNoise = 4, kStrike = 5;
+constexpr int PartWall = kSeeds, PartSkin = PartWall + 1, PartFx = PartSkin + 1, PartOut = PartFx + P::kNumFx;        // parts of the picture; the sources are 0..5
 constexpr int kActor = 100;                                     // focus: kActor + source for an actor, else a part
 
 bool isEnv(int s) { return s >= SrcEnv1 && s <= SrcEnv4; }
@@ -127,7 +127,7 @@ private:
         uint64_t k = 1469598103934665603ull;
         auto add = [&](int v) { k = (k ^ (uint64_t) (uint32_t) v) * 1099511628211ull; };
         for (int i = 0; i < kNumOsc; ++i) { for (const int p : { P::OscOn, P::OscFiltOn, P::OscRoute, P::OscTable }) add(asInt(plain(P::osc(i, p)))); add(isOn(P::oscMore(i, P::OmOwn))); }
-        for (const int p : { P::sub(P::SubOn), P::sub(P::SubRoute), P::sub(P::SubShape), P::noise(P::NoiOn), P::noise(P::NoiRoute), P::noise(P::NoiType), P::filt(P::FltOn), P::filt(P::FltType) }) add(asInt(plain(p)));
+        for (const int p : { P::sub(P::SubOn), P::sub(P::SubRoute), P::sub(P::SubShape), P::noise(P::NoiOn), P::noise(P::NoiRoute), P::noise(P::NoiType), P::strike(P::StrOn), P::strike(P::StrRoute), P::strike(P::StrType), P::filt(P::FltOn), P::filt(P::FltType) }) add(asInt(plain(p)));
         for (const int u : ctx.proc.fxOrder()) if (isOn(P::fx(u, P::FxOn))) add(u + 1);
         return k;
     }
@@ -148,9 +148,10 @@ private:
         for (int i = 0; i < kNumOsc; ++i) add(i, asBool(plain(P::osc(i, P::OscOn))), asInt(plain(P::osc(i, P::OscRoute))), asBool(plain(P::osc(i, P::OscFiltOn))));
         add(kSub, asBool(plain(P::sub(P::SubOn))), asInt(plain(P::sub(P::SubRoute))), false);
         add(kNoise, asBool(plain(P::noise(P::NoiOn))), asInt(plain(P::noise(P::NoiRoute))), false);
+        add(kStrike, asBool(plain(P::strike(P::StrOn))), asInt(plain(P::strike(P::StrRoute))), false);
         const int n = (int) next.size();
-        constexpr float size[] { 0, 30, 19, 18, 16.5f, 15.5f }, off[] { 0, 0, 21.5f, 24, 27, 29.5f };
-        constexpr float place[6][5] { {}, { 0 }, { 0, 180 }, { 330, 210, 90 }, { 0, 270, 180, 90 }, { 342, 270, 198, 126, 54 } };      // oscillators where arms from the left reach them without crossing another
+        constexpr float size[] { 0, 30, 19, 18, 16.5f, 15.5f, 14.5f }, off[] { 0, 0, 21.5f, 24, 27, 29.5f, 31.5f };
+        constexpr float place[7][6] { {}, { 0 }, { 0, 180 }, { 330, 210, 90 }, { 0, 270, 180, 90 }, { 342, 270, 198, 126, 54 }, { 330, 270, 210, 150, 90, 30 } };      // oscillators where arms from the left reach them without crossing another
         for (int i = 0; i < n; ++i) {
             const float a = juce::degreesToRadians(place[n][i]);
             next[(size_t) i].r = size[n]; next[(size_t) i].at = kCentre + Pt(std::sin(a), -std::cos(a)) * off[n];
@@ -178,6 +179,7 @@ private:
         if (p < P::SubBase) return p / P::kOscCount;
         if (p < P::NoiseBase) return kSub;
         if (p < P::FiltBase) return kNoise;
+        if (p >= P::StrikeBase && p < P::StrikeBase + P::kStrikeCount) return kStrike;
         if (p < P::EnvBase) return PartWall;
         if (p < P::LfoBase) { other = SrcEnv1 + (p - P::EnvBase) / P::kEnvCount; return -1; }
         if (p < P::MacroBase) { other = SrcLfo1 + (p - P::LfoBase) / P::kLfoCount; return -1; }
@@ -326,7 +328,7 @@ private:
         ear.listen(watch, TapOut, end, out); ear.listen(watch, TapFxIn, end, fxIn); ear.listen(watch, TapDirect, end, direct);
         if (wallOn) { ear.listen(watch, TapMainIn, end, mainIn); ear.listen(watch, TapMainOut, end, mainOut); }
         for (auto& s : seeds) {
-            ear.listen(watch, s.kind < kNumOsc ? TapOscOut + s.kind : (s.kind == kSub ? (int) TapSub : (int) TapNoise), end, s.out);
+            ear.listen(watch, s.kind < kNumOsc ? TapOscOut + s.kind : (int) TapSub + s.kind - kSub, end, s.out);
             if (s.own) ear.listen(watch, TapOsc + s.kind, end, s.raw);
             s.level = 0; for (int i = 0; i < kSteps; i += 4) s.level = jmax(s.level, loud(s.out.near((float) i), hzOf((float) i)));
             s.flow += dt * (float) (s.level > 0.02f ? 5 + 21 * s.level : 0);
@@ -363,7 +365,7 @@ private:
         if (s.kind == kNoise || s.out.silent || f.numVoices == 0) return;            // a spectrum remembers a note a little longer than it lasts
         float transpose = 0; bool track = true;
         if (s.kind == kSub) transpose = 12 * plain(P::sub(P::SubOctave)) + plain(P::sub(P::SubSemi));
-        else { const auto p = [&](int k) { return plain(P::osc(s.kind, k)); }; transpose = 12 * p(P::OscOctave) + p(P::OscSemi) + p(P::OscPitch) + 0.01f * p(P::OscFine); track = asBool(p(P::OscKeytrack)); }
+        else if (s.kind != kStrike) { const auto p = [&](int k) { return plain(P::osc(s.kind, k)); }; transpose = 12 * p(P::OscOctave) + p(P::OscSemi) + p(P::OscPitch) + 0.01f * p(P::OscFine); track = asBool(p(P::OscKeytrack)); }
         std::array<bool, kSteps + 1> taken {};
         const float shared = common(f), floor = jmax(-84.f, s.out.peak - 66);
         auto add = [&](float hz, float step, int voice, int number) {
@@ -501,7 +503,7 @@ private:
     juce::Rectangle<int> area(Rect r) const { const auto [k, o] = fit(); return (r * k + o).getSmallestIntegerContainer().getIntersection(stage()); }
     void refresh() { stale = true; repaint(); }
     float lit(int id) const { return focus < 0 || std::find(glowing.begin(), glowing.end(), id) != glowing.end() ? 1.f : 0.24f; }
-    Colour colourOf(int part) const { const auto& t = ctx.theme; return part < kNumOsc ? t.osc[(size_t) part] : part == kSub ? t.sub : part == kNoise ? t.noise : part == PartWall ? t.filter : part == PartSkin || part == PartOut ? t.text : t.fx; }
+    Colour colourOf(int part) const { const auto& t = ctx.theme; return part < kNumOsc ? t.osc[(size_t) part] : part == kSub ? t.sub : part == kNoise ? t.noise : part == kStrike ? t.accent : part == PartWall ? t.filter : part == PartSkin || part == PartOut ? t.text : t.fx; }
 
     template <class Radius> void ring(int side, Radius&& radius, float width, const Tone& tone, int points = 192, bool seams = true) {
         Pt last;
@@ -718,7 +720,7 @@ private:
         const auto pole = ctx.theme.font(10.5f, Weight::Medium); const float gap = jmin(9.f, (kTall * 0.5f - outline) * 0.5f);
         drawFit(g, "treble", Rect(60, 14).withCentre({ kCentre.x, kCentre.y - outline - gap }), pole, Justification::centred);
         drawFit(g, "bass", Rect(60, 14).withCentre({ kCentre.x, kCentre.y + outline + gap }), pole, Justification::centred);
-        static constexpr const char* names[] { "A", "B", "C", "S", "N" };
+        static constexpr const char* names[] { "A", "B", "C", "S", "N", "St" }; static_assert(std::size(names) == kSeeds);
         for (const auto& s : seeds) {
             g.setColour(colourOf(s.kind).withMultipliedAlpha(lit(s.kind)));
             drawFit(g, names[s.kind], Rect(s.r * 2, s.r * 2).withCentre(s.at), ctx.theme.font(jlimit(11.f, 26.f, s.r * (s.own ? 0.72f : 0.86f)), Weight::Bold), Justification::centred);
@@ -894,6 +896,7 @@ private:
         if (part < kNumOsc) { name = String("Osc ") + String::charToString((juce::juce_wchar) ('A' + part)); value = detail::tableName(ctx, part); return; }
         if (part == kSub) { name = "Sub"; value = choice(P::sub(P::SubShape)); return; }
         if (part == kNoise) { name = "Noise"; value = choice(P::noise(P::NoiType)); return; }
+        if (part == kStrike) { name = "Strike"; value = choice(P::strike(P::StrType)); return; }
         if (part == PartWall) { name = "Main filter"; value = hertz(mainFilter.set.cutoff); return; }
         if (part == PartSkin) { name = "Amp"; value = audible && watch.sounding() ? percent(amp) : String("closed"); return; }
         if (part == PartOut) { name = "Output"; value = audible ? String::fromUTF8("\xe2\x88\x92") + String(juce::roundToInt(jmax(0.f, -watch.level(TapOut)))) + " dB" : String("silent"); return; }
@@ -1000,6 +1003,7 @@ private:
         if (id < kNumOsc) return P::osc(id, P::OscPos);
         if (id == kSub) return P::sub(P::SubLevel);
         if (id == kNoise) return P::noise(P::NoiLevel);
+        if (id == kStrike) return P::strike(P::StrLevel);
         if (id == PartWall) return P::filt(P::FltCutoff);
         if (id == PartSkin) return kLoudness;
         if (id == PartOut) return P::glo(P::GloVolume);
@@ -1011,7 +1015,7 @@ private:
     static String join(const juce::StringArray& a) { return a.size() < 2 ? a[0] : a.joinIntoString(", ", 0, a.size() - 1) + " and " + a[a.size() - 1]; }
     String partName(int id) const {
         if (id < kNumOsc) return "Osc " + String::charToString((juce::juce_wchar) ('A' + id));
-        if (id == kSub) return "the sub"; if (id == kNoise) return "the noise"; if (id == PartWall) return "the main filter"; if (id == PartSkin) return "the amp"; if (id == PartOut) return "the output";
+        if (id == kSub) return "the sub"; if (id == kNoise) return "the noise"; if (id == kStrike) return "the struck " + String(strikeNames()[(size_t) asInt(plain(P::strike(P::StrType)))]).toLowerCase(); if (id == PartWall) return "the main filter"; if (id == PartSkin) return "the amp"; if (id == PartOut) return "the output";
         const String n = String(fxName(id - PartFx)).upToFirstOccurrenceOf(" /", false, false);
         return "the " + (n.startsWith("FX") ? "FX" + n.substring(2).toLowerCase() : n.toLowerCase().replace("freq ", "frequency "));
     }

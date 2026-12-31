@@ -2,6 +2,7 @@
 #include "Filter.h"
 #include "ModBank.h"
 #include "Probe.h"
+#include "Strike.h"
 #include "SubNoise.h"
 #include "WavetableOsc.h"
 
@@ -48,8 +49,8 @@ private:
     std::array<WavetableOsc, kNumOsc> osc;
     std::array<StereoFilter, kNumOsc> oscFilter;
     std::array<Slot, kNumOsc> slot {};
-    SubOsc sub; NoiseOsc noise; StereoFilter mainFilter;
-    bool subOn = false, noiseOn = false, mainOn = false;
+    SubOsc sub; NoiseOsc noise; StrikeOsc strike; StereoFilter mainFilter;
+    bool subOn = false, noiseOn = false, strikeOn = false, mainOn = false;
     alignas(64) std::array<std::array<float, kCtl>, kNumOsc> oscMono {};
     alignas(64) std::array<float, kCtl> subMono {}, noiseMono {};
 };

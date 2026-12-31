@@ -14,7 +14,7 @@ void Voice::prepare(double sampleRate) {
     mods.prepare(sr);
     for (auto& o : osc) o.prepare(sr);
     for (auto& f : oscFilter) f.prepare(sr);
-    sub.prepare(sr); noise.prepare(sr); mainFilter.prepare(sr);
+    sub.prepare(sr); noise.prepare(sr); strike.prepare(sr); mainFilter.prepare(sr);
     kill();
 }
 
@@ -39,6 +39,8 @@ void Voice::start(const ModContext& c, int newNote, float velocity, float from, 
     noise.noteOn(v + P::noise(0), r.next());
     mainFilter.reset();
     subOn = asBool(v[P::sub(P::SubOn)]); noiseOn = asBool(v[P::noise(P::NoiOn)]); mainOn = asBool(v[P::filt(P::FltOn)]);
+    strikeOn = asBool(v[P::strike(P::StrOn)]);
+    if (strikeOn) strike.noteOn(v + P::strike(0), note, noteToHz((float) note + v[P::glo(P::GloTranspose)]), seed);
     subMono.fill(0); noiseMono.fill(0);
     velGain = lerp(1.f, vel, v[P::glo(P::GloVelSens)]);
 }
@@ -51,6 +53,7 @@ void Voice::change(const ModContext& c, int newNote, float velocity, bool glide,
         vel = velocity;
         Rng r; r.seed(seed * 2654435761u + 77u);
         mods.noteOn(c, note, velocity, r.uni(), alternate, false);
+        if (const float* v = mods.val.data(); strikeOn && asBool(v[P::strike(P::StrOn)])) strike.noteOn(v + P::strike(0), note, noteToHz((float) note + v[P::glo(P::GloTranspose)]), seed, true);
     }
     else mods.retune(note);
 }
@@ -104,6 +107,12 @@ void Voice::render(const ModContext& c, const std::array<const Wavetable*, kNumO
         sub.render(sp, hz, tL, tR, subMono.data(), n);
         tap(TapSub); send(sp[P::SubRoute]);
         if (! subOn) subMono.fill(0);
+    }
+
+    float* kp = v + P::strike(0);
+    if (gateSource(asBool(kp[P::StrOn]), strikeOn, kp[P::StrLevel], [&] { strike.noteOn(kp, note, hz, (uint32_t) age * 6271u + 29u); })) {
+        strike.render(kp, hz, ! gate && ! pedal, c.pedal, tL, tR, n);
+        tap(TapStrike); send(kp[P::StrRoute]);
     }
 
     // C, B, A: B and C are ready when A uses them as FM sources; the other directions read the previous block.

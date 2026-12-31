@@ -49,6 +49,11 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   - `stepN.length` 1 to 32 steps. `stepN.div` is how long a step lasts; with `Hits` it is how long the glide may take. `stepN.glide` is the part of that time a gliding step needs.
   - `stepN.restart` (`Never`, `1 Bar`, `2 Bars`, `4 Bars`, `8 Bars`), with `Hits` only: the first hit after so many bars of the song takes step 1 again, so that a loop always sounds the same.
     Bars have four beats. With the song stopped, hits are counted from the first note after silence.
+* `strike.*` (since 1.3.0) is a source that is hit once and rings by itself, for keys and plucks. `strike.type`: `String`, `Tine`, `Reed`, `Pluck`. Everything about it, with the measurements it follows: [KEYS.md](KEYS.md).
+  - The blow, read when the key goes down: `hard`, `pos` (where), `bite` and `aim` (the pickup), `stretch`, `strings`, `beat`. So velocity, macros and the wheel can change them from note to note, an LFO not within one.
+  - While it rings: `decay` (RING, 1 = as long as measured), `damp`, `release` (DAMPER), `halo` (needs the sustain pedal), `knock`, `level`, `pan`, `width`.
+  - It is under the amp envelope like every source: `env1.attack = 0`, sustain at 1, and `env1.release` long enough for the damper (0.4 s or more).
+  - `aim`, and what `bite` does to the colour, belong to `Tine` and `Reed`; `stretch`, `damp` and `halo` to `String` and `Pluck`; `pos` does nothing for `Reed`.
 * `oscN.owntable = Sump r2 | 64x460 | AAEC...` is a wavetable that belongs to this sound; the oscillator plays it while `oscN.own = On`
   (off: the table chosen in `oscN.table`; the own table stays in the file). It is one line, typically 60 to 80 KB for a growl in 64 frames, at most 175 KB.
   - `64x460`: frames (1 to 64) x harmonics per frame (1 to 1023). Harmonics above the last audible one of a frame are not stored.

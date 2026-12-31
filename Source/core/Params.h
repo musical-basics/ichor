@@ -22,7 +22,7 @@ constexpr int kNumStepLanes = 4, kLaneSteps = 32;      // step patterns, modulat
 constexpr int kMouthSlots = 8;
 
 enum class Curve : uint8_t { Linear, Log, Pow, Int, Choice, Bool };
-enum class Unit : uint8_t { None, Hz, Sec, Db, Percent, Semi, Cents, Octave, Pan, Degrees, Ratio, Bipolar };
+enum class Unit : uint8_t { None, Hz, Sec, Db, Percent, Semi, Cents, Octave, Pan, Degrees, Ratio, Bipolar, Times };
 
 struct ParamDef {
     std::string id;        // "osc1.cutoff"   stable, used in patches + host automation
@@ -133,17 +133,24 @@ constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
 
 } // namespace P
 
-constexpr int kNumParams = P::fxBase(P::kNumFx);
+namespace P {
+// ---- since 1.3.0: a source that is struck or plucked and then rings by itself ----
+enum StrP : int { StrOn, StrType, StrLevel, StrPan, StrWidth, StrHard, StrPos, StrStretch, StrDecay, StrDamp, StrStrings, StrBeat, StrKnock, StrBite, StrAim, StrRelease, StrHalo, StrRoute, kStrikeCount };
+constexpr int StrikeBase = fxBase(kNumFx);               // a later effect or anything else goes behind it
+constexpr int strike(int p) { return StrikeBase + p; }
+} // namespace P
+
+constexpr int kNumParams = P::StrikeBase + P::kStrikeCount;
 // Modulated separately in every voice. The others (effects, arp, most global parameters) have one value for the whole synth.
 constexpr bool perVoice(int p) {
-    return p < P::ArpBase || (p >= P::OscMoreBase && p < P::GloMoreBase) || (p >= P::StepBase && p < P::FxMoreBase) || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
+    return p < P::ArpBase || (p >= P::OscMoreBase && p < P::GloMoreBase) || (p >= P::StepBase && p < P::FxMoreBase) || (p >= P::StrikeBase && p < kNumParams) || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
         || p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch);
 }
 
 // Hosts of the Audio Unit may know a parameter by its place in a list that JUCE sorts by this number, then by a hash of the id (Logic does, says JUCE). So parameters that a
 // release adds take the next number, for good, and stand behind everything older. tests/plugin/au_order.txt is the list of 1.1.2.
-constexpr int paramGeneration(int p) { return p < P::fxBase(P::FxDist2) ? 1 : (p < P::StepBase ? 2 : 3); }          // 1: up to 1.1.2; 2: 1.1.3; 3: 1.2.0
-static_assert(P::fxBase(P::FxDist2) == 402 && P::StepBase == 428, "1.1.3 is out: a new parameter needs generation 3");
+constexpr int paramGeneration(int p) { return p < P::fxBase(P::FxDist2) ? 1 : (p < P::StepBase ? 2 : (p < P::StrikeBase ? 3 : 4)); }          // 1: up to 1.1.2; 2: 1.1.3; 3: 1.2.0; 4: 1.3.0
+static_assert(P::fxBase(P::FxDist2) == 402 && P::StepBase == 428 && P::StrikeBase == 487, "1.2.0 is out: a new parameter needs generation 4");
 
 // Corrections that change how a sound comes out get a number here, so that everything saved before them keeps sounding as it did (Patch::sound).
 //   1  everything up to 1.1.2: a text without a number. Its VARY is on unless it says otherwise.

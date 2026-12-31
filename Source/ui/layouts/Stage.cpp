@@ -830,6 +830,29 @@ private:
     OscView& osc; SubNoiseView& rest; Words& words; Choice& route; Toggle& key;
 };
 
+// ================================================================ STRIKE
+// How it is hit and what rings on the upper row, how it ends and where it goes on the lower one; both share their columns.
+class StrikePage final : public Page {
+public:
+    explicit StrikePage(Ctx& c) : Page(c) {
+        auto& title = addTo<Words>(head, { 0, 0, 300, 48 }, c.theme, 40.f, 0.f);
+        title.set({ { "Strike", false, {}, {} } }); title.shrink();
+        addTo<Toggle>(head, { title.getRight() + 2, 9, 32, 32 }, c, P::strike(P::StrOn), c.theme.accent);
+        add<StrikeView>({ 230, 0, kWide - 230, kPicture }, c, c.theme.accent);
+        auto& out = add<Choice>({ 0, kPicture - 24, 200, 24 }, c, P::strike(P::StrRoute), c.theme.accent); out.prefix = "Route: ";
+        gate({ { P::strike(P::StrOn) } }, { &add<OpenChoice>({ 0, 4, 200, 4 * 40 }, c, P::strike(P::StrType), 4, 27.f), &out });
+        for (int i = 0; i < StrikePanel::kKnobs; ++i) {
+            const int p = StrikePanel::param(i);
+            dials.push_back(&add<Dial>(spread(4, kWide - 4, 8, i % 8, kPicture + 20 + i / 8 * 120, 112), c, p, i == 0 ? c.theme.accent : (i < 8 ? kInk : kSoft)));
+        }
+        tick();
+    }
+private:
+    static constexpr int kPicture = 266;
+    void tick() override { for (int i = 0; i < (int) dials.size(); ++i) dials[(size_t) i]->setDimmed(! StrikePanel::used(ctx, StrikePanel::param(i))); }
+    std::vector<Dial*> dials;
+};
+
 // ================================================================ FILTER + AMP
 void pageTitle(Page& p, Ctx& c, const char* s) { p.addTo<Words>(p.head, { 0, 0, 500, 48 }, c.theme, 40.f, 0.f).set({ { s, false, {}, {} } }); }
 
@@ -1155,7 +1178,7 @@ public:
         playPage = play.get(); oscPage = osc.get();
         auto see = std::make_unique<SeePage>(c);
         see->onEdit = [this](int p) { edit(p); };
-        pageList.push_back(std::move(play)); pageList.push_back(std::move(see)); pageList.push_back(std::move(osc)); pageList.push_back(std::make_unique<FilterPage>(c)); pageList.push_back(std::make_unique<ModPage>(c, variants));
+        pageList.push_back(std::move(play)); pageList.push_back(std::move(see)); pageList.push_back(std::move(osc)); pageList.push_back(std::make_unique<StrikePage>(c)); pageList.push_back(std::make_unique<FilterPage>(c)); pageList.push_back(std::make_unique<ModPage>(c, variants));
         pageList.push_back(std::make_unique<FxPage>(c, variants)); pageList.push_back(std::make_unique<ArpPage>(c)); pageList.push_back(std::make_unique<GlobalPage>(c));
         for (auto& p : pageList) { addChildComponent(p->head); addChildComponent(*p); }
 
@@ -1185,7 +1208,7 @@ public:
     }
 
     void resized() override {
-        rail.setBounds(0, 92, kMargin + kRail, 8 * 37);
+        rail.setBounds(0, 92, kMargin + kRail, 9 * 37);
         volume.setBounds(kMargin - 8, 482, kRail + 16, 112);
         scope.setBounds(kMargin, 612, kRail, 44);
         meter.setBounds(kMargin, 664, kRail, 13);
@@ -1206,8 +1229,8 @@ public:
 
 private:
     struct Screen { const char* name; int page, sub; };
-    enum PageId { Play, See, Osc, Filter, Mod, Fx, Arp, Global };                                  // the order of the rail
-    static constexpr Screen kScreens[] { { "Play", Play, 0 }, { "Browser", Play, 1 }, { "River", See, 0 }, { "Lifeline", See, 1 }, { "Organism", See, 2 }, { "Osc A", Osc, 0 }, { "Osc B", Osc, 1 }, { "Osc C", Osc, 2 }, { "Sub Noise", Osc, 3 },
+    enum PageId { Play, See, Osc, Strike, Filter, Mod, Fx, Arp, Global };                                  // the order of the rail
+    static constexpr Screen kScreens[] { { "Play", Play, 0 }, { "Browser", Play, 1 }, { "River", See, 0 }, { "Lifeline", See, 1 }, { "Organism", See, 2 }, { "Osc A", Osc, 0 }, { "Osc B", Osc, 1 }, { "Osc C", Osc, 2 }, { "Sub Noise", Osc, 3 }, { "Strike", Strike, 0 },
                                          { "Filter Amp", Filter, 0 }, { "Mod Shapes", Mod, 0 }, { "Mod Steps", Mod, 1 }, { "Mod Matrix", Mod, 2 }, { "FX", Fx, -1 }, { "FX EQ", Fx, P::FxEq }, { "FX Filter", Fx, P::FxFilter }, { "FX Mouth", Fx, P::FxMouth }, { "FX Grinder", Fx, P::FxGrind }, { "Arp", Arp, 0 }, { "Global", Global, 0 } };
     // Opens the page where a parameter lives.
     void edit(int p) {
@@ -1220,6 +1243,7 @@ private:
         else if (p < P::AmtBase) go(Play);
         else if (p < P::ArpBase) open(Mod, 2);
         else if (p >= P::StepBase && p < P::FxMoreBase) { ctx.selection.setSource(SrcStep1 + (p - P::StepBase) / P::kStepCount); open(Mod, 1); }
+        else if (p >= P::StrikeBase && p < P::StrikeBase + P::kStrikeCount) go(Strike);
         else if (p < P::GloBase) go(Arp);
         else if (p < P::FxBase) go(Global);
         else for (int u = 0; u < P::kNumFx; ++u) if (p >= P::fxBase(u) && p < P::fxBase(u) + P::kFxCounts[u]) open(Fx, u);
@@ -1251,7 +1275,7 @@ private:
         auto on = [this](int p) { return ctx.proc.param(p).getValue() >= 0.5f; };
         bool fx = false; for (int u = 0; u < P::kNumFx; ++u) fx = fx || on(P::fx(u, P::FxOn));
         const auto mark = ctx.theme.accent;
-        rail.set({ { "Play", false, mark, {} }, { "See", false, mark, {} }, { "Osc", false, mark, {} }, { "Filter", on(P::filt(P::FltOn)), mark, {} }, { "Mod", false, mark, {} }, { "FX", fx, mark, {} }, { "Arp", on(P::arp(P::ArpOn)), mark, {} }, { "Global", false, mark, {} } });
+        rail.set({ { "Play", false, mark, {} }, { "See", false, mark, {} }, { "Osc", false, mark, {} }, { "Strike", on(P::strike(P::StrOn)), mark, {} }, { "Filter", on(P::filt(P::FltOn)), mark, {} }, { "Mod", false, mark, {} }, { "FX", fx, mark, {} }, { "Arp", on(P::arp(P::ArpOn)), mark, {} }, { "Global", false, mark, {} } });
     }
     void changeListenerCallback(juce::ChangeBroadcaster*) override {
         const auto name = ctx.proc.presets().currentName();

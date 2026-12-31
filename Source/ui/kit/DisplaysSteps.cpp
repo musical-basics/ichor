@@ -1,7 +1,8 @@
-// Displays for what is new in 1.2.0: step patterns, the Mouth and the Grinder.
+// Displays for what is new since 1.2.0: step patterns, Strike, the Mouth and the Grinder.
 #include "Controls.h"
 #include "ControlsDetail.h"
 #include "DisplaysUtil.h"
+#include "dsp/Strike.h"
 #include "dsp/fx/Mouth.h"
 
 namespace ui {
@@ -165,6 +166,87 @@ void StepsPanel::resized() {
         auto right = a.removeFromRight(wide ? 148 : 92); a.removeFromRight(wide ? 14 : 6); right = right.withSizeKeepingCentre(right.getWidth(), juce::jmin(right.getHeight(), wide ? 84 : 58));
         l.length.setBounds(right.removeFromLeft(right.getWidth() / 2)); l.glide.setBounds(right); l.view.setBounds(a);
     }
+}
+
+// ================================================================ Strike
+struct StrikeView::Impl {
+    static constexpr int kColumns = 24; static constexpr float kSeconds = 4.f, kOctaves = 6.2f, kDepth = 66.f;                       // dB from full to gone
+    std::array<float, kStrikeCount> p {}; bool fresh = true;
+    std::array<std::array<ichor::StrikeOsc::Line, 64>, kColumns> grid {}; int lines = 0; float top = 0;
+    static float when(int column) { const float x = (float) column / (float) (kColumns - 1); return kSeconds * x * x; }
+    void strike() {
+        ichor::StrikeOsc s; s.prepare(44100); s.noteOn(p.data(), 60, ichor::noteToHz(60), 1);
+        std::array<float, ichor::kCtl> l, r; for (int i = 0; i < 12; ++i) s.render(p.data(), ichor::noteToHz(60), false, false, l.data(), r.data(), ichor::kCtl);          // the hammer has left
+        top = 1e-6f; for (int c = 0; c < kColumns; ++c) { lines = s.lines(when(c), grid[(size_t) c]); if (c == 0) for (int i = 0; i < lines; ++i) top = jmax(top, grid[0][(size_t) i].level); }
+    }
+};
+StrikeView::StrikeView(Ctx& c, Colour t) : ctx(c), tint(t), impl(std::make_unique<Impl>()) { setInterceptsMouseClicks(false, false); ctx.clock.add(this); }
+StrikeView::~StrikeView() { ctx.clock.remove(this); }
+void StrikeView::frame() {
+    auto& m = *impl; if (! onPage(*this)) return;
+    std::array<float, kStrikeCount> p; for (int i = 0; i < kStrikeCount; ++i) p[(size_t) i] = livePlain(ctx, strike(i));
+    p[StrOn] = isOn(ctx, strike(StrOn)); for (const int i : { (int) StrPan, (int) StrLevel, (int) StrWidth, (int) StrKnock, (int) StrRoute, (int) StrRelease, (int) StrHalo }) p[(size_t) i] = 0;      // not in the picture
+    if (! m.fresh && p == m.p) return;
+    m.p = p; m.fresh = false; m.strike(); repaint();
+}
+void StrikeView::paint(Graphics& g) {
+    auto& m = *impl; const auto& t = ctx.theme; const auto all = getLocalBounds().toFloat();
+    if (tooSmall(g, t, all)) return;
+    if (m.fresh) frame();
+    const Screen clip(g, t, all); const auto plot = plotIn(all, 8, 8, 8, all.getHeight() > 120.f ? 20.f : 8.f); const Colour c = m.p[StrOn] > 0.5f ? tint : dimmed(t, tint);
+    const auto x = [&](float seconds) { return plot.getX() + plot.getWidth() * std::sqrt(seconds / Impl::kSeconds); };
+    for (const float s : { 0.1f, 0.5f, 1.f, 2.f }) {
+        g.setColour(t.grid); g.fillRect(Rect(x(s), all.getY(), 1.f, all.getHeight()));
+        if (plot.getBottom() < all.getBottom() - 16.f) { g.setColour(t.textDim); detail::drawFit(g, String(s, s < 1 ? 1 : 0) + " s", { x(s) + 4, all.getBottom() - 17, 36, 14 }, t.font(11.f, Weight::Regular), juce::Justification::centredLeft); }
+    }
+    const float thick = jlimit(1.2f, 5.f, plot.getHeight() / 60.f);
+    for (int i = 0; i < m.lines; ++i) {
+        const float octave = std::log2(jmax(1.f, m.grid[0][(size_t) i].ratio)); if (octave > Impl::kOctaves) continue;
+        juce::ColourGradient fade(c, plot.getTopLeft(), c, plot.getTopRight(), false); fade.clearColours(); float most = 0;
+        for (int k = 0; k < Impl::kColumns; ++k) {
+            const float shown = jlimit(0.f, 1.f, 1.f + ichor::gainToDb(jmax(1e-6f, m.grid[(size_t) k][(size_t) i].level / m.top)) / Impl::kDepth); most = jmax(most, shown);
+            fade.addColour((double) k / (Impl::kColumns - 1), c.withMultipliedAlpha(shown * shown));
+        }
+        if (most <= 0.02f) continue;
+        g.setGradientFill(fade); g.fillRect(Rect(plot.getX(), plot.getBottom() - plot.getHeight() * octave / Impl::kOctaves - thick, plot.getWidth(), thick * (0.4f + 0.6f * most)));
+    }
+}
+
+int StrikePanel::param(int i) { constexpr int order[kKnobs] { StrHard, StrPos, StrKnock, StrBite, StrAim, StrDecay, StrDamp, StrStretch, StrStrings, StrBeat, StrRelease, StrHalo, StrLevel, StrPan, StrWidth }; return strike(order[jlimit(0, kKnobs - 1, i)]); }
+bool StrikePanel::used(Ctx& c, int index) {
+    if (! isOn(c, strike(StrOn))) return false;
+    const int type = ichor::asInt(basePlain(c, strike(StrType))), k = index - strike(0); const bool beam = type == ichor::SkTine || type == ichor::SkReed;
+    if (k == StrAim) return beam && basePlain(c, strike(StrBite)) > 0.f;
+    if (k == StrPos) return type != ichor::SkReed;
+    if (k == StrDamp || k == StrStretch || k == StrHalo) return ! beam;
+    return k != StrBeat || basePlain(c, strike(StrStrings)) > 1.5f;
+}
+struct StrikePanel::Parts {
+    Parts(Ctx& c, Colour t) : on(c, strike(StrOn), t, "STRIKE"), type(c, strike(StrType), t, true), route(c, strike(StrRoute), t), view(c, t) { route.prefix = "To: "; for (int i = 0; i < kKnobs; ++i) knobs.push_back(std::make_unique<Knob>(c, param(i), t)); }
+    Toggle on; Choice type, route; StrikeView view; std::vector<std::unique_ptr<Knob>> knobs;
+};
+StrikePanel::StrikePanel(Ctx& c, Colour t) : ctx(c), parts(std::make_unique<Parts>(c, t)) {
+    auto& m = *parts; for (juce::Component* k : { (juce::Component*) &m.on, (juce::Component*) &m.type, (juce::Component*) &m.route, (juce::Component*) &m.view }) addAndMakeVisible(k);
+    for (auto& k : m.knobs) addAndMakeVisible(*k);
+    ctx.clock.add(this); frame();
+}
+StrikePanel::~StrikePanel() { ctx.clock.remove(this); }
+void StrikePanel::frame() {
+    auto& m = *parts; for (auto& k : m.knobs) k->setDimmed(! used(ctx, k->paramIndex()));
+    const bool sounds = isOn(ctx, strike(StrOn)); m.type.setDimmed(! sounds); m.route.setDimmed(! sounds);
+}
+void StrikePanel::resized() {
+    auto& m = *parts; auto a = getLocalBounds(); const bool low = getHeight() < 300;
+    if (low) {
+        auto left = a.removeFromLeft(jmin(260, getWidth() * 3 / 10)); a.removeFromLeft(14);
+        auto top = left.removeFromTop(24); left.removeFromTop(8); m.on.setBounds(top.removeFromLeft(86)); top.removeFromLeft(6); m.type.setBounds(top);
+        m.route.setBounds(left.removeFromBottom(24)); left.removeFromBottom(8); m.view.setBounds(left);
+    } else {
+        auto top = a.removeFromTop(26); a.removeFromTop(10); m.on.setBounds(top.removeFromLeft(100)); top.removeFromLeft(10); m.type.setBounds(top.removeFromLeft(170)); m.route.setBounds(top.removeFromRight(150));
+    }
+    const int across = ! low && getWidth() / kKnobs >= 70 ? kKnobs : 5, rows = kKnobs / across, h = low ? a.getHeight() / rows : jmin(96, a.getHeight() / 5);
+    auto grid = low ? a : a.removeFromBottom(h * rows); if (! low) { a.removeFromBottom(12); m.view.setBounds(a); }
+    for (int i = 0; i < kKnobs; ++i) { const int c = i % across, r = i / across, x0 = grid.getWidth() * c / across, x1 = grid.getWidth() * (c + 1) / across; m.knobs[(size_t) i]->setBounds(grid.getX() + x0 + 3, grid.getY() + r * h + 2, x1 - x0 - 6, h - 4); }
 }
 
 // ================================================================ MouthView

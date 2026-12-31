@@ -753,9 +753,9 @@ private:
 
 class Header final : public Block {
 public:
-    explicit Header(Ctx& c) : Block(c), tabs(c, { "OSC", "FX", "MATRIX", "STEPS", "ARP + GLOBAL" }), presets(c), layoutMenu(c) {
-        tabs.setBounds(134, 0, 420, 40); addAndMakeVisible(tabs);
-        presets.setBounds(574, 7, 336, 26); addAndMakeVisible(presets);
+    explicit Header(Ctx& c) : Block(c), tabs(c, { "OSC", "STRIKE", "FX", "MATRIX", "STEPS", "ARP + GLOBAL" }), presets(c), layoutMenu(c) {
+        tabs.setBounds(134, 0, 464, 40); addAndMakeVisible(tabs);
+        presets.setBounds(608, 7, 302, 26); addAndMakeVisible(presets);
         layoutMenu.setBounds(924, 8, 116, 24); addAndMakeVisible(layoutMenu);
         volume = &knob({ 1054, 4, 32, 32 }, P::glo(P::GloVolume), theme.accent);
         volume->showLabel = false;
@@ -791,7 +791,7 @@ private:
 class ClassicLayout final : public Layout {
 public:
     static constexpr int kWidth = 1240, kHeight = 832;
-    explicit ClassicLayout(Ctx& c) : Layout(c), header(c), osc(c), fx(c), matrix(c), steps(c, c.theme.accent), perform(c), dock(c), footer(c) {
+    explicit ClassicLayout(Ctx& c) : Layout(c), header(c), osc(c), strike(c, c.theme.accent), fx(c), matrix(c), steps(c, c.theme.accent), perform(c), dock(c), footer(c) {
         setSize(kWidth, kHeight);
         header.setBounds(0, 0, kWidth, 40);
         for (auto* p : all()) { p->setBounds(12, 50, kWidth - 24, kPageH); addChildComponent(p); }
@@ -809,14 +809,14 @@ public:
         g.setColour(t.line); g.fillRect(0, kDockY, kWidth, 1);
         g.setColour(t.line.withMultipliedAlpha(0.8f)); g.fillRect(12, kDockY + 205, kWidth - 24, 1);
     }
-    juce::StringArray pages() const override { return { "Osc", "FX", "Matrix", "Steps", "Arp Global" }; }
+    juce::StringArray pages() const override { return { "Osc", "Strike", "FX", "Matrix", "Steps", "Arp Global" }; }
     void showPage(int i) override { header.tabs.select(i); }
 private:
     static constexpr int kDockY = 560;
-    std::array<juce::Component*, 5> all() { return { &osc, &fx, &matrix, &steps, &perform }; }
+    std::array<juce::Component*, 6> all() { return { &osc, &strike, &fx, &matrix, &steps, &perform }; }
     void show(int page) { const auto p = all(); for (int i = 0; i < (int) p.size(); ++i) p[(size_t) i]->setVisible(i == page); }
 
-    Header header; OscPage osc; FxPage fx; MatrixPage matrix; StepsPanel steps; PerformPage perform; Dock dock; Footer footer;
+    Header header; OscPage osc; StrikePanel strike; FxPage fx; MatrixPage matrix; StepsPanel steps; PerformPage perform; Dock dock; Footer footer;
 };
 
 } // namespace

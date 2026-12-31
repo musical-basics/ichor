@@ -14,7 +14,7 @@ namespace ichor {
 enum Tap : int {
     TapOsc,                                    // + 0..2: an oscillator as generated, level and pan included
     TapOscOut = TapOsc + kNumOsc,              // + 0..2: after its own filter (the same as TapOsc while that is off)
-    TapSub = TapOscOut + kNumOsc, TapNoise,
+    TapSub = TapOscOut + kNumOsc, TapNoise, TapStrike,
     TapMainIn, TapMainOut,                     // everything routed to the main filter, before and after it
     TapFxIn,                                   // after the amp: what enters the effect chain
     TapDirect,                                 // after the amp: what goes around the effects

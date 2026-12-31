@@ -12,7 +12,7 @@ cp Presets/Factory/Bass/sump-growler.ichor "$W/"
 
 ### 1. Export the L0 parameter catalog (`--params --json`)
 
-Lists every parameter (487 total, `version: 3`, `sound_version: 2`; the first 428 are those of 1.1.4 in the same order) with `id`, `name`, `group`, `type`, `range`, `step`, `default`, `unit`, `origin`, `reference`, `scale` (`linear`/`log`/`pow`/`int`/`choice`/`bool` + formula), `choices`, `modulatable`, plus top-level `mod_sources` and `fx_units`. Plain `--params` keeps its text output unchanged.
+Lists every parameter (505 total, `version: 4`, `sound_version: 2`; the first 428 are those of 1.1.4, the first 487 those of 1.2.1, in the same order) with `id`, `name`, `group`, `type`, `range`, `step`, `default`, `unit`, `origin`, `reference`, `scale` (`linear`/`log`/`pow`/`int`/`choice`/`bool` + formula), `choices`, `modulatable`, plus top-level `mod_sources` and `fx_units`. Plain `--params` keeps its text output unchanged.
 
 ```sh
 "$R" --params --json > "$W/params.json"
@@ -43,7 +43,7 @@ Routes use either shell-safe colons (`source:dest:amount[:bi|:uni][:aux=src]`) o
 
 ### 4. Render a repeatable rhythmic growl phrase from JSON (`--phrase`)
 
-A phrase file holds `bpm` (20..999), `unit` (`"seconds"` default or `"beats"`), `tail` (seconds), `vel` (0..1), `wheel` (0..1), initial `macros` (`"1".."8"` or `"macro1".."macro8"`), optional `loop` (`{"beats": 8, "times": 2}`), `notes` (`note`, `start`, `length`, optional `vel`), and `moves` (`at`, `id` = `"wheel"`, `"bend"`, or any parameter id, `value`). Running the same render twice produces bit-identical WAVs.
+A phrase file holds `bpm` (20..999), `unit` (`"seconds"` default or `"beats"`), `tail` (seconds), `vel` (0..1), `wheel` (0..1), initial `macros` (`"1".."8"` or `"macro1".."macro8"`), optional `loop` (`{"beats": 8, "times": 2}`), `notes` (`note`, `start`, `length`, optional `vel`), and `moves` (`at`, `id` = `"wheel"`, `"bend"`, `"pedal"` (the sustain pedal, 1 down, 0 up), or any parameter id, `value`). Running the same render twice produces bit-identical WAVs.
 
 ```sh
 cat > "$W/phrase.json" <<'EOF'

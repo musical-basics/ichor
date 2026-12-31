@@ -26,7 +26,7 @@ constexpr size_t z(int64_t i) { return (size_t) i; }
 constexpr double kStep = 1.0 / 75;                                   // one spectrum of the history: 12 px of stream
 constexpr int kKept = 128;                                           // spectra kept, 1.7 s; the whole river is about one second long
 constexpr int kFine = 4, kMoments = kKept * kFine;                   // modulation is kept four times as fine
-constexpr int kSprings = kNumOsc + 2;                                // A, B, C, sub, noise
+constexpr int kSprings = kNumOsc + 3;                                // A, B, C, sub, noise, strike
 constexpr float kCrisp = 0.7f;
 constexpr float kDb = 66.f;                                          // glow() 0..1 covers this many dB
 
@@ -161,18 +161,19 @@ private:
     struct Wave { std::array<float, 97> v {}; float size = 0; double at = 0; };
 
     // ---- what is on ----
-    static int tapBefore(int s) { return s < kNumOsc ? TapOsc + s : (s == kNumOsc ? (int) TapSub : (int) TapNoise); }
+    static int tapBefore(int s) { return s < kNumOsc ? TapOsc + s : (int) TapSub + s - kNumOsc; }
     static int tapAfterOwn(int s) { return s < kNumOsc ? TapOscOut + s : tapBefore(s); }
-    bool springOn(int s) const { return isOn(s < kNumOsc ? P::osc(s, P::OscOn) : (s == kNumOsc ? P::sub(P::SubOn) : P::noise(P::NoiOn))); }
-    int routeOf(int s) const { return asInt(ctx.proc.param(s < kNumOsc ? P::osc(s, P::OscRoute) : (s == kNumOsc ? P::sub(P::SubRoute) : P::noise(P::NoiRoute))).plain()); }
-    Colour springColour(int s) const { return s < kNumOsc ? ctx.theme.osc[z(s)] : (s == kNumOsc ? ctx.theme.sub : ctx.theme.noise); }
+    static int ofRest(int s, int ofSub, int ofNoise, int ofStrike) { return s == kNumOsc ? P::sub(ofSub) : (s == kNumOsc + 1 ? P::noise(ofNoise) : P::strike(ofStrike)); }      // the springs that are no oscillators
+    bool springOn(int s) const { return isOn(s < kNumOsc ? P::osc(s, P::OscOn) : ofRest(s, P::SubOn, P::NoiOn, P::StrOn)); }
+    int routeOf(int s) const { return asInt(ctx.proc.param(s < kNumOsc ? P::osc(s, P::OscRoute) : ofRest(s, P::SubRoute, P::NoiRoute, P::StrRoute)).plain()); }
+    Colour springColour(int s) const { return s < kNumOsc ? ctx.theme.osc[z(s)] : (s == kNumOsc ? ctx.theme.sub : (s == kNumOsc + 1 ? ctx.theme.noise : ctx.theme.accent)); }
     String choice(int p) const { return detail::valueText(p, ctx.proc.param(p).getValue()); }
 
     std::vector<int> wanted() const {                                 // everything the course depends on
         std::vector<int> v;
         for (int s = 0; s < kSprings; ++s) { v.push_back(springOn(s)); v.push_back(routeOf(s)); }
         for (int i = 0; i < kNumOsc; ++i) { v.push_back(isOn(P::osc(i, P::OscFiltOn))); v.push_back(asInt(ctx.proc.param(P::osc(i, P::OscFiltType)).plain())); v.push_back(detail::playsOwnTable(ctx, i) ? -1 : asInt(ctx.proc.param(P::osc(i, P::OscTable)).plain())); }
-        for (int p : { P::sub(P::SubShape), P::noise(P::NoiType), P::filt(P::FltOn), P::filt(P::FltType) }) v.push_back(asInt(ctx.proc.param(p).plain()));
+        for (int p : { P::sub(P::SubShape), P::noise(P::NoiType), P::strike(P::StrType), P::filt(P::FltOn), P::filt(P::FltType) }) v.push_back(asInt(ctx.proc.param(p).plain()));
         for (int u : ctx.proc.fxOrder()) v.push_back(isOn(P::fx(u, P::FxOn)) ? u : -1);
         v.push_back(getWidth()); v.push_back(getHeight());
         return v;
@@ -188,8 +189,8 @@ private:
             if (! springOn(s) || routeOf(s) != route) continue;
             (route == RouteFilter ? nFilter : (route == RouteFx ? nFx : nDirect))++;
             own += s < kNumOsc && isOn(P::osc(s, P::OscFiltOn));
-            springs.push_back({ s, route, s < kNumOsc ? "Osc " + String::charToString((juce::juce_wchar) ('A' + s)) : (s == kNumOsc ? "Sub" : "Noise"),
-                                s < kNumOsc ? detail::tableName(ctx, s) : choice(s == kNumOsc ? P::sub(P::SubShape) : P::noise(P::NoiType)) });
+            springs.push_back({ s, route, s < kNumOsc ? "Osc " + String::charToString((juce::juce_wchar) ('A' + s)) : (s == kNumOsc ? "Sub" : (s == kNumOsc + 1 ? "Noise" : "Strike")),
+                                s < kNumOsc ? detail::tableName(ctx, s) : choice(ofRest(s, P::SubShape, P::NoiType, P::StrType)) });
         }
         const int n = (int) springs.size(), nf = (int) fx.size();
         const bool mainGate = gate && nFilter > 0, main = nFilter + nFx > 0 || nf > 0 || n == 0, direct = nDirect > 0;
@@ -314,10 +315,11 @@ private:
         if (p < P::SubBase) { const int o = p / P::kOscCount, q = p % P::kOscCount; return q >= P::OscFiltOn && q <= P::OscFiltKey ? find(KFilter, o) : spring(o); }
         if (p < P::NoiseBase) return spring(kNumOsc);
         if (p < P::FiltBase) return spring(kNumOsc + 1);
+        if (p >= P::StrikeBase && p < P::StrikeBase + P::kStrikeCount) return spring(kNumOsc + 2);
         if (p < P::EnvBase) return find(KFilter, 3);
         if (p == P::glo(P::GloVolume) || p == P::glo(P::GloLimiter)) return find(KVolume, 0);
         if (p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown)) {
-            for (int i = 0; i < (int) springs.size(); ++i) if (springs[z(i)].id <= kNumOsc) at.push_back(i);
+            for (int i = 0; i < (int) springs.size(); ++i) if (springs[z(i)].id != kNumOsc + 1) at.push_back(i);
             return ! at.empty();
         }
         for (int u = 0; u < P::kNumFx; ++u) if (p >= P::fxBase(u) && p < P::fxBase(u) + P::kFxCounts[u]) return find(KEffect, u);
@@ -395,6 +397,7 @@ private:
         if (p < P::SubBase) return isOn(P::osc(p / P::kOscCount, P::OscOn)) && (p % P::kOscCount < P::OscFiltOn || p % P::kOscCount > P::OscFiltKey || isOn(P::osc(p / P::kOscCount, P::OscFiltOn)));
         if (p < P::NoiseBase) return isOn(P::sub(P::SubOn));
         if (p < P::FiltBase) return isOn(P::noise(P::NoiOn));
+        if (p >= P::StrikeBase && p < P::StrikeBase + P::kStrikeCount) return isOn(P::strike(P::StrOn));
         if (p < P::EnvBase) return isOn(P::filt(P::FltOn));
         if (p < P::GloBase) return false;
         if (p < P::FxBase) return p == P::glo(P::GloVolume) || p == P::glo(P::GloVelSens) || p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch);
@@ -469,7 +472,7 @@ private:
         spotlight(); due = 0; stillScale = 0; fresh = false; repaint(stage()); caption();
     }
     int editOf(const Focus& f) const {
-        if (f.kind == Focus::Spring) { const int s = springs[z(f.index)].id; return s < kNumOsc ? P::osc(s, P::OscPos) : (s == kNumOsc ? P::sub(P::SubLevel) : P::noise(P::NoiLevel)); }
+        if (f.kind == Focus::Spring) { const int s = springs[z(f.index)].id; return s < kNumOsc ? P::osc(s, P::OscPos) : ofRest(s, P::SubLevel, P::NoiLevel, P::StrLevel); }
         if (f.kind == Focus::Station) {
             const auto& s = stations[z(f.index)];
             return s.kind == KAmp ? kLoudness : s.kind == KVolume ? P::glo(P::GloVolume) : s.kind == KEffect ? P::fx(s.index, P::FxMix) : s.index == 3 ? P::filt(P::FltCutoff) : P::osc(s.index, P::OscCutoff);
@@ -486,8 +489,8 @@ private:
         auto range = [&](int from, int n) { for (int i = 0; i < n; ++i) v.push_back(from + i); };
         if (f.kind == Focus::Spring) {
             const int s = springs[z(f.index)].id;
-            if (s < kNumOsc) { range(P::osc(s, 0), P::OscFiltOn); v.push_back(P::osc(s, P::OscPitch)); } else if (s == kNumOsc) range(P::SubBase, P::kSubCount); else range(P::NoiseBase, P::kNoiseCount);
-            if (s <= kNumOsc) for (int p : { P::GloTune, P::GloTranspose, P::GloPitch }) v.push_back(P::glo(p));
+            if (s < kNumOsc) { range(P::osc(s, 0), P::OscFiltOn); v.push_back(P::osc(s, P::OscPitch)); } else if (s == kNumOsc) range(P::SubBase, P::kSubCount); else if (s == kNumOsc + 1) range(P::NoiseBase, P::kNoiseCount); else range(P::StrikeBase, P::kStrikeCount);
+            if (s != kNumOsc + 1) for (int p : { P::GloTune, P::GloTranspose, P::GloPitch }) v.push_back(P::glo(p));
         }
         if (f.kind == Focus::Station) {
             const auto& s = stations[z(f.index)];

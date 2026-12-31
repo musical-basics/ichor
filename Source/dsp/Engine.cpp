@@ -318,6 +318,7 @@ void Engine::process(float* L, float* R, int numSamples, const EventList& midi, 
 
 void Engine::renderBlock(float* L, float* R, int n) {
     smoothParams(n);
+    ctx.pedal = sustain;
     ctx.bend += (bendTarget - ctx.bend) * (1.f - std::exp(-(float) n / (float) (0.003 * sr)));
     for (int i = 0; i < kNumLfo; ++i)
         ctx.freePhase[(size_t) i] = freeLfo[(size_t) i].process(&global.val[(size_t) P::lfo(i, 0)], ctx.t, n);

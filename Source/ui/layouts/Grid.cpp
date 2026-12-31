@@ -594,9 +594,10 @@ public:
     juce::StringArray pages() const override {
         juce::StringArray s { "Main" };
         for (int u = 0; u < P::kNumFx; ++u) s.add("FX " + String(fxKey(u)));
+        s.add("Strike");
         return s;
     }
-    void showPage(int p) override { if (p > 0 && p <= P::kNumFx) ctx.selection.setFxUnit(p - 1); }
+    void showPage(int p) override { if (p > 0 && p <= P::kNumFx) ctx.selection.setFxUnit(p - 1); if (p > 0) showStrike(p > P::kNumFx); }
 
     void paint(Graphics& g) override {
         const auto& t = ctx.theme;
@@ -830,20 +831,39 @@ private:
         add<MatrixView>(row.withTop(top + 22).withHeight(height - 22 + 2));
     }
 
-    // The pattern that was picked last, under the matrix it feeds.
+    // The pattern that was picked last, under the matrix it feeds; or, in the same tile, what is struck.
     void stepPatterns() {
         using namespace P;
-        const int top = kLowTop; const Colour c = ctx.theme.sourceColour(SrcStep1);
+        const int top = kLowTop; const Colour c = ctx.theme.sourceColour(SrcStep1), s = ctx.theme.accent;
         auto at = [=](int col, int row, int cols = 1, int rows = 1) { return cells(top, col, row, cols, rows); };
-        tile(top, 4, 2, 5, c);
-        for (int i = 0; i < kNumStepLanes; ++i) add<ModChip>(at(12 + i, 0).withHeight(20), (int) SrcStep1 + i);
+        auto button = [&](const char* text, const char* tip, bool strikes) {
+            auto& b = add<detail::PushButton>(at(17, 0), detail::PushButton::Kind::Button, s); b.set(text); b.setTooltip(tip); b.onClick = [this, strikes] { showStrike(strikes); }; return &b;
+        };
+        lowTile = tiles.size(); tile(top, 4, 2, 5, c);
+        const auto chips = at(12, 0, 3);
+        for (int i = 0; i < kNumStepLanes; ++i) { const int x0 = chips.getX() + i * (chips.getWidth() + kGap) / 4, x1 = chips.getX() + (i + 1) * (chips.getWidth() + kGap) / 4 - kGap; stepSide.push_back(&add<ModChip>({ x0, top, x1 - x0, 20 }, (int) SrcStep1 + i)); }
         stepView = &add<StepView>(at(12, 1, 6, 3), 0);
-        stepCells = { &add<Cell>(at(16, 0), step(0, StLength), c, "STEPS"), &add<Cell>(at(17, 0), step(0, StGlide), c, "GLIDE"), &add<Pick>(at(12, 4, 2), step(0, StClock), c, "MOVE BY"), &add<Pick>(at(14, 4, 2), step(0, StDiv), c, "TIME"), &add<Pick>(at(16, 4, 2), step(0, StRestart), c, "AGAIN") };
+        stepCells = { &add<Cell>(at(15, 0), step(0, StLength), c, "STEPS"), &add<Cell>(at(16, 0), step(0, StGlide), c, "GLIDE"), &add<Pick>(at(12, 4, 2), step(0, StClock), c, "MOVE BY"), &add<Pick>(at(14, 4, 2), step(0, StDiv), c, "TIME"), &add<Pick>(at(16, 4, 2), step(0, StRestart), c, "AGAIN") };
+        stepSide.push_back(stepView); for (auto* k : stepCells) stepSide.push_back(k);
+        stepSide.push_back(button("STRIKE", "Something that is hit once and rings by itself: string, tine, reed or pluck", true));
+
+        strikeSide = { &add<Switch>(at(12, 0, 2), strike(StrOn), s, "STRIKE", true), button("STEPS", "The four step patterns", false), &add<StrikeView>(at(14, 1, 4, 2), s) };
+        auto& type = add<Pick>(at(14, 0, 2), strike(StrType), s); auto& route = add<Pick>(at(16, 0), strike(StrRoute), s); strikeCells = { &type, &route };
+        for (int i = 0; i < StrikePanel::kKnobs; ++i) {                      // three to the left of the picture, twelve below it and beside
+            const auto r = i < 2 ? at(12 + i, 1) : (i < 4 ? at(10 + i, 2) : (i < 10 ? at(8 + i, 3) : at(2 + i, 4)));
+            strikeCells.push_back(&add<Cell>(r, StrikePanel::param(i), s));
+        }
+        for (auto* k : strikeCells) strikeSide.push_back(k);
+    }
+    void showStrike(bool on) {
+        strikeShown = on; for (auto* k : stepSide) k->setVisible(! on); for (auto* k : strikeSide) k->setVisible(on);
+        auto& t = tiles[lowTile]; t.tint = on ? ctx.theme.accent : ctx.theme.sourceColour(SrcStep1 + stepShown); t.gate = on ? P::strike(P::StrOn) : -1; t.on = ! on || ctx.proc.param(t.gate).getValue() >= 0.5f; repaint(t.area);
     }
 
     // ---- keeping up ----
     void frame() override {
         gates.update(ctx);
+        if (strikeShown) for (auto* k : strikeCells) k->setDimmed(! StrikePanel::used(ctx, k->paramIndex()));
         stepCells[4]->setDimmed(juce::roundToInt(ctx.proc.param(P::step(stepShown, P::StClock)).plain()) != ScHits);
         for (auto& t : tiles) {
             auto open = [&](int p) { return p < 0 || ctx.proc.param(p).getValue() >= 0.5f; };
@@ -854,7 +874,9 @@ private:
     }
     void selectionChanged() {
         if (const int s = ctx.selection.source(); s >= SrcLfo1 && s <= SrcLfo8) lfoShown = s - SrcLfo1;
-        else if (s >= SrcStep1 && s <= SrcStep4 && s - SrcStep1 != stepShown) {
+        else if (s >= SrcStep1 && s <= SrcStep4 && s != sourceSeen && strikeShown) showStrike(false);
+        sourceSeen = ctx.selection.source();
+        if (const int s = sourceSeen; s >= SrcStep1 && s <= SrcStep4 && s - SrcStep1 != stepShown) {
             stepShown = s - SrcStep1; stepView->setLane(stepShown);
             static constexpr int own[5] { P::StLength, P::StGlide, P::StClock, P::StDiv, P::StRestart };
             for (size_t i = 0; i < 5; ++i) { stepCells[i]->setParam(P::step(stepShown, own[i])); stepCells[i]->setTint(ctx.theme.sourceColour(s)); }
@@ -898,6 +920,7 @@ private:
         if (name == preset) return;
         preset = name;
         auto runs = [this](int u) { return ctx.proc.param(P::fx(u, P::FxOn)).getValue() >= 0.5f; };
+        showStrike(ctx.proc.param(P::strike(P::StrOn)).getValue() >= 0.5f);
         if (runs(ctx.selection.fxUnit())) return;
         for (const int u : ctx.proc.fxOrder()) if (runs(u)) { ctx.selection.setFxUnit(u); return; }
     }
@@ -917,6 +940,7 @@ private:
     std::array<ParamWidget*, 8> lfoCells {}; std::array<juce::Label*, kNumMacro> macroNames {};
     LfoView* lfoView = nullptr; ShapeMenu* shape = nullptr;
     StepView* stepView = nullptr; std::array<ParamWidget*, 5> stepCells {};
+    std::vector<juce::Component*> stepSide, strikeSide; std::vector<ParamWidget*> strikeCells; bool strikeShown = false; int sourceSeen = -1; size_t lowTile = 0;
     int lfoShown = 0, stepShown = 0, fxShown = -1;
     std::unique_ptr<Switch> power; std::unique_ptr<FxSheet> sheet;
 };

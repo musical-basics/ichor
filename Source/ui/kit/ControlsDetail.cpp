@@ -142,7 +142,7 @@ std::optional<float> parseTyped(int p, String t, float currentPlain) {
             case Unit::Pan: return juce::jlimit(d.min, d.max, v / 50.f);
             case Unit::Sec: if (currentPlain < 1.f) t << "ms"; break;
             case Unit::Hz:  if (d.min >= 20.f && v < d.min && v > 0) t << "khz"; break;
-            case Unit::None: case Unit::Db: case Unit::Semi: case Unit::Cents: case Unit::Octave: case Unit::Degrees: case Unit::Ratio: break;
+            case Unit::None: case Unit::Db: case Unit::Semi: case Unit::Cents: case Unit::Octave: case Unit::Degrees: case Unit::Ratio: case Unit::Times: break;
         }
     }
     return parseValue(p, t.toStdString());

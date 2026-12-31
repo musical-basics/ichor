@@ -128,6 +128,10 @@ inline const NameList& restartNames() { static const NameList n { "Never", "1 Ba
 constexpr int kNumRestarts = 5;
 constexpr double restartBeats(int i) { return i <= 0 ? 0.0 : 4.0 * (double) (1 << (i - 1)); }
 
+// What is struck: how its partials lie, how they die away and how it is heard. docs/KEYS.md
+inline const NameList& strikeNames() { static const NameList n { "String", "Tine", "Reed", "Pluck" }; return n; }
+enum StrikeType : int { SkString, SkTine, SkReed, SkPluck };
+
 inline const NameList& distFilterNames() { static const NameList n { "Off", "Pre", "Post" }; return n; }
 inline const NameList& phaserStageNames() { static const NameList n { "2", "4", "6", "8", "12" }; return n; }
 inline const NameList& delayModeNames() { static const NameList n { "Stereo", "Ping-Pong", "Cross", "Tape" }; return n; }

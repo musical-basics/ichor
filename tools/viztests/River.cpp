@@ -44,6 +44,15 @@ int testRiver() {
     Checks check { "River" };
     const juce::Rectangle<int> stage(0, 0, 984, 520 - Visual::kCaption);
 
+    // What is struck has a spring of its own; its high partials are gone long before the low ones, and a click on it asks for its level.
+    {
+        Scene s; Patch p; set(p, "osc1.on", 0); set(p, "strike.on", 1); set(p, "strike.type", SkString); set(p, "strike.route", RouteFx); set(p, "strike.hard", 0.7f); set(p, "global.limiter", 0);
+        s.load(p); s.rig.down(48); s.rig.run(0.5); const auto water = s.map.water(TapStrike); const auto early = s.rig.picture(); s.rig.run(2); const auto late = s.rig.picture();
+        const float high = lit(early, water, 1500, 3000), low = lit(early, water, 110, 160); check(water.getWidth() > 8 && high > 0.05f && low > 0.05f, "strike: no water at the spring: " + num(high) + " " + num(low));
+        check(lit(late, water, 1500, 3000) / high < 0.4f * lit(late, water, 110, 160) / low, "strike: the high partials do not die first: " + num(lit(late, water, 1500, 3000)) + " after " + num(high) + ", " + num(lit(late, water, 110, 160)) + " after " + num(low));
+        s.point({ water.getX() - 12, water.getCentreY() }, true); check(s.edited == P::strike(P::StrLevel), "strike: a click opens parameter " + String(s.edited));
+    }
+
     // A low-pass takes the highs out of the stream behind its gate, not in front of it; opening it brings them back.
     for (const bool main : { true, false }) {
         Scene s; Patch p; const int cutoff = main ? P::filt(P::FltCutoff) : P::osc(0, P::OscCutoff);

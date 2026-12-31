@@ -17,8 +17,8 @@
 
 namespace ichor::lab {
 
-constexpr int kParamListVersion = 3;             // matches paramGeneration() in Params.h (1: <=1.1.2, 2: >=1.1.3, 3: >=1.2.0)
-constexpr const char* kIchorVersion = "1.2.1";
+constexpr int kParamListVersion = 4;             // matches paramGeneration() in Params.h (1: <=1.1.2, 2: >=1.1.3, 3: >=1.2.0, 4: >=1.3.0)
+constexpr const char* kIchorVersion = "1.3.0";
 
 // ---- small string helpers ----
 inline std::string trimStr(std::string_view s) {
@@ -407,6 +407,9 @@ inline ParamMeta paramMeta(int idx) {
         case Unit::Ratio:
             return { "ratio", true, 1.0, "compression ratio N:1 above threshold (1 = no compression)" };
 
+        case Unit::Times:
+            return { "times", true, 1.0, "how many times as long as measured on a real instrument (1 = as long)" };
+
         case Unit::Bipolar:
             if (id.rfind("amt", 0) == 0)
                 return { "fraction", true, 0.0, "modulation matrix depth in destination normalized space (-1..+1; added as amount * source * aux)" };
@@ -626,6 +629,9 @@ inline bool parseStrictValue(int idx, std::string_view text, float& out, std::st
                 break;
             case Unit::Ratio:
                 if (suffix == ":1") unitOk = true;
+                break;
+            case Unit::Times:
+                if (suffix == "x" || suffix == "times") unitOk = true;
                 break;
             case Unit::Pan:
                 if (suffix == "l") { v = -v / 50.0; unitOk = true; }
@@ -1078,8 +1084,8 @@ inline bool parsePhraseJson(std::string_view text, PhraseData& out, std::string&
             const std::string& id = iv->str;
             int param = -99;
             float parsed = 0.f;
-            if (id == "bend" || id == "wheel") {
-                param = (id == "bend") ? -1 : -2;
+            if (id == "bend" || id == "wheel" || id == "pedal") {
+                param = (id == "bend") ? -1 : (id == "wheel" ? -2 : -3);
                 const double lo = (id == "bend") ? -1.0 : 0.0;
                 if (vv->kind == JsonValue::Kind::Number) {
                     if (vv->number < lo - 1e-5 || vv->number > 1.0 + 1e-5) {

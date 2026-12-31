@@ -773,13 +773,13 @@ private:
 // ================================================================ the layout
 class FlowLayout final : public Layout, private FrameClock::Listener, private juce::ChangeListener {
 public:
-    enum Drawer { Envelopes, Lfos, Steps, Matrix, Arp, Global, Effect, kDrawers };
+    enum Drawer { Envelopes, Lfos, Strike, Steps, Matrix, Arp, Global, Effect, kDrawers };
 
     explicit FlowLayout(Ctx& c)
         : Layout(c), shelf(*this), presets(shelf.add<PresetBar>(c)), scope(shelf.add<ScopeView>(c, ScopeView::Mode::Wave, c.theme.accent)), switcher(shelf.add<LayoutSwitcher>(c)),
           mainOn(shelf.add<Toggle>(c, P::filt(P::FltOn), c.theme.filter)), mainType(shelf.add<Choice>(c, P::filt(P::FltType), c.theme.filter, true)), mainCurve(shelf.add<FilterView>(c, FilterView::Main, c.theme.filter)),
           order(shelf.add<FxOrderList>(c, true)), meter(shelf.add<MeterView>(c, true)), volume(shelf.add<Knob>(c, P::glo(P::GloVolume), c.theme.accent, "VOL")), limiter(shelf.add<Toggle>(c, P::glo(P::GloLimiter), c.theme.accent, "LIMIT")),
-          tabs(shelf.add<Tabs>(c, juce::StringArray { "Envelopes", "LFOs", "Steps", "Matrix", "Arp", "Global", "Effect" }, true)), keys(shelf.add<KeyboardStrip>(c, true)) {
+          tabs(shelf.add<Tabs>(c, juce::StringArray { "Envelopes", "LFOs", "Strike", "Steps", "Matrix", "Arp", "Global", "Effect" }, true)), keys(shelf.add<KeyboardStrip>(c, true)) {
         for (int i = 0; i < kNumOsc; ++i) lanes[(size_t) i] = oscs[(size_t) i] = &shelf.add<OscLane>(c, i);
         lanes[LaneSub] = &shelf.add<SubLane>(c); lanes[LaneNoise] = &shelf.add<NoiseLane>(c);
         for (auto* l : lanes) l->onFocus = [this](int i) { setFocus(i); };
@@ -798,7 +798,7 @@ public:
         }
         for (int i = 0; i < kNumMacro; ++i) macros.push_back(&shelf.add<MacroKnob>(c, i));
 
-        pagesById = { &shelf.add<EnvPage>(c), &shelf.add<LfoPage>(c), &shelf.add<StepsPanel>(c, c.theme.accent, 2), &shelf.add<MatrixPage>(c), &shelf.add<ArpPage>(c), &shelf.add<GlobalPage>(c), &shelf.add<FxPage>(c) };
+        pagesById = { &shelf.add<EnvPage>(c), &shelf.add<LfoPage>(c), &shelf.add<StrikePanel>(c, c.theme.accent), &shelf.add<StepsPanel>(c, c.theme.accent, 2), &shelf.add<MatrixPage>(c), &shelf.add<ArpPage>(c), &shelf.add<GlobalPage>(c), &shelf.add<FxPage>(c) };
         tabs.onChange = [this](int i) { setDrawer(i); };
         order.addMouseListener(this, false);
         ctx.selection.addChangeListener(this);
@@ -814,14 +814,16 @@ public:
         order.removeMouseListener(this);
     }
 
-    juce::StringArray pages() const override { return { "Envelopes", "LFOs", "Steps", "Matrix", "Arp", "Global", "Effect", "Effect EQ", "Effect Filter", "Osc B open", "Osc C open", "Effect Mouth", "Effect Grinder" }; }
+    juce::StringArray pages() const override { return { "Envelopes", "LFOs", "Strike", "Steps", "Matrix", "Arp", "Global", "Effect", "Effect EQ", "Effect Filter", "Osc B open", "Osc C open", "Effect Mouth", "Effect Grinder" }; }
     void showPage(int p) override {
-        if (p == 7) ctx.selection.setFxUnit(P::FxEq);
-        if (p == 8) ctx.selection.setFxUnit(P::FxFilter);
-        if (p == 11) ctx.selection.setFxUnit(P::FxMouth);
-        if (p == 12) ctx.selection.setFxUnit(P::FxGrind);
-        setFocus(p == 9 ? LaneB : (p == 10 ? LaneC : LaneA));
-        tabs.select(p < (int) kDrawers ? p : (p == 9 ? (int) Envelopes : (p == 10 ? (int) Lfos : (int) Effect)));
+        const auto name = pages()[p];
+        if (name == "Effect EQ") ctx.selection.setFxUnit(P::FxEq);
+        if (name == "Effect Filter") ctx.selection.setFxUnit(P::FxFilter);
+        if (name == "Effect Mouth") ctx.selection.setFxUnit(P::FxMouth);
+        if (name == "Effect Grinder") ctx.selection.setFxUnit(P::FxGrind);
+        const bool b = name == "Osc B open", other = name == "Osc C open";
+        setFocus(b ? LaneB : (other ? LaneC : LaneA));
+        tabs.select(p < (int) kDrawers ? p : (b ? (int) Envelopes : (other ? (int) Lfos : (int) Effect)));
     }
 
     void resized() override;

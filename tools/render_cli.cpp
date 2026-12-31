@@ -3,8 +3,8 @@
 //   --edit patch --save out.ichor    apply L1 edits without rendering: [--expect id=val] [--set id=val] [--mod-add spec] [--mod-set spec] [--mod-remove spec]
 //   --render patch out.wav [opts]    --notes 60,64,67  --hold 2.0  --tail 2.0  --bpm 120  --vel 0.8  --wheel 0.0  --macro 1=0.8 (repeatable)
 //                                    --seq 36@0:0.4,48@0.5:0.4:1.0   timed notes instead of a chord: note@start:length[:velocity], in seconds
-//                                    --moves file   knobs turned while it plays, one line each: seconds id value (id also bend, -1..1, or wheel, 0..1)
-//                                    --phrase file.json   notes, tempo, tail, macros, wheel/bend/param moves, loop from JSON
+//                                    --moves file   knobs turned while it plays, one line each: seconds id value (id also bend, -1..1, wheel, 0..1, or pedal, 0 or 1)
+//                                    --phrase file.json   notes, tempo, tail, macros, wheel/bend/pedal/param moves, loop from JSON
 //                                    --loop 16:3    these notes are 16 beats of a song that is looped, three times: the song position goes back to 0 every time
 //                                    --expect id=val  --set id=val  --mod-add spec  --mod-set spec  --mod-remove spec  --save out.ichor
 //   --serve patch [the options of --render]    for programs that try many settings (tools/growl/target.py): stays open, reads one job per line, answers on stdout.
@@ -37,7 +37,7 @@ constexpr double kSr = 48000;
 
 struct Audio { std::vector<float> l, r; double seconds = 0, cpu = 0; float minLimiter = 1; bool finite = true; };
 struct TimedNote { double on, off; int note; float vel; };
-struct Move { double at; int param; float value; };          // a knob turned at that moment, as a host's automation would; param -1: pitch bend, -2: mod wheel
+struct Move { double at; int param; float value; };          // a knob turned at that moment, as a host's automation would; param -1: pitch bend, -2: mod wheel, -3: sustain pedal
 
 static bool load(const fs::path& f, Patch& p, std::string& err) {
     std::ifstream in(f, std::ios::binary); std::stringstream s; s << in.rdbuf();
@@ -54,7 +54,7 @@ static Audio render(const Patch& p, const std::vector<TimedNote>& notes, double 
     struct Ev { int t; NoteEvent e; };
     std::vector<Ev> evs { { 0, { 0, NoteEvent::ModWheel, 0, wheel } } };
     for (auto& n : notes) { evs.push_back({ (int) (n.on * kSr), { 0, NoteEvent::On, n.note, n.vel } }); evs.push_back({ (int) (n.off * kSr), { 0, NoteEvent::Off, n.note, 0 } }); }
-    for (auto& m : moves) if (m.param < 0) evs.push_back({ (int) (m.at * kSr), { 0, m.param == -1 ? NoteEvent::PitchBend : NoteEvent::ModWheel, 0, m.value } });
+    for (auto& m : moves) if (m.param < 0) evs.push_back({ (int) (m.at * kSr), { 0, m.param == -1 ? NoteEvent::PitchBend : (m.param == -2 ? NoteEvent::ModWheel : NoteEvent::Sustain), 0, m.value } });
     std::stable_sort(evs.begin(), evs.end(), [](const Ev& x, const Ev& y) { return x.t != y.t ? x.t < y.t : x.e.type == NoteEvent::Off && y.e.type == NoteEvent::On; });
     size_t k = 0; auto list = std::make_unique<EventList>(); Transport t; t.bpm = bpm; t.playing = true;
     const auto t0 = std::chrono::steady_clock::now();
@@ -404,7 +404,7 @@ int main(int argc, char** argv) {
                         if (ln.empty()) continue;
                         std::fprintf(stderr, "--moves wants lines of: seconds id value; not '%s'.\n", ln.c_str()); return 2;
                     }
-                    const int idx = id == "bend" ? -1 : (id == "wheel" ? -2 : paramIndex(id));
+                    const int idx = id == "bend" ? -1 : (id == "wheel" ? -2 : (id == "pedal" ? -3 : paramIndex(id)));
                     const auto x = idx >= 0 ? parseValue(idx, value) : std::optional<float>((float) std::atof(value.c_str()));
                     if ((idx == -1 && id != "bend") || ! x) { std::fprintf(stderr, "--moves: unknown id or value in '%s'.\n", ln.c_str()); return 2; }
                     moves.push_back({ at, idx, *x });

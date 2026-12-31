@@ -24,6 +24,7 @@ struct ModContext {
     const Structure* st = nullptr;
     std::array<float, kNumLfo> freePhase {};
     float wheel = 0, bend = 0, aftertouch = 0;
+    bool pedal = false;                      // the sustain pedal is down
     Transport t;
 };
 

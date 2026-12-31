@@ -13,7 +13,7 @@ doesn't know synthesis should be able to point at the screen and say what each p
 
 ## How to read them
 
-* **River**: the sound flows from the left to the right, low notes at the bottom, high ones at the top, brighter is louder. Every oscillator is a spring,
+* **River**: the sound flows from the left to the right, low notes at the bottom, high ones at the top, brighter is louder. Every oscillator is a spring, and so is what Strike hits,
   filters are gates that lean away from what they hold back, the amp is a sluice, every effect a line the stream passes. Modulation runs along the top and
   drops onto what it moves. Everything travels at one speed (`RiverMap::kSpeed`), so what is seen at the right end was made about 0.9 s earlier.
 * **Lifeline**: one note from key down to silence. Thickness is loudness (left ear above, right ear below), the strands are the spectrum, bass in the

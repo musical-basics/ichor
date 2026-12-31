@@ -155,10 +155,10 @@ private:
         balance();
     }
 
-    // How loud the oscillators, the sub and the noise are set, compared with the loudest of them, as the ear judges it.
-    std::array<float, 5> loud {};
+    // How loud the oscillators, the sub, the noise and the strike are set, compared with the loudest of them, as the ear judges it.
+    std::array<float, 6> loud {};
     void balance() {
-        const int level[] { P::osc(0, P::OscLevel), P::osc(1, P::OscLevel), P::osc(2, P::OscLevel), P::sub(P::SubLevel), P::noise(P::NoiLevel) }, on[] { P::osc(0, P::OscOn), P::osc(1, P::OscOn), P::osc(2, P::OscOn), P::sub(P::SubOn), P::noise(P::NoiOn) };
+        const int level[] { P::osc(0, P::OscLevel), P::osc(1, P::OscLevel), P::osc(2, P::OscLevel), P::sub(P::SubLevel), P::noise(P::NoiLevel), P::strike(P::StrLevel) }, on[] { P::osc(0, P::OscOn), P::osc(1, P::OscOn), P::osc(2, P::OscOn), P::sub(P::SubOn), P::noise(P::NoiOn), P::strike(P::StrOn) };
         float most = 0;
         for (size_t i = 0; i < loud.size(); ++i) { loud[i] = 0; if (isOn(on[i])) for (const auto& f : forecast.frames) loud[i] = jmax(loud[i], toPlain(level[i], influence.liveNorm(level[i], { &f, 1 }))); most = jmax(most, loud[i]); }
         for (auto& m : loud) m = most > 0 ? std::pow(m / most, 0.6f) : 0.f;
@@ -174,6 +174,7 @@ private:
         }
         if (p < P::NoiseBase) return p == P::sub(P::SubLevel) ? on(P::sub(P::SubOn)) : loud[3];
         if (p < P::FiltBase) return p == P::noise(P::NoiLevel) ? on(P::noise(P::NoiOn)) : loud[4];
+        if (p >= P::StrikeBase && p < P::StrikeBase + P::kStrikeCount) return p == P::strike(P::StrLevel) ? on(P::strike(P::StrOn)) : loud[5];
         if (p < P::EnvBase) return on(P::filt(P::FltOn));
         if (p < P::ArpBase) return 0.35f;                 // moves a modulator, and through it the sound
         if (p < P::GloBase) return on(P::arp(P::ArpOn));
@@ -298,6 +299,7 @@ private:
         float low = 1e9f; const auto plain = [&](int p) { return ctx.proc.param(p).plain(); };
         for (int i = 0; i < kNumOsc; ++i) if (isOn(P::osc(i, P::OscOn)) && plain(P::osc(i, P::OscLevel)) > 0.01f) low = jmin(low, plain(P::osc(i, P::OscOctave)) * 12 + plain(P::osc(i, P::OscSemi)) + plain(P::osc(i, P::OscPitch)));
         if (isOn(P::sub(P::SubOn)) && plain(P::sub(P::SubLevel)) > 0.01f) low = jmin(low, plain(P::sub(P::SubOctave)) * 12 + plain(P::sub(P::SubSemi)));
+        if (isOn(P::strike(P::StrOn)) && plain(P::strike(P::StrLevel)) > 0.01f) low = jmin(low, 0.f);
         return (low > 1e8f ? 0.f : low) + plain(P::glo(P::GloTranspose));
     }
     void follow() {

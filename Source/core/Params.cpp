@@ -362,6 +362,26 @@ std::vector<ParamDef> build() {
       b.log(fx(u, GriKeep), "keep", "KEEP LOW", "Keep Low Below", 20, 400, 80);
       b.lin(fx(u, GriOut), "out", "OUT", "Output", -24, 12, 0, Unit::Db); }
 
+    b.group("strike.", "Strike ", "Strike");
+    b.toggle(strike(StrOn), "on", "ON", "On", false);
+    b.choice(strike(StrType), "type", "TYPE", "Type", strikeNames(), SkString);
+    b.lin(strike(StrLevel), "level", "LEVEL", "Level", 0, 1, 0.75f);
+    b.lin(strike(StrPan), "pan", "PAN", "Pan", -1, 1, 0, Unit::Pan);
+    b.lin(strike(StrWidth), "width", "WIDTH", "Width", 0, 1, 0.5f);
+    b.lin(strike(StrHard), "hard", "HARD", "Hammer Hardness", 0, 1, 0.5f);
+    b.lin(strike(StrPos), "pos", "WHERE", "Strike Point", 0.02f, 0.5f, 0.12f);
+    b.lin(strike(StrStretch), "stretch", "STRETCH", "Stretch", 0, 1, 0.5f);
+    b.log(strike(StrDecay), "decay", "RING", "Ring Time", 0.1f, 10, 1, Unit::Times);
+    b.lin(strike(StrDamp), "damp", "DAMP", "High Damping", 0, 1, 0.5f);
+    b.integer(strike(StrStrings), "strings", "STRINGS", "Strings", 1, 3, 3);
+    b.lin(strike(StrBeat), "beat", "BEAT", "Beating", 0, 1, 0.25f);
+    b.lin(strike(StrKnock), "knock", "KNOCK", "Hammer Knock", 0, 1, 0.3f);
+    b.lin(strike(StrBite), "bite", "BITE", "Pickup Bite", 0, 1, 0);
+    b.lin(strike(StrAim), "aim", "AIM", "Pickup Aim", 0, 1, 0.5f);
+    b.log(strike(StrRelease), "release", "DAMPER", "Damper Time", 0.1f, 10, 1, Unit::Times);
+    b.lin(strike(StrHalo), "halo", "HALO", "Pedal Halo", 0, 1, 0.5f);
+    b.choice(strike(StrRoute), "route", "ROUTE", "Route", routeNames(), 0);
+
     for ([[maybe_unused]] auto& p : b.d) assert(! p.id.empty());
     return std::move(b.d);
 }
@@ -442,6 +462,7 @@ std::string formatValue(int index, float v) {
         case Unit::Cents: return fmt("%+.1f ct", v);
         case Unit::Degrees: return fmt("%.0f deg", v);
         case Unit::Ratio: return fmt("%.1f:1", v);
+        case Unit::Times: return fmt("%.2f x", v);
         case Unit::Pan: { const int c = (int) std::lround(v * 50); return c == 0 ? "C" : std::to_string(std::abs(c)) + (c < 0 ? " L" : " R"); }
         case Unit::None: break;
     }
@@ -471,6 +492,7 @@ std::optional<float> parseValue(int index, std::string_view text) {
     else if (suffix == "%") v *= 0.01;
     else if (suffix == "l" && p.unit == Unit::Pan) v = -v / 50;
     else if (suffix == "r" && p.unit == Unit::Pan) v = v / 50;
+    else if (suffix == "x" && p.unit == Unit::Times) {}
     else if (! (suffix.empty() || suffix == "hz" || suffix == "s" || suffix == "db" || suffix == "st" || suffix == "oct"
                 || suffix == "ct" || suffix == "deg" || suffix == ":1")) return {};
     return std::clamp((float) v, p.min, p.max);
