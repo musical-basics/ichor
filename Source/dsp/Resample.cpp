@@ -332,6 +332,17 @@ std::shared_ptr<const Wavetable> buildTable(const TableData& d) {
     return tableFromHarmonics(c, d.frames);
 }
 
+std::shared_ptr<const Wavetable> sharedTable(const std::shared_ptr<const TableData>& d) {
+    struct Built { std::weak_ptr<const TableData> data; std::weak_ptr<const Wavetable> table; };
+    static std::mutex lock; static std::vector<Built> all;
+    const std::lock_guard<std::mutex> oneAtATime(lock);
+    std::erase_if(all, [](const Built& b) { return b.data.expired() || b.table.expired(); });
+    for (const auto& b : all) if (b.data.lock() == d) if (auto t = b.table.lock()) return t;
+    auto t = buildTable(*d);
+    if (t != nullptr) all.push_back({ d, t });
+    return t;
+}
+
 double findPitch(const float* mono, int n, double sampleRate, double near) {
     if (mono == nullptr || n < 1 || ! (sampleRate >= 8000)) return 0;
     n = std::min(n, (int) (4 * sampleRate));

@@ -116,7 +116,7 @@ void Engine::setStructure(const Patch& p) {
     s->serial = ++structures;
     for (size_t i = 0; i < (size_t) kNumOsc; ++i) if (const auto& d = p.tables[i]; d != nullptr) {
         auto t = std::find_if(ownTables.begin(), ownTables.end(), [&](const OwnTable& o) { return o.data == d; });
-        if (t == ownTables.end()) { ownTables.push_back({ d, buildTable(*d), 0 }); t = ownTables.end() - 1; }
+        if (t == ownTables.end()) { ownTables.push_back({ d, sharedTable(d), 0 }); t = ownTables.end() - 1; }
         t->lastUsed = s->serial; s->tables[i] = t->table.get();
     }
     while (pendingLock.test_and_set(std::memory_order_acquire)) {}     // audio thread only ever try-locks

@@ -1,6 +1,7 @@
 #pragma once
 #include "PresetManager.h"
 #include "dsp/Engine.h"
+#include "dsp/Rehearsal.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 
 // Host-visible parameter backed directly by the engine's normalised value.
@@ -92,6 +93,7 @@ private:
     void structureEdited();
 
     ichor::Engine engine;
+    juce::SharedResourcePointer<ichor::Rehearsal> rehearsal;     // one for all Ichors in a host
     std::array<IchorParam*, ichor::kNumParams> params {};
     juce::CriticalSection patchLock;                             // guards patch between message and host threads
     std::atomic<uint32_t> revision { 1 };

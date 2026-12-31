@@ -8,6 +8,7 @@ namespace ichor {
 
 // The playable form of a patch's own table.
 std::shared_ptr<const Wavetable> buildTable(const TableData&);
+std::shared_ptr<const Wavetable> sharedTable(const std::shared_ptr<const TableData>&);      // the same, built once for as long as somebody in this program uses it. Not on the audio thread
 
 struct SliceSettings {
     double sampleRate = 48000;

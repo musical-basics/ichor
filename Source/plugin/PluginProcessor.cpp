@@ -56,6 +56,7 @@ bool IchorProcessor::isBusesLayoutSupported(const BusesLayout& l) const {
 void IchorProcessor::prepareToPlay(double sampleRate, int maxBlock) {
     scratch.setSize(2, juce::jmax(maxBlock, 64), false, false, true);
     engine.prepare(sampleRate);
+    if (! isNonRealtime()) rehearsal->play(capture(), sampleRate);
     fallbackPpq = 0;
 }
 
@@ -170,6 +171,7 @@ Patch IchorProcessor::capture() const {
 void IchorProcessor::apply(const Patch& p) {
     { const juce::ScopedLock l(patchLock); patch = p; }
     revision.fetch_add(1, std::memory_order_release);
+    if (! isNonRealtime()) rehearsal->play(p, getSampleRate());          // before the host asks for sound: prepareToPlay does it
     engine.loadPatch(p);
     for (int i = 0; i < kNumParams; ++i) params[(size_t) i]->sendValueChangedMessageToListeners(params[(size_t) i]->getValue());
     structureChanged.sendChangeMessage();
