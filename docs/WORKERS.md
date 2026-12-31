@@ -23,4 +23,5 @@
 * No real windows. Menus, tooltips and dialogs are windows too: thousands of them once blocked the window manager of the whole Mac. All
   of the above draws into images, with menus inside the picture, and `ichor_shots` ends before any window opens. Only the Mac debugger
   runs `--viztest Window` (12 real windows, too faint to see, one at a time) and `--viztest LayoutWindow` (15, or 3 with a layout number).
+* A released parameter never changes: `tests/test_params.cpp` holds place, name, default, range, curve and list of every one against `tests/params_table.h`. If it fails, the source is wrong, not the table.
 * Tests use a temporary home folder (`ichor_shots` sees to it for every `--` option), never the user's settings and presets.
