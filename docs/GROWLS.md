@@ -97,3 +97,36 @@ Three growls, one phrase, to choose a direction from: `listening_set.py ichor_re
   mids own the clipper. A layer on Direct Out also works but costs density, because its peaks add to a flat-topped sound. Use it only when the mouth closes high (the robot's does).
 - **Spits**: slow envelopes on the mouth pile up in fast rolls of a mono sound, and level-dependent shapers (Sine Shape, folds) behind a comb burst when a tooth rings up.
 - `spit` holds for this phrase, not for every pitch: up to 5 dB in the roar three semitones lower.
+
+## Pairs (v0.2, lines 1.5, 2.3 and 3.2)
+
+In round L25 Lionel wanted three pairs of growls together. Two at full strength on top of each other only get louder and duller, so in `tools/growl/pairs` they share a phrase:
+
+| Pair | Drop | Weight, below 1.3 kHz | Bite, above 700 Hz | Who does what |
+|---|---|---|---|---|
+| `jaw-robot-145.pair` | triplets, 145 bpm | Dirty Robot | Hydraulic Jaw | the Robot opens the bars, the Jaw takes over inside the hit and chews |
+| `rust-robot-140.pair` | half-time, 140 | Dirty Robot | Rust Throat | Rust Throat asks with a long breath, the Robot answers short |
+| `bolt-hammer-150.pair`, `-145` | aggressive, 150; for First Sketch, 145 | Trip Hammer | Bolt Cutter | Trip Hammer opens the bars, Bolt Cutter answers |
+
+* Macro 6, SHARE: 0 = the whole growl, for hits of its own; 1 = its part of the sound, for hits that both play. Such a hit measures 0.4 to 1.6 dB louder than a single one, an accent.
+* `pair.py ICHOR_RENDER play OUT x.pair` writes both together, every part alone and a MIDI file; `look` says who has which band. The notes are those of L25, over the same bass line.
+* The patches are factory sounds; the files in `pairs` point at them. They differ from `set2` in three things: no equalizer bump at 115 Hz, a cut below 120 Hz, and the sub on macro 5 (off: a drop has its own).
+
+**Line 1.5: the sub is the bass, nothing extra between 80 and 200 Hz.** Measured without the sub, 80 to 200 Hz against 200 to 2000 Hz. In S6.2 the lean one that won has -10.1 dB, the one with added body -0.6 dB; the dirty Robot has -7.1.
+
+| | dB | |
+|---|---|---|
+| Junkyard Dog, Rust Throat, Hydraulic Jaw, Trip Hammer, Yard Dog, Bolt Cutter, Dirty Robot | -18.4, -12.4, -11.6, -10.7, -9.5, -8.2, -7.1 | keep it |
+| Tunnel Preacher, Sump Growler | -17.4, -6.9 | keep it |
+| Steel Tongue, Bent Girder | -5.0, -4.4 | 2 to 3 dB over the Robot. They sound as in S8, where Lionel chose them; CHEST at 20 % instead of 50 % makes them as lean as the Robot |
+| **Loose Gearbox** | **-1.8** | **breaks it**, a third of its energy lies there. As heard in S8; CHEST at 0 brings it to -7.2 |
+
+Concrete Mixer (+0.4) and Turbine Fault (-0.2) have as much, but they are a wobble and a neuro bass, released, and stay as they are.
+
+**Yard Dog, twice anew** (L25: "Yard dog has promise but this current implemetnation doesnt owork"). What was wrong could be measured: a hit was loudest only after 104 ms (dirty Robot 40, Steel Tongue 36), and the mouth took 400 ms to open, so
+there was no bark in it, only a slow smear. Now:
+
+* `yard-dog`: one bark to a hit. The pitch jumps up and falls back, the mouth goes OO, A, UH within a fifth of a second, then the throat rattles in triplets. Loudest after 36 ms, 0.63 dirt in the lab's number (the Robot has 0.63).
+* `junkyard-dog`: two barks to a hit, a long and a short one, every other hit a smaller dog, through the Robot's combs and clips. Loudest after 24 ms, dirt 0.58.
+
+Nobody has listened to the pairs or the dogs. In the drops of L25, as strong as the dirty Robot was there, the low end below 80 Hz stays the same within 0.1 dB: `demos/growls3` (not in git).
