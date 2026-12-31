@@ -3,7 +3,7 @@ name = Trip Hammer
 category = Bass
 sound = 2
 author = Ichor Factory
-desc = Heavy triplet blows, three hard and one held back, each falling into the floor. No bass of its own: SUB adds a sine. SHARE leaves everything above 1.3 kHz to a second growl. SLAM, SPEED, FOLD and HOARSE add to it.
+desc = Heavy triplet blows, three hard and one held back, each falling into the floor. No bass of its own: SUB adds a sine. SHARE takes 6 dB off above 1.3 kHz and 20 above 3 kHz, for a second growl. SLAM, SPEED, FOLD and HOARSE add to it.
 
 osc1.table = Analog Square
 osc1.pos = 0.45
@@ -121,7 +121,7 @@ env3.release = 0.03
 global.mode = Mono
 global.glide = 0.03
 global.velsens = 0.2
-global.volume = -0.4
+global.volume = -4.2
 
 fx.filter2.on = On
 fx.filter2.type = LP 12

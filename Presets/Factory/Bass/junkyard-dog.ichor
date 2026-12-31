@@ -3,7 +3,7 @@ name = Junkyard Dog
 category = Bass
 sound = 1
 author = Ichor Factory
-desc = Two barks to a hit, a long one and a short one, through combs tuned to the note and two kinds of dirt. Every other hit is a smaller dog. SUB adds a sine, SHARE leaves everything below 700 Hz to a second growl.
+desc = Two barks to a hit, a long one and a short one, through combs tuned to the note and two kinds of dirt. Every other hit is a smaller dog. SUB adds a sine, SHARE takes 6 dB off between 200 and 700 Hz and 11 below, for a second growl.
 
 osc1.table = Growl 1
 osc1.pos = 0.25
@@ -157,4 +157,4 @@ mod = macro6 -> fx.eq.lowfreq : 0.268
 global.mode = Mono
 global.glide = 0.02
 global.velsens = 0.2
-global.volume = 1.0
+global.volume = -3.4

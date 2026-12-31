@@ -123,7 +123,7 @@ env3.release = 0.03
 global.mode = Mono
 global.glide = 0.03
 global.velsens = 0.2
-global.volume = -0.6
+global.volume = -4.4
 
 fx.filter2.on = On
 fx.filter2.type = LP 12

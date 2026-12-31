@@ -167,4 +167,4 @@ mod = macro6 -> fx.filter.cutoff : 0.2553
 global.mode = Mono
 global.glide = 0.02
 global.velsens = 0.2
-global.volume = 4.5
+global.volume = 1
