@@ -100,6 +100,20 @@ Three growls, one phrase, to choose a direction from: `listening_set.py ichor_re
 
 ## Pairs (v0.2, lines 1.5, 2.3 and 3.2)
 
+**What Lionel said about them (L34, 31 December 2026): two growls inside one hit lost, in all three drops.** A was the pair, B and C each growl alone.
+
+| Drop | A, the pair | What works | Lionel's words, as the commander passed them on |
+|---|---|---|---|
+| triplets, 145 | Robot and Hydraulic Jaw | B and C, each alone | |
+| half-time, 140 | Rust Throat and Robot | B and C, each alone | "either B and C are fine on their own but they don't mix well" |
+| aggressive, 150 | Trip Hammer and Bolt Cutter | B and C, each alone | "both B and C work on their own. so maybe have 2 bars with B and then 2 bars with C rather than the current combo of A" |
+
+* What lost is the way they were put together: one hit made of two growls, or one growl taking over inside the hit, with SHARE turning a half of each down. The growls themselves did not: every one of the five was called fine alone.
+* So the pairs, and everything that is set for them with SHARE, stay here in `tools/growl/pairs` and do not go into the factory list. The single growls stand there as before; SHARE rests at 0 in them and does nothing.
+* **Next try: they take turns by two bars.** `jaw-robot-turns-145.pair`, `rust-robot-turns-140.pair`, `bolt-hammer-turns-150.pair`: the same notes and places, two bars of the one alone, two bars of the other alone, both equally loud (the Robot 0.9 dB softer for it). Nobody has listened to them.
+
+What follows is how the pairs of L34 were made.
+
 In round L25 Lionel wanted three pairs of growls together. Two at full strength on top of each other only get louder and duller, so in `tools/growl/pairs` they share a phrase:
 
 | Pair | Drop | Weight, below 1.3 kHz | Bite, above 700 Hz | Who does what |

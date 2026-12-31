@@ -1,0 +1,22 @@
+# Rust Throat and the dirty Robot take turns in the half-time drop of L25, 140 bpm: two bars of Rust Throat alone, two bars of the Robot alone.
+# After L34, where the two inside one hit lost: "maybe have 2 bars with B and then 2 bars with C rather than the current combo of A". Notes, places and strengths are those of rust-robot-140.pair; nobody shares a hit, so SHARE (m6) stays at 0.
+bpm 140
+bars 4
+part sub   sub.ichor           -4.3
+part robot dirty-robot.ichor   -0.9
+part rust  rust-throat.ichor    0
+
+sub         1:0     90    F1  0.90
+sub         3:0     66    F1  0.90
+sub         4:18    27.6  Eb1 0.88
+
+rust    1:6     16.8   F1     0.96  m6=0
+rust    1:30    14.4   F1     0.92
+rust    2:0     15.6   F1     0.98
+rust    2:30    6.6    Ab1    0.92
+rust    2:37    7.4    Ab1    0.92
+robot   3:6     16.8   F1     0.96  m6=0
+robot   3:30    14.4   F1     0.94
+robot   4:0     15.6   F1     0.98  m2=0.5
+robot   4:30    8.4    Bb1    0.92
+robot   4:39    7.8    Ab1    0.92  m2=0
