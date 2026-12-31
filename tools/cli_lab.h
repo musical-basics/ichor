@@ -18,7 +18,7 @@
 namespace ichor::lab {
 
 constexpr int kParamListVersion = 3;             // matches paramGeneration() in Params.h (1: <=1.1.2, 2: >=1.1.3, 3: >=1.2.0)
-constexpr const char* kIchorVersion = "1.2.0";
+constexpr const char* kIchorVersion = "1.2.1";
 
 // ---- small string helpers ----
 inline std::string trimStr(std::string_view s) {

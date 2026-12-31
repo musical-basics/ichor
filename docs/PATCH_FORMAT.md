@@ -39,7 +39,7 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   filter (`filter2`), with the same parameters as the first ones, and a disperser (`disp`),
   in the default order `filter, disp, dist2, filter2`. Since 1.2.0 there are a formant filter (`mouth`) and three stages of dirt in one unit (`grind`), between
   `disp` and `dist2`: `filter, disp, mouth, grind, dist2, filter2`. What they do: [fx_drive.md](fx_drive.md).
-  A list that does not name `mouth` or `grind` was mostly made before them. Since the version after 1.2.0 they then stand in front of the first of `chorus`, `delay` and `reverb` instead of behind
+  A list that does not name `mouth` or `grind` was mostly made before them. Since 1.2.1 they then stand in front of the first of `chorus`, `delay` and `reverb` instead of behind
   everything named, so that they are in a useful place when somebody switches them on. This only happens while they are off and no route switches them on: what could already be heard keeps its place.
   Saving writes the whole order down, and an order that names them is never touched.
 * `stepN.values = 1 ~0.5 0 0.25` (N = 1 to 4, since 1.2.0) is a step pattern, a source for the matrix like an LFO: up to 32 values 0..1; `~` in front: the step glides to

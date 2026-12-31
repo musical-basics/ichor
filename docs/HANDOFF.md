@@ -4,11 +4,11 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 
 ## State
 
-* **Installed at Lionel's:** 1.1.4. **Checked and ready to install:** 1.2.0 (`release/1.2.0/`, not in git, built from `2ec7906`; leave it as it is). It is offered to Lionel.
+* **Installed at Lionel's:** 1.1.4. **Built, waiting for the checker:** 1.2.1 (`release/1.2.1/`, not in git). It takes the place of 1.2.0, which was checked but never installed.
 * **New in 1.2.0**, all of it off in older sounds: four step patterns that move with hits, notes or the song (`stepN.*`, sources `step1..4`); the Mouth (`fx.mouth.*`), a formant filter with an order of its own;
   the Grinder (`fx.grind.*`), three stages of dirt with a filter and an up and down compressor between them. 59 new parameters at the end (487 now), parameter generation 3, `sound` stays 2, parameter list version 3.
   In all five layouts. Why these three: [GROWL_GAPS.md](GROWL_GAPS.md).
-* **In the source since 1.2.0, not released** (the program still calls itself 1.2.0; the number goes up with the next release, which waits for Lionel's answers):
+* **New in 1.2.1**, against 1.2.0 (`2ec7906`):
   - Mouth and Grinder stand in front of chorus, delay and reverb in sounds whose effect order does not name them, as long as they are off ([PATCH_FORMAT.md](PATCH_FORMAT.md)).
   - `tests/test_params.cpp` holds every released parameter against a stored table.
   - The first block after loading a sound: another engine plays the sound beforehand, unheard, while it loads (`Source/dsp/Rehearsal`). In Intel mode at 44.1 kHz and 128 samples the first block with a note went from
@@ -19,7 +19,7 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 
 ## Next, in this order
 
-1. If Lionel wants 1.2.0, the Mac debugger installs it and runs `auval` and the two window tests (`--viztest Window`, `LayoutWindow`).
+1. The checker looks at what is different from 1.2.0. If Lionel wants 1.2.1, the Mac debugger installs it and runs `auval` and the two window tests (`--viztest Window`, `LayoutWindow`).
 2. Lionel hears `demos/growls2`. What wins is built on; what loses to C in its drop is dropped. Only then: growls into the factory sounds.
 3. Growls as dirty as Robot are there, clearly dirtier ones are not: four of eight lie up to 0.03 below it in the lab's number. If Lionel wants more dirt, the Grinder's drives, a lower sample rate and noise in the FM are the levers; change one at a time.
 4. Still missing in the engine, in our order: switching patterns by key while playing, and printing and cutting inside the plugin.
