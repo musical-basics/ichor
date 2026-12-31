@@ -36,6 +36,10 @@ still. Add one slow Free LFO without random phase, shared by all voices, so the 
 **Vowel and Talkbox on moving vowels.** A narrow formant that glides past a single harmonic lifts it by 10 dB or more for a moment, which chirps, mostly
 on high notes with few harmonics. Keep RES near 0.1, MIX near 0.55 and lower MIX with `note`.
 
+**Keys.** A pianist hears at once whether a note was struck. Use Strike (`strike.*`, [KEYS.md](KEYS.md)) and not an oscillator with a decay: `osc1.on = Off`, `env1.attack = 0`, sustain 1, `env1.release` 0.4 s or more so that the damper is
+heard. Put velocity on `strike.hard` (and on `strike.bite` for tines and reeds), or a hard key is only louder. High keys need harder hammers: `mod = note -> strike.hard : 0.3`. Check low and high keys, soft and hard, with and without the pedal
+(`--moves` knows `pedal`).
+
 **CPU.** Stay under ~15% in `--check`. 3 oscillators x 16 unison on a 12-voice pad is wasteful; 5-7 voices usually sounds the same.
 
 **Checking.** `ichor_render --render patch out.wav` plays notes, chords (`--notes`) or timed phrases (`--seq 36@0:0.4,48@0.5:0.4:1.0`), with `--macro 1=0.8` and
