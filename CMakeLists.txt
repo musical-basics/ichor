@@ -127,5 +127,6 @@ if(ICHOR_TOOLS)
         add_test(NAME plugin_family COMMAND plugin_family ${vst3} ${au} ${ICHOR_FAMILY})
         add_test(NAME au_order COMMAND plugin_family --order ${au} ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/au_order.txt)
         add_test(NAME au_order_114 COMMAND plugin_family --order ${au} ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/au_order_114.txt)      # the list of 1.1.4, read from its release
+        add_test(NAME au_order_121 COMMAND plugin_family --order ${au} ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/au_order_121.txt)      # and that of 1.2.1
     endif()
 endif()
