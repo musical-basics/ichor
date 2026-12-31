@@ -109,8 +109,23 @@ In round L25 Lionel wanted three pairs of growls together. Two at full strength 
 | `bolt-hammer-150.pair`, `-145` | aggressive, 150; for First Sketch, 145 | Trip Hammer | Bolt Cutter | Trip Hammer opens the bars, Bolt Cutter answers |
 
 * Macro 6, SHARE: 0 = the whole growl, for hits of its own; 1 = its part of the sound, for hits that both play. Such a hit measures 0.4 to 1.6 dB louder than a single one, an accent.
+* **SHARE turns a growl's other half down, it does not take it away.** The cleanest are the four that keep the bite (some 10 dB less at 200 to 700 Hz, 28 or more below). The Dirty Robot is only 6 to 8 dB lower above 1.3 kHz, so it still
+  bites a little under the Jaw and Rust Throat; Junkyard Dog is only 6 dB lower at 200 to 700 Hz. Change from SHARE 0 to 1 over F1, Ab1 and Bb1, dB:
+
+| | 20 to 200 Hz | 200 to 700 | 700 to 1300 | 1.3 to 3 kHz | 3 to 8 | 8 to 20 |
+|---|---|---|---|---|---|---|
+| **Dirty Robot** (weight) | -0.3 | -0.3 | -1.8 | **-7.9** | **-6.4** | **-7.8** |
+| Trip Hammer (weight) | 0 | -0.1 | -1.2 | -6.5 | -19.7 | -34.8 |
+| Hydraulic Jaw (bite) | -33.3 | -9.6 | -0.4 | 0 | -0.1 | -0.3 |
+| Rust Throat (bite) | -28.2 | -10.7 | -0.4 | 0 | -0.2 | -0.5 |
+| Bolt Cutter (bite) | -32.5 | -12.4 | 0 | +0.2 | +0.2 | 0 |
+| Yard Dog (bite) | -38.8 | -10.0 | +0.5 | +0.5 | +0.6 | +0.4 |
+| **Junkyard Dog** (bite) | -10.7 | **-5.9** | -3.5 | -0.1 | -1.1 | -0.9 |
+
 * `pair.py ICHOR_RENDER play OUT x.pair` writes both together, every part alone and a MIDI file; `look` says who has which band. The notes are those of L25, over the same bass line.
-* The patches are factory sounds; the files in `pairs` point at them. They differ from `set2` in three things: no equalizer bump at 115 Hz, a cut below 120 Hz, and the sub on macro 5 (off: a drop has its own).
+* The patches are factory sounds too. Since 1.3.1 the files in `pairs` are files of their own: they keep the level they had in 1.3.0 (`global.volume`), as strong as the dirty Robot in the drops of L25, because First Sketch, the Sound Design Lab and the `.pair`
+  files play them. The factory ones are 3.5 to 4.4 dB lower, at the loudness of the other factory basses (-17.7 LUFS), so that the louder one does not win when somebody steps through the list. Nothing else in the sound differs; whoever changes one changes both.
+* They differ from `set2` in three things: no equalizer bump at 115 Hz, a cut below 120 Hz, and the sub on macro 5 (off: a drop has its own).
 
 **Line 1.5: the sub is the bass, nothing extra between 80 and 200 Hz.** Measured without the sub, 80 to 200 Hz against 200 to 2000 Hz. In S6.2 the lean one that won has -10.1 dB, the one with added body -0.6 dB; the dirty Robot has -7.1.
 
@@ -118,15 +133,29 @@ In round L25 Lionel wanted three pairs of growls together. Two at full strength 
 |---|---|---|
 | Junkyard Dog, Rust Throat, Hydraulic Jaw, Trip Hammer, Yard Dog, Bolt Cutter, Dirty Robot | -18.4, -12.4, -11.6, -10.7, -9.5, -8.2, -7.1 | keep it |
 | Tunnel Preacher, Sump Growler | -17.4, -6.9 | keep it |
-| Steel Tongue, Bent Girder | -5.0, -4.4 | 2 to 3 dB over the Robot. They sound as in S8, where Lionel chose them; CHEST at 20 % instead of 50 % makes them as lean as the Robot |
-| **Loose Gearbox** | **-1.8** | **breaks it**, a third of its energy lies there. As heard in S8; CHEST at 0 brings it to -7.2 |
+| Steel Tongue, Bent Girder | -5.0, -4.4 | 2 to 3 dB over the Robot. They sound as in S8, where Lionel chose them, and stay so; CHEST at 20 % instead of 50 % would make them as lean as the Robot |
+| **Loose Gearbox** | **-1.8** | **breaks it**, a third of its energy lies there. As heard in S8, and it stays so; CHEST at 0 would bring it to -7.2 |
+
+**Decided on 31 December 2026 by the commander:** these three stay as Lionel chose them. The line holds for new sounds.
 
 Concrete Mixer (+0.4) and Turbine Fault (-0.2) have as much, but they are a wobble and a neuro bass, released, and stay as they are.
 
-**Yard Dog, twice anew** (L25: "Yard dog has promise but this current implemetnation doesnt owork"). What was wrong could be measured: a hit was loudest only after 104 ms (dirty Robot 40, Steel Tongue 36), and the mouth took 400 ms to open, so
-there was no bark in it, only a slow smear. Now:
+**Yard Dog, twice anew** (L25: "Yard dog has promise but this current implemetnation doesnt owork"). What was wrong could be measured: a hit came within 1 dB of its loudest only after 112 ms
+(Steel Tongue 42), and the mouth took 400 ms to open, so there was no bark in it, only a slow smear. Now:
 
-* `yard-dog`: one bark to a hit. The pitch jumps up and falls back, the mouth goes OO, A, UH within a fifth of a second, then the throat rattles in triplets. Loudest after 36 ms, 0.63 dirt in the lab's number (the Robot has 0.63).
-* `junkyard-dog`: two barks to a hit, a long and a short one, every other hit a smaller dog, through the Robot's combs and clips. Loudest after 24 ms, dirt 0.58.
+* `yard-dog`: one bark to a hit. The pitch jumps up and falls back, the mouth goes OO, A, UH within a fifth of a second, then the throat rattles in triplets. Within 1 dB of its loudest after 34 ms, 0.63 dirt in the lab's number (the Robot has 0.63).
+* `junkyard-dog`: two barks to a hit, a long and a short one, every other hit a smaller dog, through the Robot's combs and clips. Within 1 dB of its loudest after 44 ms, dirt 0.58.
+
+**Corrected on 31 December 2026:** here and in the notes for 1.3.0 stood "loudest after 36 / 24 ms". That was one note and does not hold in a phrase. Over the 14 hits of the triplet drop of L25 (145 bpm, 207 to 621 ms long; windows of 10 ms; medians):
+
+| ms after the note | the loudest moment | within 1 dB of it | within 3 dB |
+|---|---|---|---|
+| Yard Dog | 200 | 34 | 14 |
+| Junkyard Dog | 95 | 44 | 22 |
+| the old Yard Dog | 137 | 112 | 56 |
+| dirty Robot | 260 | 217 | 36 |
+| Steel Tongue | 175 | 42 | 32 |
+
+Both dogs are nearly at full strength early and then stay level: their loudest moment is one of several equal ones and lies anywhere in the hit (Junkyard Dog 95, 145 or 205 ms, depending on the window). "Early" is true of the start of the bark, not of its loudest point.
 
 Nobody has listened to the pairs or the dogs. In the drops of L25, as strong as the dirty Robot was there, the low end below 80 Hz stays the same within 0.1 dB: `demos/growls3` (not in git).

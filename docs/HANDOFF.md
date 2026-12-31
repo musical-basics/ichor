@@ -4,7 +4,9 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 
 ## State
 
-* **Installed at Lionel's:** 1.2.1, since 31 December. **Built, waiting for the checker:** 1.3.0 (`release/1.3.0/`, not in git, with `CLAIMS.txt`). Leave `release/1.2.1` as it is.
+* **Installed at Lionel's:** 1.2.1, since 31 December. **Built, waiting for the checker:** 1.3.1 (`release/1.3.1/`, not in git, with `CLAIMS.txt`). 1.3.0 passed its check with weaknesses; 1.3.1 mends those. Leave `release/1.2.1` and `release/1.3.0` as they are.
+* **New in 1.3.1**, against 1.3.0 (`e264098`), and nothing else ([V0.2.md](V0.2.md), last table): seven new growls 3.5 to 4.4 dB lower, at the loudness of the older basses; no click when another key is struck in Mono while a Strike note rings; a loud Reed stays below -1 dBFS;
+  what the docs said about the dogs and about SHARE is corrected. **The files in `tools/growl/pairs` are no longer links to the factory sounds:** they keep the louder level of 1.3.0, because First Sketch and the lab read them.
 * **New in 1.3.0**, against 1.2.1 (`ea5ddd6`), all of it off in older sounds:
   - **Strike** (`strike.*`), a source that is hit once and rings by itself: string, tine, reed, pluck. 18 new parameters at the end (505 now), parameter generation 4, `sound` stays 2, parameter list version 4. A page or tab in every layout, and in the three live pictures.
   - `ichor_render --moves` and phrases know the sustain pedal: id `pedal`, 0 or 1.
@@ -12,12 +14,12 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
     the growls that share phrases (Dirty Robot, Hydraulic Jaw, Rust Throat, Bolt Cutter, Trip Hammer), and Yard Dog in two new versions (Yard Dog, Junkyard Dog).
 * **Beside the plugin:** `tools/growl/pair.py` and `tools/growl/pairs`, two growls that share a phrase. The song worker has `bolt-hammer-145.pair` for the second drop of First Sketch.
 * **Material for v0.2, not given to Lionel** (not in git): `demos/keys-1`, `demos/growls3`. The commander decides about both. Nobody has listened to any of the new sounds but the three of S8 and, in an earlier form, the growls of L25.
-* **Open question:** Loose Gearbox has more between 80 and 200 Hz than line 1.5 allows, but it stands as Lionel chose it in S8 ([GROWLS.md](GROWLS.md)). It is one knob, CHEST.
+* **Decided:** Loose Gearbox, Steel Tongue and Bent Girder have more between 80 and 200 Hz than line 1.5 allows and stay as Lionel chose them in S8. The line holds for new sounds ([GROWLS.md](GROWLS.md)).
 * **Half done, unchanged since 29 December:** reference tuning (`tools/growl/tune.py`, [GROWL_REFERENCES.md](GROWL_REFERENCES.md)): twelve requests are written, none sent (key missing, Lionel's approval missing).
 
 ## Next, in this order
 
-1. The checker looks at 1.3.0; if Lionel wants it, it is installed, `auval` runs, and the two window tests (`--viztest Window`, `LayoutWindow`).
+1. The checker looks at 1.3.1; if Lionel wants it, it is installed, `auval` runs, and the two window tests (`--viztest Window`, `LayoutWindow`).
 2. After the release: write the 18 new parameters into `tests/params_table.h` (`test_params --new` prints them). From then on they are permanent.
 3. Lionel hears v0.2 as a whole. What they say about the keys decides whether Strike gets the rest of a piano: all free strings answering the pedal, half pedal, soft pedal ([KEYS.md](KEYS.md)).
 4. Still missing in the engine, in our order: switching patterns by key while playing, and printing and cutting inside the plugin.
