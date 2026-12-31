@@ -47,8 +47,12 @@ void StrikeOsc::noteOn(const float* p, int newKey, float hz, uint32_t seed, bool
     const int newType = std::clamp(asInt(p[P::StrType]), 0, 3), before = partials;
     stillRinging = stillRinging && newType == type; type = newType; key = newKey; grains = seed * 2654435761u + 5u; rng.seed(grains);
     down = true; age = 0;
+    if (stillRinging) {                                                // from where they are now, which may be half way from the note before
+        const float left = (float) turn / (float) turnLength; for (size_t i = 0; i < (size_t) kBank; ++i) wideWas[i] = lerp(wide[i], wideWas[i], left);
+        reachWas = lerp(reach, reachWas, left); aimWas = lerp(aim, aimWas, left); turn = turnLength = std::max(1, (int) (0.008 * sr));
+    } else turn = 0;
     drive.fill(0); wide.fill(0);
-    if (! stillRinging) { fresh = true; answering = false; re.fill(0); im.fill(0); ansRe.fill(0); ansIm.fill(0); }
+    if (! stillRinging) { gone.fill(false); fresh = true; answering = false; re.fill(0); im.fill(0); ansRe.fill(0); ansIm.fill(0); }
     const float k = (float) key, hard = std::clamp(p[P::StrHard], 0.f, 1.f), pos = std::clamp(p[P::StrPos], 0.01f, 0.5f), beat = p[P::StrBeat] * p[P::StrBeat] * 8.f;      // cents
     const int strings = std::clamp(asInt(p[P::StrStrings]), 1, 3);
     const bool beam = type == SkTine || type == SkReed;
@@ -96,14 +100,18 @@ void StrikeOsc::noteOn(const float* p, int newKey, float hz, uint32_t seed, bool
 
     // Three strings start together and lose their sound quickly; what they keep against each other rings on, quieter and four times as long.
     constexpr float kShare[3][3] { { 1, 0, .07f }, { .62f, .38f, .11f }, { .58f, .42f, .16f } };
-    used = 0;
+    used = 0; const float fade = std::exp(-1.f / (0.003f * (float) sr));
     for (int n = 0; n < partials; ++n) for (int s = 0; s < 3; ++s) {
         const auto i = (size_t) used++, z = (size_t) n;
         float share = kShare[strings - 1][s], cents = beat * (s == 0 ? -0.5f : (s == 1 ? 0.5f : 0.2f)), slower = s == 2 ? 0.23f : 1.f;
         if (beam) { share = s == 0 ? 1.f : (s == 1 && n == 0 && strings > 1 ? 0.22f : 0.f); slower = s == 1 ? 0.8f : 1.f; }       // the tone bar swings along with the tine and gives back what it took
         else cents *= 1 + 0.35f * ofKey(key, 100 + n * 3 + s);
-        ratio[i] = r[z] * std::exp2(cents / 1200.f); drive[i] = a[z] * share * even; slow[i] = slower * fast[z];
         wide[i] = beam ? 0.f : 0.75f * ofKey(key, 900 + n);
+        // A partial of the note before that this key does not have goes on as it was and is gone in a few milliseconds.
+        const bool leaves = stillRinging && (r[z] <= 0 || r[z] * hz > 0.47f * (float) sr);
+        if (leaves && ! gone[i]) { rotC[i] *= fade; rotS[i] *= fade; if (s == 0) { ansC[z] *= fade; ansS[z] *= fade; } }
+        gone[i] = leaves; if (leaves) continue;
+        ratio[i] = r[z] * std::exp2(cents / 1200.f); drive[i] = a[z] * share * even; slow[i] = slower * fast[z];
     }
     for (auto i = (size_t) used; i < (size_t) kKnockAt; ++i) { ratio[i] = 0; slow[i] = 1; re[i] = im[i] = 0; }
     used = (used + kLanes - 1) / kLanes * kLanes;
@@ -137,13 +145,15 @@ void StrikeOsc::tune(const float* p, float hz, bool damped) {
     }
     const float w = kTwoPi / (float) sr;
     for (int i = 0; i < used; ++i) {
-        const auto z = (size_t) i; const float f = ratio[z] * hz;
+        const auto z = (size_t) i; if (gone[z]) continue;
+        const float f = ratio[z] * hz;
         if (f <= 0 || f > 0.47f * (float) sr) { rotC[z] = rotS[z] = 0; continue; }
         const float r = std::exp(-(loss(p, f) * slow[z] + felt * (0.7f + 0.3f * std::sqrt(f / hz))) / (float) sr);
         rotC[z] = r * std::cos(w * f); rotS[z] = r * std::sin(w * f);
     }
     if (type == SkString || type == SkPluck) for (int n = 0; n < partials; ++n) {
-        const auto z = (size_t) n; const float f = ratio[3 * z] * std::exp2(ofKey(key, 500 + n) * 1.2f / 1200.f) * hz;
+        const auto z = (size_t) n; if (gone[3 * z]) continue;
+        const float f = ratio[3 * z] * std::exp2(ofKey(key, 500 + n) * 1.2f / 1200.f) * hz;
         if (f > 0.47f * (float) sr) { ansC[z] = ansS[z] = 0; continue; }
         const float r = std::exp(-(loss(p, f) * 0.5f + felt) / (float) sr);
         ansC[z] = r * std::cos(w * f); ansS[z] = r * std::sin(w * f);
@@ -152,15 +162,15 @@ void StrikeOsc::tune(const float* p, float hz, bool damped) {
 
 // Eight resonators side by side, sample after sample. Sums stay in their lanes until the end, so that the order of adding is the same everywhere. Adds to mid, side and speed.
 // A pickup needs to know where the tine is and how fast it moves. Of a string only the speed is heard: that the hammer holds it aside for a moment makes no sound.
-void StrikeOsc::ring(int from, int to, const float* push, float* mid, float* side, float* speed, int n) {
+template <bool Turning> void StrikeOsc::ring(int from, int to, const float* push, float* mid, float* side, float* speed, const float* before, int n) {
     alignas(64) float m[kCtl][kLanes] {}, s[kCtl][kLanes] {};
     for (int g = from; g < to; g += kLanes) {
-        float *a = re.data() + g, *b = im.data() + g; const float *c = rotC.data() + g, *d = rotS.data() + g, *e = drive.data() + g, *w = (speed != nullptr ? ratio : wide).data() + g;
+        float *a = re.data() + g, *b = im.data() + g; const float *c = rotC.data() + g, *d = rotS.data() + g, *e = drive.data() + g, *w = (speed != nullptr ? ratio : wide).data() + g, *v = (speed != nullptr ? ratio : wideWas).data() + g;
         for (int i = 0; i < n; ++i) {
             alignas(64) float x[kLanes], y[kLanes];
             for (int l = 0; l < kLanes; ++l) { const float r = a[l] + e[l] * push[i]; x[l] = r * c[l] - b[l] * d[l]; y[l] = r * d[l] + b[l] * c[l]; }
             const float* z = speed != nullptr ? y : x;
-            for (int l = 0; l < kLanes; ++l) { a[l] = x[l]; b[l] = y[l]; m[i][l] += z[l]; s[i][l] += w[l] * x[l]; }
+            for (int l = 0; l < kLanes; ++l) { a[l] = x[l]; b[l] = y[l]; m[i][l] += z[l]; if constexpr (Turning) s[i][l] += (w[l] + (v[l] - w[l]) * before[i]) * x[l]; else s[i][l] += w[l] * x[l]; }
         }
     }
     float* other = speed != nullptr ? speed : side;
@@ -168,16 +178,16 @@ void StrikeOsc::ring(int from, int to, const float* push, float* mid, float* sid
 }
 
 // Strings that nobody has struck: every partial of the note finds one that shares it, a hair out of tune, and pushes it a little at every swing.
-void StrikeOsc::answer(float push, float* mid, float* side, int n) {
+template <bool Turning> void StrikeOsc::answer(float push, float* mid, float* side, const float* before, int n) {
     alignas(64) float m[kCtl][kLanes] {}, s[kCtl][kLanes] {}; float left = 0;
     for (int k = 0; k < partials; k += kLanes) {
-        alignas(64) float px[kLanes] {}, py[kLanes] {}, qc[kLanes] {}, qs[kLanes] {}, w[kLanes] {};
-        for (int l = 0; l < kLanes && k + l < partials; ++l) { const auto own = (size_t) (3 * (k + l)); px[l] = re[own] * push; py[l] = im[own] * push; qc[l] = rotC[own]; qs[l] = rotS[own]; w[l] = -wide[own]; }
+        alignas(64) float px[kLanes] {}, py[kLanes] {}, qc[kLanes] {}, qs[kLanes] {}, w[kLanes] {}, v[kLanes] {};
+        for (int l = 0; l < kLanes && k + l < partials; ++l) { const auto own = (size_t) (3 * (k + l)); px[l] = re[own] * push; py[l] = im[own] * push; qc[l] = rotC[own]; qs[l] = rotS[own]; w[l] = -wide[own]; v[l] = -wideWas[own]; }
         float *a = ansRe.data() + k, *b = ansIm.data() + k; const float *c = ansC.data() + k, *d = ansS.data() + k;
         for (int i = 0; i < n; ++i) for (int l = 0; l < kLanes; ++l) {
             const float ar = a[l] + px[l], br = b[l] + py[l]; a[l] = ar * c[l] - br * d[l]; b[l] = ar * d[l] + br * c[l];
             const float t = px[l] * qc[l] - py[l] * qs[l]; py[l] = px[l] * qs[l] + py[l] * qc[l]; px[l] = t;
-            m[i][l] += a[l]; s[i][l] += w[l] * a[l];
+            m[i][l] += a[l]; if constexpr (Turning) s[i][l] += (w[l] + (v[l] - w[l]) * before[i]) * a[l]; else s[i][l] += w[l] * a[l];
         }
         for (int l = 0; l < kLanes; ++l) left = std::max(left, std::abs(a[l]) + std::abs(b[l]));
     }
@@ -186,10 +196,10 @@ void StrikeOsc::answer(float push, float* mid, float* side, int n) {
 }
 
 // What it gives is how fast the tine moves times how steep the field is where it moves.
-float StrikeOsc::pickup(float x, float speed) const {
-    const float u = aim + reach * x;
+float StrikeOsc::pickup(float x, float speed, float steep, float centre) const {
+    const float u = centre + steep * x;
     if (type == SkTine) { const float q = 1 + u * u; return u / (q * q * std::sqrt(q)) * (1.f / 0.286f) * speed; }
-    const float c = std::cosh(std::min(std::abs(u), 20.f)); return speed / (c * c) * (1.f + 0.35f * reach);
+    const float c = std::cosh(std::min(std::abs(u), 20.f)); return speed / (c * c) * (1.f + 0.35f * steep);
 }
 
 int StrikeOsc::lines(float seconds, std::array<Line, 64>& out) const {
@@ -199,9 +209,9 @@ int StrikeOsc::lines(float seconds, std::array<Line, 64>& out) const {
     };
     if (type == SkString || type == SkPluck) { for (int n = 0; n < partials; ++n) out[(size_t) n] = { ratio[(size_t) (3 * n)], at(3 * n) + at(3 * n + 1) + at(3 * n + 2) }; return partials; }
     constexpr int kHarmonics = 8, kPoints = 64; const float swing = at(0) + at(1); std::array<float, kPoints> wave;
-    for (int i = 0; i < kPoints; ++i) { const float x = kTwoPi * (float) i / (float) kPoints; wave[(size_t) i] = pickup(swing * std::sin(x), swing * std::cos(x)); }
+    for (int i = 0; i < kPoints; ++i) { const float x = kTwoPi * (float) i / (float) kPoints; wave[(size_t) i] = pickup(swing * std::sin(x), swing * std::cos(x), reach, aim); }
     for (int h = 1; h <= kHarmonics; ++h) { float c = 0, s = 0; for (int i = 0; i < kPoints; ++i) { const float x = kTwoPi * (float) (i * h % kPoints) / (float) kPoints; c += wave[(size_t) i] * std::cos(x); s += wave[(size_t) i] * std::sin(x); } out[(size_t) (h - 1)] = { (float) h, std::sqrt(c * c + s * s) * 2.f / (float) kPoints }; }
-    for (int n = 1; n < partials; ++n) out[(size_t) (kHarmonics + n - 1)] = { ratio[(size_t) (3 * n)], std::abs(pickup(0, ratio[(size_t) (3 * n)] * at(3 * n))) };
+    for (int n = 1; n < partials; ++n) out[(size_t) (kHarmonics + n - 1)] = { ratio[(size_t) (3 * n)], std::abs(pickup(0, ratio[(size_t) (3 * n)] * at(3 * n), reach, aim)) };
     return kHarmonics + partials - 1;
 }
 
@@ -221,19 +231,27 @@ void StrikeOsc::render(const float* p, float hz, bool damped, bool pedal, float*
     // Before ring() moves them on: where the strings stand is where the answer starts from.
     const float halo = pedal && ! beam ? p[P::StrHalo] * p[P::StrHalo] / (float) sr : 0.f;
     if (halo > 0) answering = true;
-    if (answering) answer(halo, mid, side, n);
-    ring(0, used, push, mid, side, beam ? speed : nullptr, n);
-    if (beam) for (int i = 0; i < n; ++i) mid[i] = pickup(mid[i], speed[i]);
-    else if (reach > 0) for (int i = 0; i < n; ++i) { const float u = reach * mid[i]; mid[i] = (u + 0.25f * u * u) / (1 + std::abs(u)) / reach * (1 + 0.5f * reach); }
-    ring(kKnockAt, kBank, knock, mid, side, nullptr, n);                  // wood is heard past the pickup
+    alignas(64) float before[kCtl] {}; const bool turning = turn > 0;       // how much of the note before is left in where things stand
+    if (turning) { for (int i = 0; i < n; ++i) before[i] = (float) std::max(0, turn - i) / (float) turnLength; turn = std::max(0, turn - n); }
+    float* const sp = beam ? speed : nullptr;
+    if (answering) { if (turning) answer<true>(halo, mid, side, before, n); else answer<false>(halo, mid, side, before, n); }
+    if (turning) ring<true>(0, used, push, mid, side, sp, before, n); else ring<false>(0, used, push, mid, side, sp, before, n);
+    const auto bent = [](float x, float steep) { const float u = steep * x; return (u + 0.25f * u * u) / (1 + std::abs(u)) / steep * (1 + 0.5f * steep); };
+    if (beam && turning) for (int i = 0; i < n; ++i) mid[i] = pickup(mid[i], speed[i], lerp(reach, reachWas, before[i]), lerp(aim, aimWas, before[i]));
+    else if (beam) for (int i = 0; i < n; ++i) mid[i] = pickup(mid[i], speed[i], reach, aim);
+    else if (turning) { for (int i = 0; i < n; ++i) if (const float steep = lerp(reach, reachWas, before[i]); steep > 1e-4f) mid[i] = bent(mid[i], steep); }
+    else if (reach > 0) for (int i = 0; i < n; ++i) mid[i] = bent(mid[i], reach);
+    if (turning) ring<true>(kKnockAt, kBank, knock, mid, side, nullptr, before, n); else ring<false>(kKnockAt, kBank, knock, mid, side, nullptr, before, n);      // wood is heard past the pickup
 
     const float pan = p[P::StrPan], angle = (pan + 1) * kPi * 0.25f, w = p[P::StrWidth];
     const float toLevel = p[P::StrLevel], toL = std::cos(angle) * 1.41421356f, toR = std::sin(angle) * 1.41421356f;
     if (fresh) { level = toLevel; panL = toL; panR = toR; fresh = false; }
     const float dl = (toLevel - level) / (float) n, dL = (toL - panL) / (float) n, dR = (toR - panR) / (float) n;
+    // A reed close to its pickup makes peaks faster than the limiter of the synth can catch. Only the highest of them are bent, and none leaves here above 1.75.
+    const auto held = [this](float x) { const float a = std::abs(x); return type != SkReed || a <= 1.55f ? x : std::copysign(1.55f + 0.2f * std::tanh((a - 1.55f) / 0.2f), x); };
     for (int i = 0; i < n; ++i) {
         level += dl; panL += dL; panR += dR;
-        outL[i] = (mid[i] + w * side[i]) * level * panL; outR[i] = (mid[i] - w * side[i]) * level * panR;
+        outL[i] = held((mid[i] + w * side[i]) * level * panL); outR[i] = held((mid[i] - w * side[i]) * level * panR);
     }
     level = toLevel; panL = toL; panR = toR;
 }

@@ -24,9 +24,9 @@ public:
 private:
     void tune(const float* p, float hz, bool damped);
     float loss(const float* p, float hz) const;                      // of a partial at hz, in nepers a second
-    void ring(int from, int to, const float* push, float* mid, float* side, float* speed, int n);
-    float pickup(float x, float speed) const;
-    void answer(float push, float* mid, float* side, int n);
+    template <bool Turning> void ring(int from, int to, const float* push, float* mid, float* side, float* speed, const float* before, int n);
+    float pickup(float x, float speed, float steep, float centre) const;
+    template <bool Turning> void answer(float push, float* mid, float* side, const float* before, int n);
 
     double sr = 44100;
     int type = 0, key = 60, partials = 0, used = 0;
@@ -39,6 +39,9 @@ private:
     // The hammer: a push of a certain length, and the noise of the blow
     float pushLen = 1, pushA = 1, pushB = 2, pushGain = 0, noiseGain = 0, noiseFall = 0, grain = 0, reach = 0, aim = 0, struckHz = 1;
     int age = 0;
+    // Struck again while it rings (mono): where every partial stands and how the pickup is aimed belongs to the new key, but what still sounds only gets there within some milliseconds.
+    alignas(64) std::array<float, kBank> wideWas {}; float reachWas = 0, aimWas = 0; int turn = 0, turnLength = 1;
+    std::array<bool, kBank> gone {};                                 // a partial of the note before that the new key does not have
 };
 
 } // namespace ichor

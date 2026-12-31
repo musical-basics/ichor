@@ -34,6 +34,8 @@ An oscillator that repeats its wave cannot do this: its partials are whole multi
 * **KNOCK** is the wood and the key bed: ten damped tones that follow the key, set off by the same push and a little noise, once more and softer when the damper falls.
 * **The damper** takes the high partials first; half a second in the bass, none above G6 for String. DAMPER stretches it. `env1.release` must be long enough to let it be heard.
 * **HALO:** while the pedal is down, every partial also pushes one of a string that nobody struck.
+* **In Mono** what still rings goes on at the new key. Where each partial stands left and right, and how the pickup is aimed, belongs to the new key: it gets there within 8 ms, and partials the new key does not have fade within some milliseconds (up to 1.3.0 both happened from one sample to the next and clicked).
+* **Peaks:** a reed close to its pickup makes peaks faster than the limiter. What leaves a Reed above 1.55 is bent and stays below 1.75, so a single note comes out below -1 dBFS at the volume a new sound has.
 * HARD, WHERE, STRETCH, STRINGS, BEAT, BITE and AIM are read when the key goes down; RING, DAMP, DAMPER, HALO, KNOCK, LEVEL, PAN and WIDTH work while the note sounds.
 
 Eight held bass strings with the pedal down take 4 % of one core (M-series), one blow 11 microseconds.

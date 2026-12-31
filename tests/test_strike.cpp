@@ -115,6 +115,40 @@ int main() {
         Patch q; for (int k = 0; k < P::kStrikeCount; ++k) q.values[(size_t) P::strike(k)] = paramDef(P::strike(k)).max; q.values[(size_t) P::strike(P::StrOn)] = 0; const Patch init; CHECK(run(q, true, false) == run(init, true, false), "switched off it changes the sound");
         Patch back; std::string err; q.values[(size_t) P::strike(P::StrOn)] = 1; CHECK(back.fromText(q.toText(), &err) && back.values == q.values, "text: %s", err.c_str());
     }
+    // ---- in mono another key takes over while the one before still rings: neither side jumps, whatever stands elsewhere for the new key; partials it does not have leave no constant behind
+    for (int type = 0; type < 4; ++type) for (int mode = 0; mode < 3; ++mode) {
+        constexpr int keys[] { 45, 50, 57, 62, 50, 38, 69, 50, 28, 90, 33 }, each = 24000; auto p = plain(type); p[P::StrDecay] = 4; p[P::StrHard] = 0.1f; p[P::StrLevel] = paramDef(P::strike(P::StrLevel)).def; p[P::StrWidth] = mode == 0 ? 0.5f : (mode == 1 ? 1.f : 0.f);
+        StrikeOsc s; s.prepare(48000); std::vector<float> x[2];
+        for (int k = 0; k < 11; ++k) {
+            if (mode == 2) { p[P::StrBite] = k % 2 ? 0.7f : 0.1f; p[P::StrAim] = k % 2 ? 0.2f : 0.8f; p[P::StrHard] = k % 2 ? 0.6f : 0.1f; }        // the pickup stands elsewhere
+            const float hz = noteToHz((float) keys[k]); s.noteOn(p.data(), keys[k], hz, (uint32_t) k + 1, k > 0); float L[kCtl], R[kCtl];
+            for (int n = 0; n < each; n += kCtl) { s.render(p.data(), hz, false, true, L, R, kCtl); x[0].insert(x[0].end(), L, L + kCtl); x[1].insert(x[1].end(), R, R + kCtl); }
+        }
+        float worst = 0; int at = 0; const int len = (int) x[0].size() / 11;
+        for (const auto& c : x) for (int k = 1; k < 11; ++k) {
+            const auto step = [&](int from, int to) { float m = 0; for (int i = from; i < to; ++i) m = std::max(m, std::abs(c[(size_t) i] - c[(size_t) i - 1])); return m; };
+            const int e = k * len; if (const float v = step(e, e + 2) / std::max(step(e - 2400, e), step(e + 1440, e + 9600)); v > worst) { worst = v; at = k; }
+        }
+        CHECK(worst < 2, "%s, %s: from key %d to %d one side jumps %.1f times as far as anywhere around", strikeNames()[(size_t) type].c_str(), mode == 2 ? "another BITE" : (mode == 1 ? "WIDTH 100" : "WIDTH 50"), keys[at - 1], keys[at], (double) worst);
+    }
+    {
+        auto p = plain(SkString); p[P::StrDecay] = 8; p[P::StrDamp] = 0; p[P::StrHard] = 1; p[P::StrPos] = 0.03f; p[P::StrBite] = 0; p[P::StrHalo] = 1; StrikeOsc s; s.prepare(48000); float L[kCtl], R[kCtl]; double c = 0; int n = 0;
+        s.noteOn(p.data(), 28, noteToHz(28), 1); for (int i = 0; i < 9600; i += kCtl) s.render(p.data(), noteToHz(28), false, true, L, R, kCtl);
+        s.noteOn(p.data(), 100, noteToHz(100), 2, true); for (int i = 0; i < 48000; i += kCtl) { s.render(p.data(), noteToHz(100), false, true, L, R, kCtl); if (i >= 24000) for (float v : L) { c += v; ++n; } }
+        CHECK(std::abs(c / n) < 5e-4, "a constant of %.4f is left of the low note", c / n);
+    }
+    // ---- a reed close to its pickup makes peaks faster than the limiter: no single note of it comes nearer than 1 dB to full scale at the volume a new sound has
+    {
+        float worst = 0; int at = 0;
+        for (int round = 0; round < 48; ++round) {
+            Patch p; const auto set = [&](int k, float v) { p.values[(size_t) P::strike(k)] = v; }; p.values[(size_t) P::osc(0, P::OscOn)] = 0; p.values[(size_t) P::glo(P::GloVelSens)] = 1; const int key = 24 + 6 * (round % 12);
+            set(P::StrOn, 1); set(P::StrType, SkReed); set(P::StrLevel, 1); set(P::StrBite, 1); set(P::StrPan, round / 12 % 2 ? 1.f : -1.f); set(P::StrKnock, round / 24 ? 1.f : 0.f); set(P::StrHard, round % 5 ? 1.f : 0.f); set(P::StrAim, (float) (round % 3) * 0.5f); set(P::StrWidth, 1); set(P::StrStrings, 3);
+            auto e = std::make_unique<Engine>(); auto ev = std::make_unique<EventList>(); e->prepare(48000); e->loadPatch(p); std::vector<float> l(24000), r(24000);
+            for (int pos = 0; pos + 64 <= 24000; pos += 64) { ev->clear(); if (pos == 0) ev->push({ 0, NoteEvent::On, key, 1.f }); Transport t; e->process(l.data() + pos, r.data() + pos, 64, *ev, t); }
+            for (size_t i = 0; i < l.size(); ++i) if (const float v = std::max(std::abs(l[i]), std::abs(r[i])); v > worst) { worst = v; at = key; }
+        }
+        CHECK(worst < 0.891f && worst > 0.3f, "key %d of a reed comes out at %.2f dBFS", at, 20 * std::log10((double) worst));
+    }
     {
         StrikeOsc s[8]; auto p = plain(SkString); p[P::StrWidth] = 1; p[P::StrKnock] = 0.5f; for (int i = 0; i < 8; ++i) { s[i].prepare(48000); s[i].noteOn(p.data(), 36 + 4 * i, noteToHz((float) (36 + 4 * i)), 1); }
         float L[kCtl], R[kCtl], keep = 0; const auto t0 = std::clock(); for (int b = 0; b < 1500; ++b) for (int i = 0; i < 8; ++i) { s[i].render(p.data(), noteToHz((float) (36 + 4 * i)), false, true, L, R, kCtl); keep += L[3]; }
