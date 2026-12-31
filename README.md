@@ -4,6 +4,7 @@ A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, unive
 
 * **Three wavetable oscillators**, each with its own table (52 to choose from), two warp slots (25 modes including sync, FM, AM and RM between
   oscillators), 16-voice unison and **its own filter** (24 types), plus sub, noise and a main filter
+* **Strike**: a source that is hit once and rings by itself, a string, tine, reed or pluck in which every partial dies at its own speed, for electric pianos, felt piano and plucked sounds
 * **4 envelopes, 8 drawable LFOs, 4 step patterns, 8 macros**, velocity, wheel, aftertouch and more, through a 32-slot matrix. Drag a source onto any control; almost every
   parameter is a destination, including FX, LFO rates, envelope times and the matrix amounts themselves
 * **Resampling**: `ichor_render --resample` turns a sound, effects included, into a wavetable that is saved inside the new sound
@@ -12,7 +13,7 @@ A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, unive
   stand in an order of your own, bitcrusher, two filters, disperser, flanger, phaser, chorus, frequency shifter, tremolo/gate, compressor/multiband,
   delay, reverb, EQ, utility
 * **Arpeggiator** with ten modes and a 32-step pattern editor
-* **133 factory presets**: basses, leads, synths, pads, arps, FX, each with named macros
+* **144 factory presets**: basses, leads, synths, pads, arps, FX, each with named macros
 * **Repeatable**: random starts belong to the place in the song, so an export sounds like what you heard, every time (VARY turns that off)
 * **Five interface layouts**: it opens in **Stage**, and the layout menu switches to Classic, Flow, Console or Grid. The choice is remembered
 * **See**: three live pictures of where, when and by whom the sound is changed, with plain sentences for everything you point at
