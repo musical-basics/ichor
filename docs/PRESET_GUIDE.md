@@ -26,7 +26,9 @@ Leave reverb and delay as ambience: dry signal still leads unless the sound is a
 **Sub phase.** An oscillator starts at PHASE 180 by default, which opposes the sub. With RAND at 0 and both in the same octave they partly cancel
 (two sines lose 11 dB). Set the oscillator's PHASE to 0 when it doubles the sub.
 
-**Version.** Every new sound says `sound = 2` ([PATCH_FORMAT.md](PATCH_FORMAT.md)); without the line it gets the old equalizer.
+**Version.** Every new sound says `sound = 2` ([PATCH_FORMAT.md](PATCH_FORMAT.md)); without the line it gets the old equalizer. The one exception is a sound that Lionel has heard in a listening
+round without it: Steel Tongue, Bent Girder and Loose Gearbox say `sound = 1`, so that they are what was heard and not nearly that (`sound = 2` differs by -36 to -39 dB). To add macros to such a sound
+without touching it, let them rest at 0, or at 0.5 with `bi`: both add exactly nothing.
 
 **Movement on chords.** `random -> lfoN.phase` gives every voice its own LFO position, but on a chord those movements average out and the sound stands
 still. Add one slow Free LFO without random phase, shared by all voices, so the whole chord moves.
