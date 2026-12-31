@@ -1,0 +1,24 @@
+ichor 1
+name = Unbroken Floor
+category = Bass
+sound = 2
+author = Ichor
+desc = Nothing but one sine that never lets go: every note rings on until the next one takes over and slides into it, so the floor has no holes. RING sets how long it goes on, SLIDE how slowly it moves to the next note. The phase of the sine is set so that it adds to the kick of First Sketch instead of cancelling it; with another kick, turn PHASE of Osc A.
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.phase = 20
+osc1.rand = 0
+osc1.level = 0.9
+osc1.route = Direct Out
+env1.attack = 0.008
+env1.release = 0.6
+env1.rcurve = 0
+macro1 = 0.5
+macro2 = 0.5
+mod = macro1 -> env1.release : 0.1 bi
+mod = macro2 -> global.glide : 0.1 bi
+global.mode = Mono
+global.volume = 0
+global.glide = 0.07
+macro1.name = RING
+macro2.name = SLIDE
