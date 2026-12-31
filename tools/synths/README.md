@@ -24,6 +24,7 @@ Everything is measured in the song of L37 (`Songs` at `9e02853`, v0.2 with the s
 | **Sub, second step** | `sub-hint.ichor` | the same with the overtones 6 dB lower again |
 | **Pluck** | `pulse-pluck.ichor` | bars 49 to 52, 56 sixteenths (`run` in `make.py`); group Orchestra, hall -16, fader +3.58 |
 | **Gated chords** | `pulse-gate.ichor` | the same bars, four chords (`held` in `make.py`); hall -16, fader from nothing to +3.88 at beat 14, where the music stops for the breath before the drop |
+| **Top line of the finale, a proposal** | `lead-soaring-bite.ichor` | offer (h), bars 98 to 102, in the place of `lead-soaring`, same fader (-2). In the song the whole mix is as loud, and differs by 0.2 dB at most in any band: at 15 % the sync is a small thing in a full finale |
 
 **How the chords rise.** The *gain* goes up by the same step every beat (a fourteenth of the full strength; -23, -17, -13 … 0 dB). Then they can be heard from the second bar on (-31 dB there, the pluck -21) and arrive exactly at the strength of L37.4 B. Vessel draws its fader by the cube, so a straight line
 in the automation from 0 to the top keeps them 18 dB down in the middle and brings them in only in the last bar. `rise()` in `song_v03.py` writes the points. With both, the robot stands as clear as with the pluck alone (0.81 and 0.82; without either 0.88).
@@ -49,9 +50,38 @@ One melody, one beat, three leads, equally loud and even from note to note (with
 | 2 | fast, 174, everybody on the last chord, as in C4.3 A | t13, an octave higher than the horns had it |
 | 3 | backbeat with strings at 112, as in C4.2 B. In C4 this beat was called one that builds, not a drop | t14, half a beat early as it was taken |
 
+### What Lionel mixed (L40, 31 December 2026)
+
+The Listening Room now has a slider that plays two sides at once, each with its share. Lionel's mixes, as the commander passed them on:
+
+| | |
+|---|---|
+| 1, brass and timpani | open, the commander is asking |
+| 2, fast, with a last chord | "20 % A + 80 % C" |
+| 3, slower, with strings | "10 % A + 90 % C" |
+
+**One lead made of it: `lead-soaring-bite.ichor`**, in the factory list Lead, **Fighting Kite** (0.5 dB louder there, as with Kite String). The saw of C with the sync of A under it, macro 5 BITE is the share and stands at 0.15, between the two answers.
+
+* **How the player mixes** (`Wiki/Listen/mix.js`): 20 % means the file of A times 0.2 plus the file of C times 0.8, amplitudes that add up to 1. What differs loses a little energy that way; the player gives it back moment by moment, to the whole mix. BITE follows the same law, and a curve
+  on the volume does what the player's correction does. At 15 % of the slider the sync stands 15.0 to 15.1 dB below the saw in the three places of L40, in the sound 15.2 to 15.4 dB.
+* **Two leads in one sound.** Both use all three oscillators, and there are only three. So the saw's deep octave moved to SUB (shape Saw, the same spectrum within 0.3 dB of level), and the sync got oscillator C: two voices left and right, a filter of its own, past the main filter.
+* **What of A is not in it:** its steady square and its clipping. At 15 % everything A has between 200 Hz and 1.4 kHz lies 18 dB or more under the saw at the same pitch. Echo, hall and the round top are those of the saw, for both.
+* The wheel that opened and closed A's tone in L40 is an envelope here, one for every note. That needs Mono instead of Legato; the saw's vibrato runs on from note to note all the same.
+
+Measured, over ten starts of the three tunes of L40, because the free phases alone move the saw by 0.3 to 0.5 dB:
+
+| | |
+|---|---|
+| loudness against the soaring saw, BITE 0.15 | +0.1, +0.4, -0.1 dB (1, 2, 3); in the factory phrase -0.2 |
+| BITE from 0 to 1 | within 0.6 dB in the tunes, within 0.9 dB from C3 to C6; above C6 up to 5 dB softer, because the round top cuts the sync |
+| what the sync adds from 1.4 to 8 kHz at 0.15 | 0.3 to 0.9 dB; on the slider 0.1 to 1.2. Above 11 kHz about half as much as there |
+
+`--check` calls it and Kite String near-duplicates (0.9 dB apart). That is so on purpose: with BITE at 0 it is Kite String, within 0.6 dB in every band up to 8 kHz.
+
 ## Programs
 
 * `make.py`: the four places of L37 (`demos/synths-1`), each with one track exchanged. `song_v03.py`: sub and build for v0.3 (`demos/song-v0.3`).
+* `song_top.py`: offer (h) of First Sketch v0.3, bars 98 to 102, with the trumpets, the soaring saw and `lead-soaring-bite` (`demos/song-top-line`).
 * `lead_parts.py` and `leads.py`: three melodies in three beats, each with three leads (`demos/synths-2`), material for a round "who leads in a drop".
 
 Neither the demos nor anything they are made from is in git. They write to `SYN_WORK`, read the recordings of the song's worker, and change nothing of others.

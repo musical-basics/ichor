@@ -13,7 +13,7 @@ A wavetable synthesizer plugin for macOS: **AU**, **VST3** and standalone, unive
   stand in an order of your own, bitcrusher, two filters, disperser, flanger, phaser, chorus, frequency shifter, tremolo/gate, compressor/multiband,
   delay, reverb, EQ, utility
 * **Arpeggiator** with ten modes and a 32-step pattern editor
-* **148 factory presets**: basses, leads, synths, pads, arps, FX, each with named macros
+* **149 factory presets**: basses, leads, synths, pads, arps, FX, each with named macros
 * **Repeatable**: random starts belong to the place in the song, so an export sounds like what you heard, every time (VARY turns that off)
 * **Five interface layouts**: it opens in **Stage**, and the layout menu switches to Classic, Flow, Console or Grid. The choice is remembered
 * **See**: three live pictures of where, when and by whom the sound is changed, with plain sentences for everything you point at
