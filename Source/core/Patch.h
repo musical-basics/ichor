@@ -89,6 +89,8 @@ struct Patch {
     // Starts from Init, applies every line. On error returns false and describes
     // EVERY bad line in *errors; the valid lines are still applied.
     bool fromText(std::string_view text, std::string* errors = nullptr);
+private:
+    void placeShapers(const std::array<bool, P::kNumFx>& named);
 };
 
 } // namespace ichor

@@ -160,9 +160,27 @@ std::string Patch::toText() const {
     return o.str();
 }
 
+// Most sounds were made before the Mouth and the Grinder and name only the effects they use. What a list does not name stands behind it, so these two would come after reverb
+// and delay, where they only smear the room. As long as nothing can have played them there, they go in front of the first effect that works with time.
+void Patch::placeShapers(const std::array<bool, P::kNumFx>& named) {
+    using namespace P;
+    std::vector<int> o(fxOrder.begin(), fxOrder.end()), late;
+    const auto place = [&](int unit) { return std::find(o.begin(), o.end(), unit); };
+    const auto firstTime = [&] { return std::min({ place(FxChorus), place(FxDelay), place(FxReverb) }); };
+    for (const int u : { FxMouth, FxGrind }) {
+        const int on = fx(u, FxOn);
+        const bool plays = values[(size_t) on] >= 0.5f || std::any_of(routes.begin(), routes.end(), [on](const ModRoute& r) { return r.dest == on; });
+        if (! named[(size_t) u] && ! plays && place(u) > firstTime()) late.push_back(u);
+    }
+    for (const int u : late) o.erase(place(u));
+    o.insert(firstTime(), late.begin(), late.end());
+    std::copy(o.begin(), o.end(), fxOrder.begin());
+}
+
 bool Patch::fromText(std::string_view text, std::string* errors) {
     *this = Patch(); sound = 1;
-    bool ok = true, header = false, saysVary = false;
+    bool ok = true, header = false, saysVary = false, saysOrder = false;
+    std::array<bool, P::kNumFx> named {};
     int lineNo = 0, nextSlot = 0;
     auto fail = [&](const std::string& m) { ok = false; if (errors) *errors += "line " + std::to_string(lineNo) + ": " + m + "\n"; };
 
@@ -249,7 +267,7 @@ bool Patch::fromText(std::string_view text, std::string* errors) {
                 if (f < 0 || used[(size_t) f]) { good = false; fail("fx.order: unknown or repeated '" + std::string(k) + "'"); break; }
                 used[(size_t) f] = true; o[n++] = f;
             }
-            if (good) { for (int f : fxOrder) if (! used[(size_t) f]) o[n++] = f; fxOrder = o; }
+            if (good) { for (int f : fxOrder) if (! used[(size_t) f]) o[n++] = f; fxOrder = o; named = used; saysOrder = true; }
         }
         else if (key.compare(0, 3, "mod") == 0 && key.find('.') == std::string::npos) {
             int slot = nextSlot;
@@ -289,6 +307,7 @@ bool Patch::fromText(std::string_view text, std::string* errors) {
         }
         else fail("unknown key '" + key + "'");
     }
+    if (saysOrder) placeShapers(named);
     if (sound == 1 && ! saysVary) values[(size_t) P::gloMore(P::GmVary)] = 1;             // as it was when it was saved
     if (! header) fail("empty patch");
     return ok;

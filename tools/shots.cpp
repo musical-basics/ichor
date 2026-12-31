@@ -63,6 +63,9 @@ static int selfTest() {
         ++factory;
         ichor::Patch p; std::string err;
         check(p.fromText(list[(size_t) i].text, &err), list[(size_t) i].name + ": " + juce::String(err));
+        using namespace ichor::P;
+        const auto place = [&](int unit) { return std::find(p.fxOrder.begin(), p.fxOrder.end(), unit) - p.fxOrder.begin(); };
+        for (const int shaper : { (int) FxMouth, (int) FxGrind }) for (const int time : { (int) FxChorus, (int) FxDelay, (int) FxReverb }) check(place(shaper) < place(time), list[(size_t) i].name + ": " + ichor::fxName(shaper) + " stands behind " + ichor::fxName(time));
         a.presets().load(i);
         check(! a.presets().isEdited(), list[(size_t) i].name + " shows as edited right after loading");
         juce::MemoryBlock state; a.getStateInformation(state);

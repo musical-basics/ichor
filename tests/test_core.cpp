@@ -50,6 +50,28 @@ int main() {
     CHECK(! q.fromText("ichor 1\nosc1.cutoff = banana\nnope = 3\nosc1.level = 0.5\nmod = lfo9 -> osc1.pos : 1\nosc1.level = 7", &err), "should fail");
     CHECK(q.values[(size_t) P::osc(0, P::OscLevel)] == 1.f, "clamped");
     CHECK(! q.fromText("\x00\x01garbage", nullptr), "garbage");
+    // Where the Mouth and the Grinder stand in a sound that does not know them
+    {
+        using namespace P;
+        auto load = [&](const std::string& lines) { Patch x; std::string e; CHECK(x.fromText("ichor 1\nsound = 2\n" + lines, &e), "%s", e.c_str()); return x; };
+        auto keys = [](const Patch& x) { std::string r; for (int u : x.fxOrder) (r += r.empty() ? "" : " ") += fxKey(u); return r; };
+        auto expect = [&](const char* what, const std::string& lines, const std::string& want) {
+            const auto x = load(lines); const auto have = keys(x); CHECK(have == want, "%s: %s, not %s", what, have.c_str(), want.c_str());
+            CHECK(keys(load(x.toText().substr(8))) == have, "%s: another order after saving", what);
+        };
+        const std::string rest = "hyper crush filter disp dist2 filter2 flanger phaser chorus shift trem comp ";
+        expect("before the delay", "fx.order = dist, delay, reverb, util", "dist mouth grind delay reverb util " + rest + "eq");
+        expect("before the reverb, not after the EQ", "fx.order = reverb, dist, eq", "mouth grind reverb dist eq hyper crush filter disp dist2 filter2 flanger phaser chorus shift trem comp delay util");
+        expect("a list without time effects: as it was", "fx.order = dist, eq", "dist eq hyper crush filter disp mouth grind dist2 filter2 flanger phaser chorus shift trem comp delay reverb util");
+        expect("no list: as it was", "fx.delay.on = On", keys(Patch()));
+        // whatever can already be heard at its place stays there, whichever line comes first
+        const std::string old = "dist delay reverb hyper crush filter disp mouth grind dist2 filter2 flanger phaser chorus shift trem comp eq util";
+        expect("both on", "fx.mouth.on = On\nfx.order = dist, delay, reverb\nfx.grind.on = On", old);
+        expect("switched on by a route", "fx.order = dist, delay, reverb\nmod = macro1 -> fx.mouth.on : 1\nmod = macro2 -> fx.grind.on : 1", old);
+        expect("only the Grinder on", "fx.order = dist, delay, reverb\nfx.grind.on = On", "dist mouth delay reverb hyper crush filter disp grind dist2 filter2 flanger phaser chorus shift trem comp eq util");
+        expect("saved by 1.2.0 with both off", "fx.order = dist, delay, reverb, hyper, crush, filter, disp, mouth, grind, dist2, filter2, flanger, phaser, chorus, shift, trem, comp, eq, util", old);
+        expect("the player put the Mouth last", "fx.order = dist, delay, reverb, mouth", "dist grind delay reverb mouth hyper crush filter disp dist2 filter2 flanger phaser chorus shift trem comp eq util");
+    }
     std::printf("%d params, %d failures\n", kNumParams, fails);
     return fails != 0;
 }
