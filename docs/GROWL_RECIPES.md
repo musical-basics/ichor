@@ -131,6 +131,39 @@ The numbers were a target while the patches were built (drives, bits, noise and 
 What each new part does, found by switching it off: without the step patterns speed falls to between 6 and 22 octaves/s, without the Grinder dirt falls to between 0.45 and 0.60 and the travel to a third or a half in most of them;
 the Mouth mostly separates the hits. A **narrow band** between the stages moved the sound more than a peak did in 01, 02, 03 and 07, which fits the "tight band-pass" in the write-ups ([GROWL_GAPS.md](GROWL_GAPS.md)).
 
+## The three from round S8 that are factory sounds, and set 3 (`tools/growl/set3`)
+
+30 December 2026. In S8 Lionel compared six growls inside three kinds of drop, two at a time, each with a sub of the drop's own under it. Three of them are factory basses now:
+
+| Factory sound | Name in S8 | Lionel's answers |
+|---|---|---|
+| Steel Tongue | Talkbox Yoi Snap | won in 2 of 2 kinds of drop |
+| Bent Girder | Fold Phaser OTT Stack | won once, once "both" |
+| Loose Gearbox | Growl1 Syncopated | 1 of 2; where it lost: "B feels more fitting but A's drop is also interesting" |
+
+**They are the sounds of the round**, 6.5 dB quieter to sit among the other presets. Played through the VST3 with the notes of all three drops and compared with the program and the patches of the round, nothing else is
+left but rounding (-119 dB or less); with the old volume `ichor_render` gives the same file to the bit. In Intel mode the last digits of the arithmetic differ, as they always did, and the distortion makes
+them larger: -22 to -57 dB, no octave band moves by more than 0.03 dB. Their sub is silent, as in the round; the SUB macro brings it in.
+
+Macros, all at a point where they change nothing: **OPENING** (0 = as heard; up, every hit starts with a shut mouth that takes up to 0.6 s to open), **DIRT** and **CHEST** (both ways from the middle: drives, bits and FM; the
+second oscillator and 170 Hz), **RHYTHM** (both ways: the chatter from 1/8 to 1/64, in Loose Gearbox the two pushes from 1/4. to 1/16), **SUB**. The wheel opens the mouth wider. Over all their corners the loudness
+stays within -2.2 and +2.9 dB.
+
+**Set 3** are four relatives of Steel Tongue, for later comparisons. **Nobody has heard them, and nobody has said that they are good.** They keep what won, as far as it can be measured: the mouth opens at once, few movements,
+less between the overtones. Each differs in one thing:
+
+| | What is different | Octaves around 63, 125, 250, 500, 1k, 2k, 4k, 8k Hz against Steel Tongue, dB | Mouth open after, ms | Movements per beat | Rough, dB | Speed, octaves/s |
+|---|---|---|---|---|---|---|
+| Steel Tongue | | | 135 / 145 / 143 | 4.7 / 5.6 / 5.2 | 2.7 / 2.0 / 2.3 | 18 / 16 / 16 |
+| 01 Tar Tongue | deep and slow: mouth, comb and band an octave lower, chatter in 1/8T, no top | +4.0 +3.6 +5.3 -2.2 -0.1 -7.2 -3.6 -6.2 | 140 / 150 / 163 | 2.2 / 3.0 / 2.6 | 0.1 / 0.0 / 0.4 | 14 / 16 / 14 |
+| 02 Wire Tongue | high, as an answer: two octaves up, mouth and band above 2 kHz, hardly any chest | -8.1 -13.1 -12.8 -16.7 -10.4 +1.8 +6.8 +6.2 | 135 / 145 / 143 | 4.5 / 5.0 / 5.1 | -0.4 / -0.9 / -0.8 | 15 / 15 / 15 |
+| 03 Triple Tongue | rhythm: three "yoi" per beat with a gap after each, the first one widest | +1.4 +2.6 +1.9 -4.6 +2.5 -3.2 -0.5 -1.9 | 135 / 145 / 138 | 2.3 / 3.1 / 3.1 | 0.9 / -0.2 / -0.2 | 14 / 15 / 14 |
+| 04 Forked Tongue | two syllables: shuts before the second eighth and opens on a darker vowel | +0.4 +0.7 +3.3 0.0 +0.6 -2.4 -1.2 -2.9 | 135 / 145 / 135 | 4.4 / 5.0 / 5.2 | 2.3 / 2.1 / 1.8 | 18 / 16 / 15 |
+
+Three numbers are the three drops (150, 140, 145 BPM); octaves are their mean at equal energy. The measures are those of the lab's `lab/growls.py`. How clear the rhythms are: three strokes per beat have a strength of 0.26 in
+Triple Tongue and 0.03 in Steel Tongue. Forked Tongue drops by 13 dB for a twentieth of a beat, where Steel Tongue goes on, and its second syllable has 5.5 dB more around 250 Hz and 5.0 and 3.2 dB less around 2 and
+8 kHz than the first; over the whole note it is close to Steel Tongue, so listen to the word, not to the colour. Notes shorter than an eighth say only the first syllable.
+
 ## The guard rail
 
 Read with `drop.py ICHOR_RENDER look NN-name.ichor`. These numbers only say "not like last time". They are not the goal, and none of them hears dirt.

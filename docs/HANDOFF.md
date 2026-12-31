@@ -4,7 +4,8 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 
 ## State
 
-* **Installed at Lionel's:** 1.1.4. **Built, waiting for the checker:** 1.2.1 (`release/1.2.1/`, not in git). It takes the place of 1.2.0, which was checked but never installed.
+* **Installed at Lionel's:** 1.1.4. **Checked and offered to Lionel, not installed:** 1.2.1 (`release/1.2.1/`, not in git; do not touch it). It takes the place of 1.2.0, which was never installed.
+* **For the next version, in the source and in no release:** three factory basses out of round S8, Steel Tongue, Bent Girder and Loose Gearbox (133 factory sounds now), and `tools/growl/set3`, four relatives of Steel Tongue that nobody has heard. No change to the engine or the interface. How it was shown that the three sound as in the round, and the numbers of the four: [GROWL_RECIPES.md](GROWL_RECIPES.md).
 * **New in 1.2.0**, all of it off in older sounds: four step patterns that move with hits, notes or the song (`stepN.*`, sources `step1..4`); the Mouth (`fx.mouth.*`), a formant filter with an order of its own;
   the Grinder (`fx.grind.*`), three stages of dirt with a filter and an up and down compressor between them. 59 new parameters at the end (487 now), parameter generation 3, `sound` stays 2, parameter list version 3.
   In all five layouts. Why these three: [GROWL_GAPS.md](GROWL_GAPS.md).
@@ -19,8 +20,8 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 
 ## Next, in this order
 
-1. The checker looks at what is different from 1.2.0. If Lionel wants 1.2.1, the Mac debugger installs it and runs `auval` and the two window tests (`--viztest Window`, `LayoutWindow`).
-2. Lionel hears `demos/growls2`. What wins is built on; what loses to C in its drop is dropped. Only then: growls into the factory sounds.
+1. If Lionel wants 1.2.1, the Mac debugger installs it and runs `auval` and the two window tests (`--viztest Window`, `LayoutWindow`).
+2. Lionel hears `demos/growls2`. What wins is built on; what loses to C in its drop is dropped. The four of set 3 are for comparisons after that. The next release waits for these answers.
 3. Growls as dirty as Robot are there, clearly dirtier ones are not: four of eight lie up to 0.03 below it in the lab's number. If Lionel wants more dirt, the Grinder's drives, a lower sample rate and noise in the FM are the levers; change one at a time.
 4. Still missing in the engine, in our order: switching patterns by key while playing, and printing and cutting inside the plugin.
 
