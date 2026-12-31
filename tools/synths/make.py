@@ -6,7 +6,7 @@ C is the present state, A and B are the sounds beside this file. In every place 
   2 the sub of the first drop, bars 9 to 13. C is a pure sine already, so nothing can be cleaner; A is 4 dB stronger than C at the bottom on purpose (deeper), B as loud as C. Only the finished files are equally loud here
   3 the lead over the half-time drop of C4.1 (its side A, tune t26, taken apart into its parts by rounds/r004 of the Composition Lab)
   4 a pulse in the second build, bars 49 to 52 and the beginning of the drop; without it on side C
-The song is built by Songs/first-sketch/whole/build.py out of the song worker's recordings (SONG_WORK) with --break-strings ichor, and rendered by Vessel (SONG_WORK/v030) with the installed plugins. Nothing of others is changed; everything is written to SYN_WORK.
+The song is built by Songs/first-sketch/whole/build.py (commit 9e02853) out of the song worker's recordings (SONG_WORK) with --break-strings ichor, and rendered by Vessel (SONG_WORK/v030) with the installed plugins. Nothing of others is changed; everything is written to SYN_WORK.
 STEMS_D is a folder with variant-bass, -brass, -run, -drums and -lead.wav of place d of that round, one loop each: stems_d.py writes it. ICHOR is an ichor_render."""
 import base64, copy, glob, hashlib, json, os, re, shutil, subprocess, sys
 from fractions import Fraction as F
@@ -18,7 +18,14 @@ from scipy.signal import lfilter, resample_poly
 
 HERE = Path(__file__).resolve().parent; MUSIC = HERE.parents[3]; SCRATCH = "/private/tmp/claude-501/s/303675470610/scratchpad/claude"
 SONG = Path(os.environ.get("SONG_WORK", SCRATCH + "/song")); WORK = Path(os.environ.get("SYN_WORK", SCRATCH + "/ichor/syn/make")); STEMS_D = Path(os.environ.get("STEMS_D", SCRATCH + "/ichor/syn/d")); ICHOR = os.environ.get("ICHOR", SCRATCH + "/ichor/r131/r131.arm64")
-sys.path.insert(0, str(MUSIC / "Songs/first-sketch/whole"))
+# The song as it was in L37 (v0.2), whatever its worker is doing to it at the moment: its folder at one commit, in our own scratch
+COMMIT, CODE = "9e02853", WORK / "song-9e02853"
+if not (CODE / "Songs").exists():
+    (CODE / "Songs").mkdir(parents=True); tar = subprocess.run(["git", "-C", str(MUSIC / "Songs"), "archive", COMMIT, "first-sketch/whole"], capture_output=True, check=True).stdout; subprocess.run(["tar", "-x", "-C", str(CODE / "Songs")], input=tar, check=True)
+    for f in (MUSIC / "Songs/first-sketch").iterdir():                                      # the takes with their recordings, which are not in git
+        if f.name != "whole": (CODE / "Songs/first-sketch" / f.name).symlink_to(f)
+    for name in ("Labs", "Plugins", "Vessel"): (CODE / name).symlink_to(MUSIC / name)
+sys.path.insert(0, str(CODE / "Songs/first-sketch/whole"))
 import build  # noqa: E402
 SR, BEAT, BAR, LUFS = 48000, 40320, 4 * 40320, -13.5
 PITCH = {c: i for i, c in enumerate("C Db D Eb E F Gb G Ab A Bb B".split())}
@@ -34,6 +41,9 @@ def loud(x):
 
 
 # ---------------------------------------------------------------- First Sketch, with one track exchanged
+def song(): build.make(SONG, WORK / "base.vessel", break_strings="ichor")
+
+
 def track(d, name): return next(t for t in d["tracks"] if t.get("name") == name)
 def with_sound(d, state, text): d["states"].append(build.ichor(d["states"][state], text)); return len(d["states"]) - 1
 
@@ -126,7 +136,7 @@ TEXT = {
 
 def main(out):
     WORK.mkdir(parents=True, exist_ok=True); out.mkdir(parents=True, exist_ok=True)
-    build.make(SONG, WORK / "base.vessel", break_strings="ichor")
+    song()
     beat = 60 / 145; groups, figures = [], {}
     made = {1: (place("1", "Strings", (17, 23), 16 * beat, 8.0, {"C": None, "A": sound("pad-warm"), "B": sound("pad-glass")}, 6.0, swap("Strings")), 0.5),
             2: (place("2", "Sub", (9, 14), 20 * beat, 20 * beat, {"C": None, "A": sound("sub-deep"), "B": sound("sub-rich")}, 0.0, swap("Sub"), {"A": 4.0}), 0.25),
