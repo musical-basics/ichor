@@ -4,7 +4,7 @@
 namespace ichor {
 
 constexpr float kVoiceGain = 0.5f;
-constexpr float kAnewSec = 0.004f;          // an old wave hands over to the one that begins anew
+constexpr float kAnewSec = 0.006f;          // an old wave hands over to the one that begins anew. At 4 ms a sine of 49 Hz knocked 9 dB louder above 200 Hz than a stroke after silence does, now as loud
 static_assert(std::is_trivially_copyable_v<WavetableOsc> && std::is_trivially_copyable_v<SubOsc>);        // beginAnew copies them on the audio thread
 
 void VoiceTaps::add(int tap, const float* L, const float* R, int n) {

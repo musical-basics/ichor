@@ -24,7 +24,7 @@ static Patch plain(int source, bool restart, int mode = VmMono) {
     set(p, P::anew(source), restart); set(p, P::glo(P::GloVoiceMode), (float) mode); set(p, P::glo(P::GloLimiter), 0); set(p, P::env(0, P::EnvAttack), 0.002f); return p;
 }
 // The farthest any stroke of the first one's key lies from the first one, from 8 ms (or later) after it on, as a share of the peak. The output takes away what lies below 5 Hz and
-// remembers a little of the wave before for a tenth of a second, also after silence; so what counts is what is left then.
+// remembers a little of the wave before (it dies with exp(-t / 32 ms), nothing else is left after the hand-over); so what counts is what is left after a tenth of a second.
 static double apart(const Vec& v, const std::vector<Note>& s, double seconds, double sr = 48000, double from = 0.13) {
     const auto at = [&](const Note& n) { return (size_t) std::llround(n.on * sr); }; double worst = 0, top = 0;
     for (size_t i = (size_t) (from * sr); i < (size_t) (seconds * sr); ++i) for (const auto& n : s) if (n.key == s[0].key) { top = std::max(top, (double) std::abs(v[at(s[0]) + i])); worst = std::max(worst, (double) std::abs(v[at(n) + i] - v[at(s[0]) + i])); }
@@ -43,7 +43,7 @@ static void strokes() {
     for (int source = 0; source <= kNumOsc; ++source) for (const int mode : { (int) VmMono, (int) VmLegato }) {
         const double off = apart(play(plain(source, false, mode), touching, 1.2), touching, 0.2), on = apart(play(plain(source, true, mode), touching, 1.2), touching, 0.2), early = apart(play(plain(source, true, mode), touching, 1.2), touching, 0.2, 48000, 0.008);
         std::printf("  %s, %s: off %.2f, on %.4f, from 8 ms on %.3f\n", source == kNumOsc ? "sub" : "oscillator", mode == VmMono ? "mono" : "legato", off, on, early);
-        CHECK(off > 0.5, "the test does not hear a wave that runs on"); CHECK(on < 0.004 && early < 0.11, "the strokes differ by %.4f, early %.3f", on, early);
+        CHECK(off > 0.5, "the test does not hear a wave that runs on"); CHECK(on < 0.004 && early < 0.15, "the strokes differ by %.4f, early %.3f", on, early);
     }
     { const double on = apart(play(plain(kNumOsc, true), over, 1.4), over, 0.2); CHECK(on < 0.004, "overlapping strokes in Mono differ by %.4f", on); }
     for (const double sr : { 44100.0, 96000.0, 192000.0 }) for (const int block : { 7, 64, 512 }) { const double on = apart(play(plain(kNumOsc, true), touching, 1.2, block, sr), touching, 0.2, sr); CHECK(on < 0.006, "%.0f Hz, blocks of %d: the strokes differ by %.4f", sr, block, on); }
@@ -53,10 +53,19 @@ static void strokes() {
     CHECK(play(plain(1, true), { { 0.1, 0.5, 28 } }, 0.8) == play(plain(1, false), { { 0.1, 0.5, 28 } }, 0.8), "a note after silence has always begun anew");
 }
 
+// A stroke on a sounding sub must not knock louder than one after silence: loudest 5 ms above 200 Hz, over sixteen places in the wave.
+static void knock() {
+    const auto above = [](const Vec& v, size_t from, size_t to) { Vec y(v); const double g = std::tan(PI * 200 / 48000); for (double q : { 0.5176, 0.7071, 1.9319 }) { double s1 = 0, s2 = 0; const double k = 1 / q, h = 1 / (1 + g * (g + k)); for (auto& x : y) { const double hp = (x - (g + k) * s1 - s2) * h, bp = g * hp + s1, lp = g * bp + s2; s1 = g * hp + bp; s2 = g * bp + lp; x = (float) hp; } }
+        double worst = 0; for (size_t i = from; i + 240 < to; i += 48) worst = std::max(worst, rms(y, i, i + 240)); return db(worst / peak(v)); };
+    double on = -200; const double first = above(play(plain(kNumOsc, true), { { 0.5, 1, 31 } }, 1), 23000, 26000);
+    for (int i = 0; i < 16; ++i) { const double t = 0.5 + i * 0.0013; on = std::max(on, above(play(plain(kNumOsc, true), { { 0, t, 31 }, { t, 1, 31 } }, 1), (size_t) ((t - 0.01) * 48000), (size_t) ((t + 0.05) * 48000))); }
+    std::printf("Knock of a stroke above 200 Hz: %.1f dB under the peak after silence, at most %.1f on a sounding sub\n", first, on); CHECK(on < first + 1, "a stroke on a sounding sub knocks");
+}
+
 static void freePhases() {
     // Random phases belong to the place in the song: a stroke on a sounding voice gets the ones it would have had after silence.
     Patch p = plain(0, true); set(p, P::osc(0, P::OscPhaseRand), 1); set(p, P::osc(0, P::OscUnison), 5); set(p, P::osc(0, P::OscTable), 0);
-    const auto run = play(p, { { 0.1, 0.5, 40 }, { 0.5, 1, 40 } }, 1), alone = play(p, { { 0.5, 1, 40 } }, 1); double worst = 0; for (size_t i = 24400; i < 47000; ++i) worst = std::max(worst, (double) std::abs(run[i] - alone[i]));
+    const auto run = play(p, { { 0.1, 0.5, 40 }, { 0.5, 1, 40 } }, 1), alone = play(p, { { 0.5, 1, 40 } }, 1); double worst = 0; for (size_t i = 30240; i < 47000; ++i) worst = std::max(worst, (double) std::abs(run[i] - alone[i]));
     std::printf("Random phases, struck on a sounding voice and after silence: %.4f of the peak apart\n", worst / peak(alone)); CHECK(worst < 0.003 * peak(alone), "other phases");
 }
 
@@ -123,4 +132,4 @@ static void inTheSynth() {
     CHECK(paramIndex("osc1.restart") == 505 && paramIndex("sub.restart") == 508 && paramIndex("fx.dist.keep") == 509 && paramIndex("fx.dist2.keep") == 510 && kNumParams == 511, "another place");
 }
 
-int main() { strokes(); freePhases(); clicks(); keeps(); keepMoves(); inTheSynth(); std::printf("%d failures\n", fails); return fails != 0; }
+int main() { strokes(); knock(); freePhases(); clicks(); keeps(); keepMoves(); inTheSynth(); std::printf("%d failures\n", fails); return fails != 0; }
