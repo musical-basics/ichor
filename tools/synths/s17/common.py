@@ -61,10 +61,10 @@ def mono_loss(x): m = x.mean(1); return float(10 * np.log10((m ** 2).mean() * 2 
 def gain(x, db): return x * 10 ** (db / 20)
 
 
-def finish(x, lufs=-18.0, fade=0.5):
-    """Both ends faded, equally loud, true peak below -1 dB"""
+def finish(x, lufs=-18.0, fade=0.5, up=None):
+    """Both ends faded, equally loud, true peak below -1 dB. up: a gain in dB that is given, so that what the sides share stays equally loud to the sample"""
     y = x.copy(); f, g = int(0.006 * SR), int(fade * SR); y[:f] *= (0.5 - 0.5 * np.cos(np.pi * np.arange(f) / f))[:, None]; y[-g:] *= (0.5 + 0.5 * np.cos(np.pi * np.arange(1, g + 1) / g))[:, None]
-    up = lufs - loud(y); y = gain(y, up)
+    up = lufs - loud(y) if up is None else up; y = gain(y, up)
     if true_peak(y) > -1: raise SystemExit(f"true peak {true_peak(y):.2f} dB")
     return y, up
 
