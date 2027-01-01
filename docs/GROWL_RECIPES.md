@@ -164,6 +164,28 @@ Three numbers are the three drops (150, 140, 145 BPM); octaves are their mean at
 Triple Tongue and 0.03 in Steel Tongue. Forked Tongue drops by 13 dB for a twentieth of a beat, where Steel Tongue goes on, and its second syllable has 5.5 dB more around 250 Hz and 5.0 and 3.2 dB less around 2 and
 8 kHz than the first; over the whole note it is close to Steel Tongue, so listen to the word, not to the colour. Notes shorter than an eighth say only the first syllable.
 
+## Rusted Hinge and Ratchet Wheel (`tools/growl/s19`), for the new growl drop
+
+1 January 2027. In S17.4 Lionel threw out the drop these two replace: "the growls and beat bot h suck". **Nobody has heard them yet.**
+
+**What the rejected part had that the taken growls do not**, measured with the lab's `growls.features` at 148 BPM. It was Press, a sound that Lionel had kept in First Sketch ("one growl all the way", L42.6), but in the song it plays 20 hits in four bars with a
+gesture for each of them and real rests, and here it played 8 long ones, each a quarter of a beat late, 10.5 dB down whenever the kick came.
+
+| | mouth open after, ms | spectral centre, Hz | octaves around 4 and 8 kHz against the whole, dB | between the overtones, dB |
+|---|---|---|---|---|
+| the rejected part | 273 | 412 (with its own sub) | -20, -35 | -0.6 |
+| Steel Tongue, Bent Girder, Dirty Robot, Loose Gearbox, Yard Dog | 60 to 93 | 729 to 835 | -14 to -16, -16 to -29 | 2.0 to 2.6 |
+| Rusted Hinge | 60 | 759 | -15, -18 | 2.4 |
+| Ratchet Wheel | 35 | 730 | -14, -19 | 2.4 |
+
+* **Rusted Hinge** comes from the talkers. Square with FM and noise, talkbox, combs in tune with the key that step through fifths and octaves, fuzz, a tight band, Zero-Square. One curve of a quarter is the word: open within 60 ms, sink, open once more, close. It does not chatter unless CHATTER asks for it.
+* **Ratchet Wheel** comes from the robots. Saw torn by an oscillator a fifth above, hollow combs, Diode 2, a tight band that moves 3.6 octaves, Sine Fold. Every blow of an eighth triplet is thrown open and falls shut, in colour and in level.
+* **Gestures, the same words in both:** SHUT (half closed, for short hits), TEAR (sharp and bright), FALL (from above onto the note), METAL (ring modulation), SUB; then CHATTER and SPEED, or SPEED, TEETH and HOLD. One word per growl and no new vowel on every hit, because that lost twice (S8.2, S8.6).
+* **Silent when it is silent.** The gate is the envelope on `global.volume` (0.56 of 72 dB, from -44 dB). Combs and compressors ring on in the older growls, at about -16 dB in Steel Tongue; in the silent windows of the drop these two and the sub lie 42 dB and more below themselves.
+* **Wide only above 500 Hz** (`fx.util.bassmono`), 1 to 2 % of the energy; in mono they lose 0.1 dB.
+* Some of the numbers (levels, drives, resonances, depths) were searched by program until the measures lay in the range of the growls that Lionel took. That shows that they are not wrong in the way the rejected one was, not that they are good.
+* **The phrases** (`phrases.py`) leave the snare alone and breathe after it, and nothing plays in the last quarter of the fourth bar. The sine follows every hit with a hole of 24 ms before the next one and is away while the kick's own low F sounds.
+
 ## The guard rail
 
 Read with `drop.py ICHOR_RENDER look NN-name.ichor`. These numbers only say "not like last time". They are not the goal, and none of them hears dirt.
