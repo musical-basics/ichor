@@ -73,6 +73,7 @@ mod = macro2 -> osc1.pos : 0.3 bi
 mod = macro4 -> fx.reverb.mix : 0.35
 mod = velocity -> filter.cutoff : 0.06
 mod = modwheel -> filter.cutoff : 0.12
+mod = note -> global.volume : -0.08
 
 macro1 = 0.5
 macro1.name = DARK
