@@ -4,7 +4,7 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 
 ## State
 
-* **Installed at Lionel's:** 1.2.1, since 31 December. **Built and not installed:** 1.3.1 (`release/1.3.1/`, checked) and 1.4.0 (`release/1.4.0/`, built on 1 January 2027, goes to the checker; 1.4.0 takes the place of 1.3.1). Neither is in git; each has its `CLAIMS.txt`. Leave the older folders in `release` as they are.
+* **Installed at Lionel's:** 1.2.1, since 31 December. **Built and not installed:** 1.3.1 (`release/1.3.1/`, checked) and 1.4.0 (`release/1.4.0/`, built on 1 January 2027 from `0bd641b`; it passed the independent check and is the version offered to Lionel; it takes the place of 1.3.1). Neither is in git; each has its `CLAIMS.txt`. Leave the older folders in `release` as they are.
 * **New in 1.4.0**, against 1.3.1 (`8d721cb`), what the commander decided on 1 January and nothing else; all of it off in older sounds:
   - **RESTART** (`osc1.restart` .. `osc3.restart`, `sub.restart`): the wave begins anew at its PHASE on every struck note, also where notes touch in Mono and Legato. Off by default, on in Plain Sub and in all three sources of Hot Floor.
   - **KEEP LOW** in both distortions (`fx.dist.keep`, `fx.dist2.keep`, 20 Hz = off): the low tone stays as it is, and its new partials are heard ([fx_drive.md](fx_drive.md)).
@@ -27,12 +27,21 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 
 ## Next, in this order
 
-1. 1.4.0 goes to the checker. If Lionel wants it, it is installed, `auval` runs, and the two window tests (`--viztest Window`, `LayoutWindow`).
+1. 1.4.0 passed its check; its folder stays exactly as it is. If Lionel wants it, it is installed, `auval` runs, and the two window tests (`--viztest Window`, `LayoutWindow`).
 2. After the release of 1.4.0: write its 6 new parameters into `tests/params_table.h` (`test_params --new` prints them) and the order of its Audio Unit into `tests/plugin/au_order_140.txt` (`plugin_family --order Ichor.component` prints it). From then on they are permanent. Those of 1.3.0 are in.
 3. Lionel hears v0.2 as a whole. What they say about the keys decides whether Strike gets the rest of a piano: all free strings answering the pedal, half pedal, soft pedal ([KEYS.md](KEYS.md)).
 4. Still missing in the engine, in our order: switching patterns by key while playing, and printing and cutting inside the plugin.
 5. Also missing, found while making the pairs of S17 (`tools/synths/s17`): **an envelope that knows how long the note is.** A chord that swells right up to the next one needs an attack as long as the chord; envelopes have seconds only, so long and short chords had to be rendered apart. Times in beats for ATTACK, HOLD and DECAY would do for most of it; an attack that ends when the note ends needs the length of the note, which a plugin does not know in advance.
 6. Also missing, found while making the 808s (`tools/trap`): **a) the way a slide takes.** Glide is a straight line in semitones over one fixed time; an 808 wants a curve (fast first, settling at the end), a time per semitone as a choice, and a time in beats. For the stems `global.glide` was moved before every slide. **b) A fall of pitch of its own:** start in semitones, time and curve, heard only on a note that is struck. Now it takes two envelopes and two matrix slots, and the depth is a share of 96 semitones. (Points c, grit out of the low tone itself, and d, the wave that starts anew, are in 1.4.0.)
+
+## What the check of 1.4.0 found, for the version after it
+
+None of it held the release up. Only in the source, and only when there is other work there anyway; no build for these alone. The numbers are the checker's.
+
+1. **RESTART, a released note struck again 10 to 25 ms later** (Mono and Legato, G1 and C0, a sine sub like Plain Sub): above 250 Hz the stroke reaches -26.5 to -28 dB under the peak of the note, against -31 to -33 after silence. That is up to 5 dB more knock than point 1 of `CLAIMS.txt` says; what was measured there, and what `knock()` in `tests/test_anew.cpp` holds, are notes that touch. Either the tail of the old wave goes away more gently in this case (`Voice::beginAnew`, `blendAnew`), or the claim is worded accordingly. Either way `knock()` should get this case.
+2. **A2 struck again 15 to 25 ms after letting go** is up to 8 dB sharper above 1 kHz than after silence, with RESTART on or off, and already in 1.3.1. So it is not new, and older songs have it: any change there must stay behind a new sound version (`kSound` 3).
+3. **Little room at the top.** With all macros at 100 % on 16 keys Struck Flint peaks at -0.1 dBFS, Banked Coals and Cold Stairwell at -0.7. Nothing goes over. Keep it in mind when a later sound is made louder: measure it with all macros up and many keys, not only with the phrase of `--check`.
+4. **GRIT in Plain Sub moves the tone by 0.045 dB at C1**; `CLAIMS.txt` says 0.03 at most (point 8). Words only, for the next claims.
 
 ## Commands
 
