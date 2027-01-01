@@ -18,7 +18,7 @@ from scipy.signal import resample_poly
 import ichor, run, song, sounds
 from lab import heard
 from tangent import measure as M, qualities as Q, table as T
-WORK, RATE = run.WORK, 48000; OUT = sounds.OUTER / "Labs/storage/sound-tests/s25"; HEARD = 5; FRESH = (5, 6, 7, 8, 9, 10); TAIL = 0.8
+WORK, RATE = run.WORK, 48000; OUT = sounds.OUTER / "Labs/storage/sound-tests/s25"; FRESH = (5, 6, 7, 8, 9, 10); TAIL = 0.8
 PAIRS = json.loads((Path(__file__).parent / "pairs.json").read_text())
 
 
@@ -111,16 +111,25 @@ def needs(name):
     o = json.loads((sounds.ITEMS / sounds.SOUNDS[name]["item"] / "open.json").read_text()); return {**o["needs"], "Ichor": "1.4.0"}
 
 
+def typical(texts, passage, kind):
+    """The one of the fresh takes in which the change from C to A and B is nearest to the mean of all of them: that is the one in alone/"""
+    rows = Q.of_kind(kind); got = {}
+    for side, text in texts.items(): i = ichor.make(text, passage); got[side] = np.array([[m[q.id] for q in rows] for m in (Q.measure(i.render(None, t), passage.heard(), TAIL) for t in FRESH)]); i.close()
+    limit = np.array([q.step(x) for q, x in zip(rows, got["c"].mean(0))]); off = np.nanmax([abs((got[x] - got["c"]) - (got[x] - got["c"]).mean(0)) / limit for x in "ab"], axis=(0, 2)); return FRESH[int(off.argmin())]
+
+
 def folder(d, name, texts, asked, compares=None, knob=None, positions=None):
     """One pair: texts {"c", "a", "b"}. asked: {"a": what was wished, "b": ...}"""
     s = sounds.SOUNDS[d["sound"]]; passage = sounds.passage(d["sound"]); out = OUT / name; seconds = passage.seconds + TAIL; q = Q.BY_ID[d["quality"]]
+    if d.get("given"): raise SystemExit(f"{name}: is in {d['given']} and stays as it is")
     if out.exists(): shutil.rmtree(OUT / name)
     for f in ("alone", "sounds", "vessel"): (out / f).mkdir(parents=True)
     # alone, and its qualities
     notes = dict(notes=[[round(float(x), 4) for x in n] for n in passage.heard()], tail=TAIL, kind=s["kind"]); (out / "alone/notes.json").write_text(json.dumps(notes)); values = {}
     alone = {}
-    for side, text in texts.items(): i = ichor.make(text, passage); alone[side] = i.render(None, HEARD).astype(float); i.close()
-    i = ichor.make(texts["c"], passage); again = Q.picture(i.render(None, HEARD + 1)); i.close(); pic = {x: Q.picture(y) for x, y in alone.items()}; stir = {"c and a": Q.stirred(pic["c"], pic["a"]), "c and b": Q.stirred(pic["c"], pic["b"]), "c and another take of c": Q.stirred(pic["c"], again)}
+    heard_take = typical(texts, passage, s["kind"])
+    for side, text in texts.items(): i = ichor.make(text, passage); alone[side] = i.render(None, heard_take).astype(float); i.close()
+    i = ichor.make(texts["c"], passage); again = Q.picture(i.render(None, heard_take + 1)); i.close(); pic = {x: Q.picture(y) for x, y in alone.items()}; stir = {"c and a": Q.stirred(pic["c"], pic["a"]), "c and b": Q.stirred(pic["c"], pic["b"]), "c and another take of c": Q.stirred(pic["c"], again)}
     down = min(0.0, -1.5 - max(peak(x) for x in alone.values()))
     for side, x in alone.items(): sf.write(out / f"alone/{side}.wav", x * 10 ** (down / 20), RATE, subtype="PCM_24"); values[side] = M.of_file(out / f"alone/{side}.wav", notes); (out / f"sounds/{side}.ichor").write_text(texts[side])
     # in the song: the same song three times, one sound exchanged
@@ -145,7 +154,7 @@ def folder(d, name, texts, asked, compares=None, knob=None, positions=None):
     words = {"c": "as you took it", "a": f"less {q.name.lower()}", "b": f"more {q.name.lower()}"} if not compares else {"c": "as you took it", "a": "several knobs a little", "b": f"one knob: {knob['name']}"}
     pair = dict(pair=1, a="a.wav", b="b.wav", c="c.wav", more_c=["c2.wav"], ways=words, settings_that_differ={"how it is turned": {x: words[x] for x in "ab"}} if compares else {q.name.lower(): {x: f"{asked[x]:+g} {q.unit} wished" for x in "ab"}}, slider=True, files=files, sound=dict(plugin="Ichor", version="1.4.0", name=d["called"], took=d["took"]), quality=q.id, knobs={k["name"] if sum(x["name"] == k["name"] for x in moved.values()) == 1 else f"{k['name']} ({id})": {x: k[x] for x in "cab"} for id, k in moved.items()},
         qualities=rows, patches={x: f"sounds/{x}.ichor" for x in "cab"}, judged_on_other_takes={x: {k: v for k, v in d["sides"][x]["judged"].items() if k in ("asked", "got", "chance", "beside", "worst")} for x in "ab"} if not compares else d["one"]["judged"] and {"b": {k: v for k, v in d["one"]["judged"].items() if k in ("asked", "got", "chance", "beside", "worst")}},
-        matched={"volume inside the sound, so that it is as loud as before": {x: f"{d['left_db'].get(x, 0):+.2f} dB left" for x in "ab"}, "gain of the whole, one for all, dB": round(up, 2)}, free_voices_db={k: round(v, 2) for k, v in stir.items()}, context=d["context"], bars=list(s["bars"]), bpm=passage.bpm, made_of=d.get("made_of", dict(beats=[], growls=[], tunes=[])))
+        matched={"volume inside the sound, so that it is as loud as before": {x: f"{d['left_db'].get(x, 0):+.2f} dB left" for x in "ab"}, "gain of the whole, one for all, dB": round(up, 2)}, take_in_alone=heard_take, free_voices_db={k: round(v, 2) for k, v in stir.items()}, context=d["context"], bars=list(s["bars"]), bpm=passage.bpm, made_of=d.get("made_of", dict(beats=[], growls=[], tunes=[])))
     if compares: pair.update(compares=compares, knob=knob)
     pair["vessel"] = dict(kind="song", projects={x: f"vessel/{x.upper()}.vessel" for x in "cab"}, from_bar=s["bars"][0], to_bar=s["bars"][1], needs=needs(d["sound"]))
     (out / "takes.json").write_text(json.dumps(dict(format="takes/1", made_by="Plugins/Ichor, tools/tangent, Ichor 1.4.0 (release)", **{"for": "sound-design-lab, S25"}, title=f"{d['called']}: {q.name.lower()}", about=q.about, pairs=[pair]), indent=1, ensure_ascii=False) + "\n")
@@ -160,7 +169,9 @@ def mean(number, takes=5):
     `takes` times, each time some bars later, and their energy is averaged, band by band; C twice as often, in two halves that show what chance is left"""
     from concurrent.futures import ThreadPoolExecutor
     for out in sorted(OUT.glob(f"{number}-*")) + sorted(OUT.glob(f"{number}k-*")):
-        doc = json.loads((out / "takes.json").read_text()); d = PAIRS[number]; s = sounds.SOUNDS[d["sound"]]; seconds = sounds.passage(d["sound"]).seconds + TAIL
+        doc = json.loads((out / "takes.json").read_text()); d = PAIRS[number]
+        if d.get("given"): raise SystemExit(f"{number}: is in {d['given']} and stays as it is")
+        s = sounds.SOUNDS[d["sound"]]; seconds = sounds.passage(d["sound"]).seconds + TAIL
         def play(job):
             side, k = job; p = sounds.project(d["sound"])
             if side != "c": p.change(s["track"], (out / f"sounds/{side}.ichor").read_text())

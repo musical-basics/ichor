@@ -34,6 +34,13 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 5. Also missing, found while making the pairs of S17 (`tools/synths/s17`): **an envelope that knows how long the note is.** A chord that swells right up to the next one needs an attack as long as the chord; envelopes have seconds only, so long and short chords had to be rendered apart. Times in beats for ATTACK, HOLD and DECAY would do for most of it; an attack that ends when the note ends needs the length of the note, which a plugin does not know in advance.
 6. Also missing, found while making the 808s (`tools/trap`): **a) the way a slide takes.** Glide is a straight line in semitones over one fixed time; an 808 wants a curve (fast first, settling at the end), a time per semitone as a choice, and a time in beats. For the stems `global.glide` was moved before every slide. **b) A fall of pitch of its own:** start in semitones, time and curve, heard only on a note that is struck. Now it takes two envelopes and two matrix slots, and the depth is a share of 96 semitones. (Points c, grit out of the low tone itself, and d, the wave that starts anew, are in 1.4.0.)
 
+## Qualities and tangents (`tools/tangent`, since 1 January)
+
+"4 dB less shine, everything else the same": a sound is played with the notes of its song, every smooth knob and every amount of the matrix is turned a little, the table of what each of them moves is made, and several small turns are calculated that bring only the wish.
+What it is, the numbers of ten sounds and what does not work: `Labs/Sound-Design-Lab/docs/TANGENTS.md`; Ichor's part: `tools/tangent/README.md`. Seven pairs made with it are in round S25 of the sound design lab; their folders in `Labs/storage/sound-tests/s25` stay as they are (`"given"` in
+`tools/tangent/pairs.json`). Finished and not asked yet, for a second round: `10-banked-coals-movement`, `15-banked-coals-middle`, `16-loose-latch-edge`, `12-golden-hour-tail`; found and not built: the roughness of Yard Dog (6), the width of Struck Flint (17), the air of Bed of Air (19).
+Open: whether fewer knobs would do as well; a second passage in the table, so that a growl keeps its change where the song moves it otherwise; an answer to what makes new routes, which no table can find.
+
 ## What the check of 1.4.0 found, for the version after it
 
 None of it held the release up. Only in the source, and only when there is other work there anyway; no build for these alone. The numbers are the checker's.
