@@ -90,7 +90,7 @@ macro3.name = SECTION
 macro4 = 0.4
 macro4.name = HALL
 
-global.polyphony = 6
+global.polyphony = 16
 global.volume = -3.6
 
 fx.order = dist, eq, chorus, reverb
