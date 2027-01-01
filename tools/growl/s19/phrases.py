@@ -29,7 +29,7 @@ RATCHET = [
 ]
 
 
-def names(text): return {m[2].strip(): f"macro{m[1]}" for m in re.finditer(r"^macro(\d)\.name = (.+)$", text, re.M)}
+def names(text): return {**{m[2].strip(): f"macro{m[1]}" for m in re.finditer(r"^macro(\d)\.name = (.+)$", text, re.M)}, "WHEEL": "wheel"}
 
 
 def moves(text, hits):
