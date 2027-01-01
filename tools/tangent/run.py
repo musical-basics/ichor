@@ -36,7 +36,7 @@ def table(name, crew=None, sound=None):
 def predicted(sound, t, quality, amount, lam=1.5, trust=0.2):
     """What the table says the wish would bring: (how much of it, the furthest anything else moves, in steps of the ear)"""
     row = sound.ids.index(quality); want = np.zeros(len(sound.ids)); want[row] = amount; free = np.array([i in Q.NOT_A_GUARD_FOR.get(quality, ()) for i in sound.ids]); weight = np.ones(len(want)); weight[row] = sound.room[row] / (abs(amount) * 0.12)
-    i = t.smooth(); ks = [t.knobs[x] for x in i]; d = T.solve(t.J[:, i], t.N[:, i], sound.room, want, free, np.array([max(k.low - k.at, -trust) for k in ks]), np.array([min(k.high - k.at, trust) for k in ks]), weight, lam); got = t.J[:, i] @ d; side = abs(got / sound.room); side[row] = 0; side[free] = 0
+    i = t.smooth(0.2); ks = [t.knobs[x] for x in i]; d = T.solve(t.J[:, i], t.N[:, i], sound.room, want, free, np.array([max(k.low - k.at, -trust) for k in ks]), np.array([min(k.high - k.at, trust) for k in ks]), weight, lam); got = t.J[:, i] @ d; side = abs(got / sound.room); side[row] = 0; side[free] = 0
     return got[row] / amount, float(side.max()), sound.ids[int(side.argmax())], int((d != 0).sum())
 
 

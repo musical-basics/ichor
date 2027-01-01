@@ -114,7 +114,7 @@ class Ichor:
         out = [Knob(i, k["name"], k["at"], 0.0, 1.0, k["value"]) for i, k in self.table.items() if not k["stepped"] and not NEVER.search(i) and i not in self.passage.moves]
         for n, head, amount, rest in routes(self.text):
             if re.search(r"-> (global\.(volume|pitch|fine|pan)|\S*(pitch|fine|semi|octave))", head): continue
-            out.append(Knob(f"route{n}", head[6:-3] + rest.replace(" aux=", " by "), amount, min(0.0, max(-1.0, amount * 4)), max(0.0, min(1.0, amount * 4)), f"{amount:+.3g}"))
+            out.append(Knob(f"route{n}", head[6:-3] + rest.replace(" aux=", " by "), amount, -1.0 if amount < 0 else 0.0, 0.0 if amount < 0 else 1.0, f"{amount:+.3g}"))
         return out
 
     def line(self, id, pos):

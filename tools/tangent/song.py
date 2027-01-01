@@ -21,8 +21,22 @@ def _program():
     return to
 
 
-def render(project, name, from_bar, seconds, before=2, stems=False):
-    """`seconds` of the song from a bar on, samples x 2. It is played from some bars before, so that what rings there is there"""
+def later(data, ticks):
+    """The whole song some bars later: whatever runs freely in a sound then stands elsewhere, and everything else is the same"""
+    if isinstance(data, list):
+        for x in data: later(x, ticks)
+    elif isinstance(data, dict):
+        for k, x in data.items():
+            if k == "clips":
+                for c in x: c["start"] = c.get("start", 0) + ticks
+            elif k == "points" and x: data[k] = [x[0]] + [[p[0] + ticks, *p[1:]] for p in x]
+            elif k == "signatures" and x: data[k] = [x[0]] + [[p[0] + ticks, *p[1:]] for p in x[1:]]
+            elif k not in ("contents", "states", "assets"): later(x, ticks)
+
+
+def render(project, name, from_bar, seconds, before=2, stems=False, bars_later=0):
+    """`seconds` of the song from a bar on, samples x 2. It is played from some bars before, so that what rings there is there. bars_later: another take of the same"""
+    if bars_later: later(project.data, bars_later * 4 * 40320); from_bar += bars_later
     work = WORK / "songs" / f"{name}.vessel"; out = WORK / "songs" / f"{name}.wav"
     if work.exists(): shutil.rmtree(work)
     if out.with_suffix("").exists(): shutil.rmtree(out.with_suffix(""))
@@ -31,5 +45,7 @@ def render(project, name, from_bar, seconds, before=2, stems=False):
     f.write_text(t); start = max(1, from_bar - before); bpm = project.bpm((from_bar - 1) * 4 * 40320); bar = 240 / bpm          # the tempo must not change inside
     end = from_bar + int(np.ceil(seconds / bar)) + 1
     r = subprocess.run(["nice", "-n", "5", str(_program()), str(work), str(out), "--from", str(start), "--to", str(end), "--bits", "32", "--no-tail"] + (["--stems", str(out.with_suffix(""))] if stems else []), capture_output=True, text=True, env={**os.environ, "CFFIXED_USER_HOME": str(WORK / "home")})
+    x = sf.read(out)[0] if not r.returncode else None; shutil.rmtree(work)
+    if not stems: out.unlink(missing_ok=True)
     if r.returncode: raise SystemExit(f"{name}: vessel_render {r.returncode}\n{r.stdout}{r.stderr}")
-    x = sf.read(out)[0]; at = round((from_bar - start) * bar * RATE); return x[at:at + round(seconds * RATE)]
+    at = round((from_bar - start) * bar * RATE); return x[at:at + round(seconds * RATE)]
