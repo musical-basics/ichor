@@ -40,7 +40,7 @@ filter.drive = 0.55
 filter.key = 0.6
 
 env1.attack = 0.0005
-env1.decay = 0.24
+env1.decay = 0.04218781
 env1.sustain = 0
 env1.dcurve = -0.3
 env1.release = 0.03
@@ -57,7 +57,7 @@ mod = velocity -> filter.cutoff : 0.08
 mod = env3 -> osc1.warp1amt : 0.5 aux=macro2
 mod = env4 -> noise.level : 0.5 aux=macro2
 mod = macro1 -> filter.cutoff : -0.2 bi
-mod = macro3 -> env1.decay : 0.35 bi
+mod = macro3 -> env1.decay : 0.46666667 aux=macro3
 mod = macro4 -> osc2.level : 0.8
 
 macro1 = 0.5

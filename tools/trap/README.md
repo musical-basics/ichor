@@ -16,7 +16,7 @@ Made for `Labs/TRAP.md` (trap-1). Ichor 1.3.1 (release). The sounds are not in g
 
 * `lines5.py` is for trap-5: the sub of the small piece of trap-2 on other notes, and a melody in the sound of its figure.
 
-**In the factory list since 1.4.0:** Cold Stairwell (`figure.ichor`, 10 dB louder there), Loose Latch (`latch.ichor`, 8 dB louder), Under The Latch (`floor.ichor`, as here), Hot Floor (`hot-sub.ichor`; there every source has RESTART on, and the lines of trap-4 come out the same to the bit) and Plain Sub (`../growl/pairs/sub.ichor`, with RESTART on and a macro GRIT that rests at 0; notes that stand apart come out the same to the bit). The files here stay as they are, because the stems are made of them. Not taken, so only here: Black Crane, Keyhole, Cellar Light.
+**In the factory list since 1.4.0:** Cold Stairwell (`figure.ichor`, 10 dB louder there), Loose Latch (`latch.ichor`, 8 dB louder), Under The Latch (`floor.ichor`; the short end of LENGTH no longer goes silent in these two, at 50 and 100 %, where they were heard, they are as here), Hot Floor (`hot-sub.ichor`; there every source has RESTART on, and the lines of trap-4 come out the same to the bit) and Plain Sub (`../growl/pairs/sub.ichor`, with RESTART on and a macro GRIT that rests at 0; notes that stand apart come out the same to the bit). The files here stay as they are, because the stems are made of them. Not taken, so only here: Black Crane, Keyhole, Cellar Light.
 
 With RESTART the notes of a sub no longer have to be cut for the wave to begin at the same point (`apart()` in `lines.py` does that for 1.3.1).
 

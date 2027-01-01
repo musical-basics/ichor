@@ -35,7 +35,7 @@ filter.res = 0.3
 filter.drive = 0.7
 filter.key = 0.4
 env1.attack = 0.002
-env1.decay = 0.32
+env1.decay = 0.065244395
 env1.sustain = 0
 env1.dcurve = -0.15
 env1.release = 0.05
@@ -53,7 +53,7 @@ mod = env2 -> osc1.warp1amt : 0.25 aux=macro1
 mod = macro1 -> osc1.warp2amt : 0.3
 mod = macro1 -> fx.dist.drive : 0.3
 mod = macro2 -> filter.cutoff : -0.1 bi
-mod = macro3 -> env1.decay : 0.35 bi
+mod = macro3 -> env1.decay : 0.46666667 aux=macro3
 macro1 = 0.6
 macro1.name = DIRT
 macro2 = 0.5

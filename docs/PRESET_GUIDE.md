@@ -24,7 +24,8 @@ Leave reverb and delay as ambience: dry signal still leads unless the sound is a
 `fx.util.bassmono`. Do not put reverb on the lows (use its LO CUT).
 
 **Sub phase.** An oscillator starts at PHASE 180 by default, which opposes the sub. With RAND at 0 and both in the same octave they partly cancel
-(two sines lose 11 dB). Set the oscillator's PHASE to 0 when it doubles the sub.
+(two sines lose 11 dB). Set the oscillator's PHASE to 0 when it doubles the sub. In Mono and Legato, turn RESTART on in the sub and in everything that plays with it in phase: then every stroke begins at the same point, and a kick on it
+always meets the same wave. For grit on a sub, KEEP LOW in the distortion holds the tone and makes the partials (Plain Sub shows both).
 
 **Version.** Every new sound says `sound = 2` ([PATCH_FORMAT.md](PATCH_FORMAT.md)); without the line it gets the old equalizer. The one exception is a sound that Lionel has heard in a listening
 round without it: Steel Tongue, Bent Girder and Loose Gearbox say `sound = 1`, so that they are what was heard and not nearly that (`sound = 2` differs by -36 to -39 dB). To add macros to such a sound
