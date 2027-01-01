@@ -1,0 +1,115 @@
+ichor 1
+name = Black Crane
+category = Lead
+sound = 2
+author = Ichor
+desc = A hard, dark lead for a melody over kick and sub: two saws and a synced one behind a low, driven filter with a firm front. Long notes open slowly and begin to shake a little; short ones are only the front. Overlapping notes slide a little way. DARK closes it, BITE brings the sync forward, LIFE sets the slow opening and the shaking, ROOM the small room. Nothing below 150 Hz.
+
+osc1.table = Hard Sync Saw
+osc1.pos = 0.2
+osc1.level = 0.5
+osc1.phase = 0
+osc1.rand = 0
+osc2.on = On
+osc2.table = Analog Saw
+osc2.pos = 0.2
+osc2.level = 0.62
+osc2.unison = 2
+osc2.detune = 0.06
+osc2.width = 0.3
+osc2.phase = 90
+osc2.rand = 0
+osc3.on = On
+osc3.table = Analog Square
+osc3.pos = 0.4
+osc3.level = 0.3
+osc3.phase = 0
+osc3.rand = 0
+noise.on = On
+noise.type = Pink
+noise.level = 0
+noise.tone = 0.5
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 1500
+filter.res = 0.24
+filter.drive = 0.6
+filter.key = 0.45
+
+env1.attack = 0.002
+env1.decay = 0.25
+env1.sustain = 0.6
+env1.release = 0.06
+env2.attack = 0
+env2.decay = 0.12
+env2.dcurve = -0.3
+env3.attack = 0.9
+env3.acurve = 0.1
+env3.decay = 1
+env3.sustain = 1
+env3.release = 0.1
+env4.attack = 0
+env4.decay = 0.02
+
+lfo1.sync = Off
+lfo1.rate = 5.3
+lfo1.mode = Trigger
+lfo1.delay = 0.35
+lfo1.rise = 0.5
+lfo1.shape = 0,0.5,0; 0.25,1,0; 0.75,0,0; 1,0.5,0
+
+mod = env2 -> filter.cutoff : 0.2
+mod = env2 -> osc1.pos : 0.25
+mod = env4 -> noise.level : 0.35
+mod = env4 -> global.pitch : -0.008
+mod = env3 -> filter.cutoff : 0.09 aux=macro3
+mod = env3 -> osc1.pos : 0.25 aux=macro3
+mod = lfo1 -> global.pitch : 0.0032 bi aux=macro3
+mod = lfo1 -> filter.cutoff : 0.02 bi aux=macro3
+mod = macro1 -> filter.cutoff : -0.2 bi
+mod = macro2 -> osc1.level : 0.4 bi
+mod = macro2 -> osc1.pos : 0.3 bi
+mod = macro4 -> fx.reverb.mix : 0.35
+mod = velocity -> filter.cutoff : 0.06
+mod = modwheel -> filter.cutoff : 0.12
+
+macro1 = 0.5
+macro1.name = DARK
+macro2 = 0.5
+macro2.name = BITE
+macro3 = 0.6
+macro3.name = LIFE
+macro4 = 0.3
+macro4.name = ROOM
+
+global.mode = Legato
+global.glide = 0.045
+global.glidemode = Legato Only
+global.velsens = 0.4
+global.volume = -2.5
+
+fx.order = dist, filter, eq, filter2, reverb
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.5
+fx.dist.bias = 0.15
+fx.filter.on = On
+fx.filter.type = Peak
+fx.filter.cutoff = 1300
+fx.filter.res = 0.4
+fx.filter.mix = 0.6
+fx.eq.on = On
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 6500
+fx.filter2.on = On
+fx.filter2.type = HP 24
+fx.filter2.cutoff = 150
+fx.filter2.res = 0
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.mix = 0
+fx.reverb.size = 0.45
+fx.reverb.decay = 0.9
+fx.reverb.lowcut = 300
+fx.reverb.damp = 3500
