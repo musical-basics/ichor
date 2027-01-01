@@ -308,7 +308,7 @@ private:
     // ---- threads ----
     // Where a parameter does its work in the picture. False: nowhere to be seen.
     bool whereIs(int p, int& station, std::vector<int>& at) const {
-        station = -1; at.clear();
+        station = -1; at.clear(); p = P::homeOf(p);
         auto find = [&](Kind k, int index) { for (int i = 0; i < (int) stations.size(); ++i) if (stations[z(i)].kind == k && stations[z(i)].index == index) station = i; return station >= 0; };
         auto spring = [&](int id) { for (int i = 0; i < (int) springs.size(); ++i) if (springs[z(i)].id == id) at.push_back(i); return ! at.empty(); };
         if (p == kLoudness || p == P::glo(P::GloVelSens)) return find(KAmp, 0) || find(KAmp, 1);
@@ -394,6 +394,7 @@ private:
     }
     // Whether a parameter belongs to something that is on. Used before the course is laid.
     bool lives(int p) const {
+        p = P::homeOf(p);
         if (p < P::SubBase) return isOn(P::osc(p / P::kOscCount, P::OscOn)) && (p % P::kOscCount < P::OscFiltOn || p % P::kOscCount > P::OscFiltKey || isOn(P::osc(p / P::kOscCount, P::OscFiltOn)));
         if (p < P::NoiseBase) return isOn(P::sub(P::SubOn));
         if (p < P::FiltBase) return isOn(P::noise(P::NoiOn));
@@ -496,7 +497,7 @@ private:
             const auto& s = stations[z(f.index)];
             if (s.kind == KAmp) v.push_back(kLoudness);
             else if (s.kind == KVolume) v.push_back(P::glo(P::GloVolume));
-            else if (s.kind == KEffect) range(P::fxBase(s.index), P::kFxCounts[s.index]);
+            else if (s.kind == KEffect) { range(P::fxBase(s.index), P::kFxCounts[s.index]); if (P::fxKind(s.index) == P::FxDist) v.push_back(P::fx(s.index, P::DistKeep)); }
             else if (s.index == 3) range(P::FiltBase, P::kFiltCount);
             else range(P::osc(s.index, P::OscFiltOn), P::OscFiltKey - P::OscFiltOn + 1);
         }

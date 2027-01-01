@@ -382,6 +382,18 @@ std::vector<ParamDef> build() {
     b.lin(strike(StrHalo), "halo", "HALO", "Pedal Halo", 0, 1, 0.5f);
     b.choice(strike(StrRoute), "route", "ROUTE", "Route", routeNames(), 0);
 
+    for (int i = 0; i < kNumOsc; ++i) {
+        const char L = (char) ('A' + i);
+        b.group("osc" + std::to_string(i + 1) + ".", std::string("Osc ") + L + " ", "Start of the Wave");
+        b.toggle(anew(i), "restart", "RESTART", "Restart", false).modulatable = false;
+    }
+    b.group("sub.", "Sub ", "Start of the Wave");
+    b.toggle(anew(kNumOsc), "restart", "RESTART", "Restart", false).modulatable = false;
+    for (const int u : { (int) FxDist, (int) FxDist2 }) {
+        b.group(std::string("fx.") + kFxIdents[u].key + ".", std::string(kFxIdents[u].name) + " ", "FX Distortion More");
+        b.log(fx(u, DistKeep), "keep", "KEEP LOW", "Keep Low Below", 20, 400, 20);
+    }
+
     for ([[maybe_unused]] auto& p : b.d) assert(! p.id.empty());
     return std::move(b.d);
 }

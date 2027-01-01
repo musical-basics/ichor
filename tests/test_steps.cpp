@@ -100,7 +100,7 @@ static void text() {
     CHECK(Patch().toText().find("step") == std::string::npos, "the initial patch writes patterns down");
     CHECK(q.fromText("ichor 1\nstep2.values = 1 ~0.5 0\n") && q.stepLanes[1].v[1] == 0.5f && q.stepLanes[1].slide[1] && q.stepLanes[1].v[5] == 0, "short pattern");
     for (const char* bad : { "step5.values = 1", "step1.values = x", "step1.values =", "step1.values = 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1" }) CHECK(! q.fromText(std::string("ichor 1\n") + bad), "accepted: %s", bad);
-    for (int i = P::StepBase; i < kNumParams; ++i) CHECK(paramGeneration(i) == (i < P::StrikeBase ? 3 : 4), "%s has generation %d", paramDef(i).id.c_str(), paramGeneration(i));
+    for (int i = P::StepBase; i < kNumParams; ++i) CHECK(paramGeneration(i) == (i < P::StrikeBase ? 3 : (i < P::AnewBase ? 4 : 5)), "%s has generation %d", paramDef(i).id.c_str(), paramGeneration(i));
     CHECK(paramIndex("fx.disp.pinch") == 423 && paramIndex("global.vary") == 427 && paramIndex("step1.clock") == 428, "an older parameter moved");
 }
 

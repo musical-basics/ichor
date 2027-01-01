@@ -1,4 +1,4 @@
-// Every parameter as released: places 0 to 427 in 1.1.4 (compared with that release's Audio Unit too), 428 to 486 in 1.2.0. Written once by a program, not from today's
+// Every parameter as released: places 0 to 427 in 1.1.4 (compared with that release's Audio Unit too), 428 to 486 in 1.2.0, 487 to 504 in 1.3.0. Written once by a program, not from today's
 // source: tests/test_params.cpp holds the source against it. LINES THAT STAND HERE NEVER CHANGE. A default, a range, a curve or the order of a list that moves changes every song
 // that does not say the value, and turns automation into something else. New parameters are added at the end (`test_params --new` prints their lines), after a release has fixed them.
 #pragma once
@@ -40,6 +40,7 @@ constexpr const char* kLists[] {
     /* 23 */ "M|OO|UH|OH|AW|AH|A|EH|IH|EE|ER|TEETH",
     /* 24 */ "Off|Tube|Soft Clip|Hard Clip|Diode 1|Diode 2|Linear Fold|Sine Fold|Zero-Square|Rectify|Asym|Tape|Fuzz|Sine Shape|Exciter",
     /* 25 */ "Off|Peak|Band|Notch|Low|High",
+    /* 26 */ "String|Tine|Reed|Pluck",
 };
 
 // at25, at50, at80: the plain value where a host stands at 0.25, 0.5 and 0.8
@@ -533,8 +534,26 @@ constexpr Row kRows[] {
     { "fx.grind.tilt", "Grinder Tilt", Curve::Linear, Unit::Db, -12.f, 12.f, 0.f, 1.f, -1, true, -6.f, 0.f, 7.20000029f },
     { "fx.grind.keep", "Grinder Keep Low Below", Curve::Log, Unit::Hz, 20.f, 400.f, 80.f, 1.f, -1, true, 42.2948494f, 89.4427185f, 219.712143f },
     { "fx.grind.out", "Grinder Output", Curve::Linear, Unit::Db, -24.f, 12.f, 0.f, 1.f, -1, true, -15.f, -6.f, 4.80000019f },
+    { "strike.on", "Strike On", Curve::Bool, Unit::None, 0.f, 1.f, 0.f, 1.f, -1, true, 0.f, 1.f, 1.f },
+    { "strike.type", "Strike Type", Curve::Choice, Unit::None, 0.f, 3.f, 0.f, 1.f, 26, true, 1.f, 2.f, 2.f },
+    { "strike.level", "Strike Level", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.75f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.pan", "Strike Pan", Curve::Linear, Unit::Pan, -1.f, 1.f, 0.f, 1.f, -1, true, -0.5f, 0.f, 0.600000024f },
+    { "strike.width", "Strike Width", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.5f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.hard", "Strike Hammer Hardness", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.5f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.pos", "Strike Strike Point", Curve::Linear, Unit::Percent, 0.0199999996f, 0.5f, 0.119999997f, 1.f, -1, true, 0.140000001f, 0.25999999f, 0.403999984f },
+    { "strike.stretch", "Strike Stretch", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.5f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.decay", "Strike Ring Time", Curve::Log, Unit::Times, 0.100000001f, 10.f, 1.f, 1.f, -1, true, 0.316227764f, 1.f, 3.98107195f },
+    { "strike.damp", "Strike High Damping", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.5f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.strings", "Strike Strings", Curve::Int, Unit::None, 1.f, 3.f, 3.f, 1.f, -1, true, 2.f, 2.f, 3.f },
+    { "strike.beat", "Strike Beating", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.25f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.knock", "Strike Hammer Knock", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.300000012f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.bite", "Strike Pickup Bite", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.aim", "Strike Pickup Aim", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.5f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.release", "Strike Damper Time", Curve::Log, Unit::Times, 0.100000001f, 10.f, 1.f, 1.f, -1, true, 0.316227764f, 1.f, 3.98107195f },
+    { "strike.halo", "Strike Pedal Halo", Curve::Linear, Unit::Percent, 0.f, 1.f, 0.5f, 1.f, -1, true, 0.25f, 0.5f, 0.800000012f },
+    { "strike.route", "Strike Route", Curve::Choice, Unit::None, 0.f, 2.f, 0.f, 1.f, 3, true, 1.f, 1.f, 2.f },
 };
 constexpr int kCount = (int) (sizeof kRows / sizeof kRows[0]);
-static_assert(kCount == 487);
+static_assert(kCount == 505);
 
 } // namespace stored

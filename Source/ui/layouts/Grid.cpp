@@ -335,10 +335,16 @@ public:
             g.setColour(on ? t.text : t.textDim); detail::drawFit(g, label, r, t.font(13.f, Weight::Bold), Justification::centredLeft);
             return;
         }
-        const auto lamp = box.reduced(6.f);
+        const bool half = r.getHeight() < 16;
+        const auto lamp = box.reduced(half ? 0.5f : 6.f);
         g.setColour(on ? (s.enabled ? tint : blend(tint, t.panel, 0.7f)) : t.display); g.fillRect(lamp);
         g.setColour(s.hover ? t.textDim : t.line); if (! on || s.hover) g.drawRect(lamp, 1.f);
         r.removeFromLeft(4);
+        if (half) {                                                          // one line: the lamp says whether it is on
+            g.setColour(! s.enabled ? t.textDim.withMultipliedAlpha(kOff) : (s.hover ? t.text : t.textDim));
+            detail::drawFit(g, label, r, t.font(kLabelSize, Weight::Medium), Justification::centredLeft);
+            return;
+        }
         g.setColour(s.enabled ? t.textDim : t.textDim.withMultipliedAlpha(kOff));
         detail::drawFit(g, label.isEmpty() ? String(paramDef(index).label) : label, r.removeFromTop(kLine), t.font(kLabelSize, Weight::Medium), Justification::centredLeft);
         const bool touched = on != (param().getDefaultValue() >= 0.5f);
@@ -506,7 +512,7 @@ public:
         const int S = 1, M = 2, L = 3;                        // rows
         switch (fxKind(unit)) {
             case FxHyper:   dial(HypRate, 0, 0, L); dial(HypDetune, 1, 0, L); dial(HypVoices, 2, 0, L); dial(HypDimSize, 0, 3, L, "DIM SIZE"); dial(HypDimMix, 1, 3, L, "DIM MIX"); break;
-            case FxDist:    pick(DistMode, 0, 0); pick(DistFilt, 0, 1, "FILTER"); dial(DistDrive, 1, 0, L); dial(DistBias, 2, 0, L); dial(DistOut, 3, 0, L, "OUTPUT");
+            case FxDist:    pick(DistMode, 0, 0); pick(DistFilt, 0, 1, "FILTER"); dial(DistDrive, 1, 0, L); dial(DistBias, 2, 0, L); dial(DistOut, 3, 0, L, "OUTPUT"); dial(DistKeep, 0, 2, S);
                             dial(DistFreq, 0, 3, L, "", DistFilt); dial(DistMorph, 1, 3, L, "", DistFilt); dial(DistQ, 2, 3, L, "", DistFilt); break;
             case FxFlanger: flip(FlaSync, 0, 0); rate(FlaRate, FlaDiv, FlaSync, 1, 0); dial(FlaDepth, 2, 0, L); dial(FlaStereo, 3, 0, L); dial(FlaDelay, 0, 3, L); dial(FlaFeedback, 1, 3, L, "FEEDBACK"); break;
             case FxPhaser:  flip(PhaSync, 0, 0); pick(PhaStages, 0, 1); rate(PhaRate, PhaDiv, PhaSync, 1, 0); dial(PhaDepth, 2, 0, L); dial(PhaStereo, 3, 0, L); dial(PhaFreq, 0, 3, L); dial(PhaFeedback, 1, 3, L, "FEEDBACK"); break;
@@ -673,7 +679,8 @@ private:
         dial(at(3, 0, 1, 3), o(OscPos), c, on, -1, "POSITION");
         dial(at(4, 0, 1, 3), o(OscLevel), c, on);
         dial(at(5, 0), o(OscPan), c, on);
-        flip(at(5, 1), o(OscKeytrack), c, on, "KEYTRACK");
+        flip(at(5, 1).removeFromTop(11).withTrimmedLeft(6), o(OscKeytrack), c, on, "KEYTRACK");
+        flip(at(5, 1).removeFromBottom(11).withTrimmedLeft(6), anew(i), c, on, "RESTART");
         pick(at(5, 2), o(OscRoute), c, on);
         gates.add(add<Choice>(at(6, 0, 2), o(OscTable), c, true), on); dial(at(8, 0), o(OscPitch), c, on);
         pick(at(6, 1, 2), o(OscWarp1), c, on); dial(at(8, 1), o(OscWarp1Amt), c, on, o(OscWarp1));
@@ -708,7 +715,7 @@ private:
         heading(0, "SUB", sub(SubOn), sub(SubShape));
         dial(at(0, 1), sub(SubPan), c, sub(SubOn)); pick(at(0, 2), sub(SubRoute), c, sub(SubOn));
         dial(at(1, 0, 1, 3), sub(SubLevel), c, sub(SubOn));
-        dial(at(2, 0), sub(SubOctave), c, sub(SubOn), -1, "OCTAVE"); dial(at(2, 1), sub(SubSemi), c, sub(SubOn), -1, "SEMI");
+        dial(at(2, 0), sub(SubOctave), c, sub(SubOn), -1, "OCTAVE"); dial(at(2, 1), sub(SubSemi), c, sub(SubOn), -1, "SEMI"); flip(at(2, 2), anew(kNumOsc), c, sub(SubOn));
 
         tile(top, 1, 1, 3, c, noise(NoiOn));
         heading(3, "NOISE", noise(NoiOn), noise(NoiType));

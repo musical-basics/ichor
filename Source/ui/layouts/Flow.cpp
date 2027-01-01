@@ -435,7 +435,7 @@ public:
           osc(o),
           table(knobless<Choice>(P::OscTable, true)), tableSmall(knobless<Choice>(P::OscTable, false)),
           stack(shelf.add<WavetableView>(c, o, WavetableView::Style::Stack3D)), single(shelf.add<WavetableView>(c, o, WavetableView::Style::Filled)),
-          pos(knob(P::OscPos)), oct(box(P::OscOctave)), semi(box(P::OscSemi)), fine(box(P::OscFine)), pitch(knob(P::OscPitch)), key(shelf.add<Toggle>(c, P::osc(o, P::OscKeytrack), hue, "KEY")),
+          pos(knob(P::OscPos)), oct(box(P::OscOctave)), semi(box(P::OscSemi)), fine(box(P::OscFine)), pitch(knob(P::OscPitch)), key(shelf.add<Toggle>(c, P::osc(o, P::OscKeytrack), hue, "KEY")), restart(shelf.add<Toggle>(c, P::anew(o), hue, "RESTART")),
           phase(knob(P::OscPhase)), rand(knob(P::OscPhaseRand)),
           warp { &knobless<Choice>(P::OscWarp1, false), &knobless<Choice>(P::OscWarp2, false) }, amount { &knob(P::OscWarp1Amt), &knob(P::OscWarp2Amt) },
           voices(shelf.add<NumberBox>(c, P::osc(o, P::OscUnison), hue, "VOICES")), detune(knob(P::OscDetune)), blend(knob(P::OscBlend)), width(knob(P::OscWidth)),
@@ -452,7 +452,7 @@ public:
     void refresh() override {
         Lane::refresh();
         const bool on = active(), f = on && filterOn();
-        for (ParamWidget* w : std::initializer_list<ParamWidget*> { &table, &tableSmall, &pos, &oct, &semi, &fine, &pitch, &key, &phase, &rand, &voices }) w->setDimmed(! on);
+        for (ParamWidget* w : std::initializer_list<ParamWidget*> { &table, &tableSmall, &pos, &oct, &semi, &fine, &pitch, &key, &restart, &phase, &rand, &voices }) w->setDimmed(! on);
         for (ParamWidget* w : std::initializer_list<ParamWidget*> { &detune, &blend, &width }) w->setDimmed(! on || ! stacked());
         for (ParamWidget* w : std::initializer_list<ParamWidget*> { &filtType, &cutoff, &res, &drive, &var, &fmix, &fkey }) w->setDimmed(! f);
         filtOn.setDimmed(! on);
@@ -471,13 +471,14 @@ protected:
         return true;
     }
     void place() override {
-        for (juce::Component* w : std::initializer_list<juce::Component*> { &table, &stack, &oct, &semi, &fine, &pitch, &key, &phase, &rand, warp[0], warp[1], &blend, &width, &filtType, &drive, &var, &fmix, &fkey }) w->setVisible(open);
+        for (juce::Component* w : std::initializer_list<juce::Component*> { &table, &stack, &oct, &semi, &fine, &pitch, &key, &restart, &phase, &rand, warp[0], warp[1], &blend, &width, &filtType, &drive, &var, &fmix, &fkey }) w->setVisible(open);
         for (juce::Component* w : std::initializer_list<juce::Component*> { &tableSmall, &single }) w->setVisible(! open);
         auto w = inner(Wave), p = inner(Warp), u = inner(Unison), f = inner(Filter);
         if (open) {
             // three rows shared by every stage: selectors, the main control with its graph, details
             auto rows = [](Box& r) { auto top = r.removeFromTop(22); r.removeFromTop(6); auto foot = r.removeFromBottom(kFoot); r.removeFromBottom(6); return std::pair(top, foot); };
             auto [wTop, wFoot] = rows(w);
+            restart.setBounds(wTop.removeFromRight(54)); wTop.removeFromRight(4);
             key.setBounds(wTop.removeFromRight(36)); wTop.removeFromRight(4);
             table.setBounds(wTop);
             seat(pos, w.removeFromRight(80)); w.removeFromRight(4);
@@ -522,7 +523,7 @@ private:
 
     const int osc;
     Choice &table, &tableSmall; WavetableView &stack, &single;
-    Knob& pos; NumberBox &oct, &semi, &fine; Knob& pitch; Toggle& key; Knob &phase, &rand;
+    Knob& pos; NumberBox &oct, &semi, &fine; Knob& pitch; Toggle &key, &restart; Knob &phase, &rand;
     std::array<Choice*, 2> warp; std::array<Knob*, 2> amount;
     NumberBox& voices; Knob &detune, &blend, &width;
     Toggle& filtOn; Choice& filtType; FilterView& curve; Knob &cutoff, &res, &drive, &var, &fmix, &fkey;
@@ -532,19 +533,20 @@ class SubLane final : public Lane {
 public:
     explicit SubLane(Ctx& c) : Lane(c, LaneSub, c.theme.sub, "SUB", P::sub(P::SubOn), P::sub(P::SubLevel), P::sub(P::SubPan), P::sub(P::SubRoute)),
         glyph(shelf.add<Glyph>(c, Glyph::SubWave, hue)), shape(shelf.add<Choice>(c, P::sub(P::SubShape), hue)),
-        oct(shelf.add<NumberBox>(c, P::sub(P::SubOctave), hue)), semi(shelf.add<NumberBox>(c, P::sub(P::SubSemi), hue)) {}
+        oct(shelf.add<NumberBox>(c, P::sub(P::SubOctave), hue)), semi(shelf.add<NumberBox>(c, P::sub(P::SubSemi), hue)), restart(shelf.add<Toggle>(c, P::anew(kNumOsc), hue, "RESTART")) {}
     bool hasStage(Stage s) const override { return s == Wave || s == Level; }
-    void refresh() override { Lane::refresh(); for (ParamWidget* w : std::initializer_list<ParamWidget*> { &shape, &oct, &semi }) w->setDimmed(! active()); glyph.repaint(); }
+    void refresh() override { Lane::refresh(); for (ParamWidget* w : std::initializer_list<ParamWidget*> { &shape, &oct, &semi, &restart }) w->setDimmed(! active()); glyph.repaint(); }
 protected:
     void place() override {
         auto w = inner(Wave);
         glyph.setBounds(w.removeFromLeft(84)); w.removeFromLeft(6);
         semi.setBounds(w.removeFromRight(34).withTrimmedTop(5)); w.removeFromRight(4);
         oct.setBounds(w.removeFromRight(34).withTrimmedTop(5)); w.removeFromRight(6);
-        shape.setBounds(w.withSizeKeepingCentre(w.getWidth(), 22));
+        w = w.withSizeKeepingCentre(w.getWidth(), 41);
+        shape.setBounds(w.removeFromTop(21)); restart.setBounds(w.removeFromBottom(17));
     }
 private:
-    Glyph& glyph; Choice& shape; NumberBox &oct, &semi;
+    Glyph& glyph; Choice& shape; NumberBox &oct, &semi; Toggle& restart;
 };
 
 class NoiseLane final : public Lane {

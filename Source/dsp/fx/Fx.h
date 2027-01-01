@@ -16,6 +16,7 @@ public:
     virtual void process(float* L, float* R, int n, const float* p, const Transport& t) = 0;
     virtual double memory(const float* /*p*/, const Transport&) const { return 0.1; }      // seconds: after a silence of this length nothing comes back
     virtual void startQuiet() {}                     // right after reset(): start as if there had been silence for a long time
+    virtual void setKeep(float /*hz*/) {}            // what lies below is left alone, 20 = off (only the distortion, P::DistKeep, which is not in p). Before every process
     virtual void setSound(int /*version*/) {}        // Patch::sound: which corrections apply; before process, on the same thread
 };
 

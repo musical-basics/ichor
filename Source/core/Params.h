@@ -66,7 +66,8 @@ constexpr int kNumFxBefore120 = FxDisp + 1;
 constexpr int fxKind(int unit) { return unit == FxDist2 ? FxDist : (unit == FxFilter2 ? FxFilter : unit); }
 enum FxCommon : int { FxOn, FxMix };
 enum HypP : int { HypOn, HypMix, HypRate, HypDetune, HypVoices, HypDimSize, HypDimMix, kHypCount };
-enum DistP : int { DistOn, DistMix, DistMode, DistDrive, DistBias, DistFilt, DistFreq, DistMorph, DistQ, DistOut, kDistCount };
+enum DistP : int { DistOn, DistMix, DistMode, DistDrive, DistBias, DistFilt, DistFreq, DistMorph, DistQ, DistOut, kDistCount,
+                  DistKeep = kDistCount };             // since 1.4.0. It stands behind everything older: only fx() knows where, p[DistKeep] in the unit itself is something else
 enum FlaP : int { FlaOn, FlaMix, FlaRate, FlaSync, FlaDiv, FlaDepth, FlaDelay, FlaFeedback, FlaStereo, kFlaCount };
 enum PhaP : int { PhaOn, PhaMix, PhaRate, PhaSync, PhaDiv, PhaDepth, PhaFreq, PhaFeedback, PhaStages, PhaStereo, kPhaCount };
 enum ChoP : int { ChoOn, ChoMix, ChoRate, ChoSync, ChoDiv, ChoDelay1, ChoDelay2, ChoDepth, ChoFeedback, ChoTone, kChoCount };
@@ -129,28 +130,37 @@ constexpr int fxBase(int unit) {
     for (int i = unit < kNumFxBefore120 ? 0 : kNumFxBefore120; i < unit; ++i) b += kFxCounts[i];
     return b;
 }
-constexpr int fx(int unit, int p) { return fxBase(unit) + p; }
 
-} // namespace P
-
-namespace P {
 // ---- since 1.3.0: a source that is struck or plucked and then rings by itself ----
 enum StrP : int { StrOn, StrType, StrLevel, StrPan, StrWidth, StrHard, StrPos, StrStretch, StrDecay, StrDamp, StrStrings, StrBeat, StrKnock, StrBite, StrAim, StrRelease, StrHalo, StrRoute, kStrikeCount };
 constexpr int StrikeBase = fxBase(kNumFx);               // a later effect or anything else goes behind it
 constexpr int strike(int p) { return StrikeBase + p; }
+
+// ---- since 1.4.0: the wave starts anew on every struck note (A, B, C, sub), and a low end the two distortions leave alone ----
+constexpr int AnewBase = StrikeBase + kStrikeCount;
+constexpr int anew(int source) { return AnewBase + source; }                    // source: 0..2 the oscillators, kNumOsc the sub
+constexpr int KeepBase = AnewBase + kNumOsc + 1;
+constexpr int kKeepCount = 2;
+
+constexpr int fx(int unit, int p) { return p == DistKeep && fxKind(unit) == FxDist ? KeepBase + (unit == FxDist2 ? 1 : 0) : fxBase(unit) + p; }
+// For a parameter that stands apart from its kind: one that lives in the same place of the synth. All others are their own.
+constexpr int homeOf(int p) {
+    if (p >= AnewBase && p < KeepBase) return p - AnewBase < kNumOsc ? osc(p - AnewBase, OscPhase) : sub(SubOctave);
+    return p >= KeepBase && p < KeepBase + kKeepCount ? fx(p == KeepBase ? FxDist : FxDist2, DistDrive) : p;
+}
 } // namespace P
 
-constexpr int kNumParams = P::StrikeBase + P::kStrikeCount;
+constexpr int kNumParams = P::KeepBase + P::kKeepCount;
 // Modulated separately in every voice. The others (effects, arp, most global parameters) have one value for the whole synth.
 constexpr bool perVoice(int p) {
-    return p < P::ArpBase || (p >= P::OscMoreBase && p < P::GloMoreBase) || (p >= P::StepBase && p < P::FxMoreBase) || (p >= P::StrikeBase && p < kNumParams) || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
+    return p < P::ArpBase || (p >= P::OscMoreBase && p < P::GloMoreBase) || (p >= P::StepBase && p < P::FxMoreBase) || (p >= P::StrikeBase && p < P::KeepBase) || p == P::glo(P::GloGlide) || p == P::glo(P::GloBendUp) || p == P::glo(P::GloBendDown) || p == P::glo(P::GloVelSens)
         || p == P::glo(P::GloTune) || p == P::glo(P::GloTranspose) || p == P::glo(P::GloPitch);
 }
 
 // Hosts of the Audio Unit may know a parameter by its place in a list that JUCE sorts by this number, then by a hash of the id (Logic does, says JUCE). So parameters that a
 // release adds take the next number, for good, and stand behind everything older. tests/plugin/au_order.txt is the list of 1.1.2.
-constexpr int paramGeneration(int p) { return p < P::fxBase(P::FxDist2) ? 1 : (p < P::StepBase ? 2 : (p < P::StrikeBase ? 3 : 4)); }          // 1: up to 1.1.2; 2: 1.1.3; 3: 1.2.0; 4: 1.3.0
-static_assert(P::fxBase(P::FxDist2) == 402 && P::StepBase == 428 && P::StrikeBase == 487, "1.2.0 is out: a new parameter needs generation 4");
+constexpr int paramGeneration(int p) { return p < P::fxBase(P::FxDist2) ? 1 : (p < P::StepBase ? 2 : (p < P::StrikeBase ? 3 : (p < P::AnewBase ? 4 : 5))); }          // 1: up to 1.1.2; 2: 1.1.3; 3: 1.2.0; 4: 1.3.0; 5: 1.4.0
+static_assert(P::fxBase(P::FxDist2) == 402 && P::StepBase == 428 && P::StrikeBase == 487 && P::AnewBase == 505, "1.3.0 is out: a new parameter needs generation 5");
 
 // Corrections that change how a sound comes out get a number here, so that everything saved before them keeps sounding as it did (Patch::sound).
 //   1  everything up to 1.1.2: a text without a number. Its VARY is on unless it says otherwise.

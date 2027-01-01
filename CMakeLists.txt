@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-project(Ichor VERSION 1.3.1 LANGUAGES C CXX)
+project(Ichor VERSION 1.4.0 LANGUAGES C CXX)
 if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()
@@ -128,5 +128,6 @@ if(ICHOR_TOOLS)
         add_test(NAME au_order COMMAND plugin_family --order ${au} ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/au_order.txt)
         add_test(NAME au_order_114 COMMAND plugin_family --order ${au} ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/au_order_114.txt)      # the list of 1.1.4, read from its release
         add_test(NAME au_order_121 COMMAND plugin_family --order ${au} ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/au_order_121.txt)      # and that of 1.2.1
+        add_test(NAME au_order_131 COMMAND plugin_family --order ${au} ${CMAKE_CURRENT_SOURCE_DIR}/tests/plugin/au_order_131.txt)      # and that of 1.3.1
     endif()
 endif()

@@ -12,7 +12,7 @@ cp Presets/Factory/Bass/sump-growler.ichor "$W/"
 
 ### 1. Export the L0 parameter catalog (`--params --json`)
 
-Lists every parameter (505 total, `version: 4`, `sound_version: 2`; the first 428 are those of 1.1.4, the first 487 those of 1.2.1, in the same order) with `id`, `name`, `group`, `type`, `range`, `step`, `default`, `unit`, `origin`, `reference`, `scale` (`linear`/`log`/`pow`/`int`/`choice`/`bool` + formula), `choices`, `modulatable`, plus top-level `mod_sources` and `fx_units`. Plain `--params` keeps its text output unchanged.
+Lists every parameter (511 total, `version: 5`, `sound_version: 2`; the first 428 are those of 1.1.4, the first 487 those of 1.2.1, the first 505 those of 1.3.1, in the same order) with `id`, `name`, `group`, `type`, `range`, `step`, `default`, `unit`, `origin`, `reference`, `scale` (`linear`/`log`/`pow`/`int`/`choice`/`bool` + formula), `choices`, `modulatable`, plus top-level `mod_sources` and `fx_units`. Plain `--params` keeps its text output unchanged.
 
 ```sh
 "$R" --params --json > "$W/params.json"

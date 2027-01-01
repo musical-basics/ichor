@@ -353,8 +353,9 @@ public:
         const int pitch[] { P::OscOctave, P::OscSemi, P::OscFine };
         const char* pitchNames[] { "OCT", "SEMI", "FINE" };
         for (int k = 0; k < 3; ++k) add<NumberBox>({ x + 84 + k * 44, 137, 40, 34 }, o(pitch[k]), hue, pitchNames[k]);
-        add<Toggle>({ x + 84, 180, 40, 20 }, o(P::OscKeytrack), hue, "KEY");
-        knob({ x + 128, 172, 84, 47 }, o(P::OscPitch), hue);
+        add<Toggle>({ x + 84, 176, 56, 19 }, o(P::OscKeytrack), hue, "KEY");
+        add<Toggle>({ x + 84, 198, 56, 19 }, P::anew(i), hue, "RESTART");
+        knob({ x + 146, 172, 66, 47 }, o(P::OscPitch), hue);
 
         // unison | placement; the longer words get the wider cells
         const int spread[] { P::OscDetune, P::OscBlend, P::OscWidth }, place[] { P::OscPan, P::OscPhase, P::OscPhaseRand };
@@ -413,6 +414,7 @@ public:
         add<Choice>({ x + 116, 1, 78, 22 }, P::sub(P::SubRoute), a);
         add<NumberBox>({ x, 43, 42, 35 }, P::sub(P::SubOctave), a, "OCT");
         add<NumberBox>({ x + 46, 43, 42, 35 }, P::sub(P::SubSemi), a, "SEMI");
+        add<Toggle>({ x, 26, 88, 15 }, P::anew(kNumOsc), a, "RESTART");
         knob({ x + 94, 28, 50, 50 }, P::sub(P::SubPan), a);
         knob({ x + 144, 28, 50, 50 }, P::sub(P::SubLevel), a);
         ruleH(x, 86, w);

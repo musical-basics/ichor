@@ -33,6 +33,11 @@ LP-BP-HP: 0 % low-pass, 50 % band-pass, 100 % high-pass. Q: 0.5 to 10. OUT only 
 | Sine Shape | Keeps the fundamental and adds a glassy ripple of high partials, brighter when louder | 30-70 % on plain waves, bells, FM basses |
 | Exciter | Lows untouched, new harmonics above about 4 kHz (DRIVE 0) down to 1.3 kHz (100 %) | 20-50 % for air on dull pads; needs some top end to work on |
 
+KEEP LOW (`fx.dist.keep`, `fx.dist2.keep`, since 1.4.0; 20 Hz is off): what lies below the line stays as it is, in level and in phase, whatever DRIVE, BIAS, MODE and OUT do. Unlike KEEP LOW of the Grinder
+below, the low tone still drives the shaper; only what the shaper changes below the line is thrown away. So a plain sine under the line gets its new partials, and they alone are heard above it; OUT sets how loud they are.
+Measured with sines of 41 to 65 Hz and the line at 150 Hz, all modes, DRIVE 0 to 1: level within 0.01 dB, phase within 0.1 degrees. Put the line between the lowest partial and the second one (an octave below it 48 dB of the
+change are gone, at two thirds of it 28); it can follow the key ([PATCH_FORMAT.md](PATCH_FORMAT.md)), as in Plain Sub. In Rectify and the folds the tone comes back that they would take away. It costs about as much again as the distortion itself.
+
 Mode changes fade over about 18 ms. Audio-rate mode modulation will not work; stepped mode LFOs will.
 
 ## Mouth (`fx.mouth.*`, since 1.2.0)
@@ -56,7 +61,7 @@ Three stages of dirt in a row, each with a mode from the table above or Off, and
   above or below the first. A stage that is Off leaves out the filter in front of it.
 * UP lifts what is quiet, DOWN presses what is loud, both between the stages. A sound with 32 dB between loud and quiet parts comes out with 20 (UP 1), 22 (DOWN 1) or 10 (both). TIME: long
   breathes, short chews. TILT: high band up, low band down, or the other way round.
-* KEEP LOW: everything below goes past all of it, so a bass keeps its weight and its phase. With a sub of its own underneath, 80 Hz and a little EQ around 110 Hz work.
+* KEEP LOW: everything below goes past all of it, so a bass keeps its weight and its phase. Nothing of it is driven either, so a plain sine below the line gets no dirt here; KEEP LOW of the Distortion does that. With a sub of its own underneath, 80 Hz and a little EQ around 110 Hz work.
 * It is level matched like the Distortion. It costs 1.9 % of a core, more than any other effect here: one is enough for a sound.
 
 ## Bitcrusher (`fx.crush.*`)

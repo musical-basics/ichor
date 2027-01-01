@@ -567,7 +567,8 @@ public:
         dims(make<Choice>({ x, row::source, w, 20 }, id(P::OscTable), plain, true));
         make<WavetableView>({ x, row::window, w, row::windowH }, i, WavetableView::Style::Stack3D);
         dims(knob({ x, row::hero, 68, row::heroH }, id(P::OscPos), ch, "POSITION"));
-        const auto side = cells({ x + 74, row::hero + 14, w - 74, 50 }, 2, 4);
+        const auto side = cells({ x + 74, row::hero + 17, w - 74, 47 }, 2, 4);
+        dims(make<Toggle>({ x + 74, row::hero, w - 74, 16 }, P::anew(i), t.amber, "RESTART"));
         dims(knob(side[0], id(P::OscPhase), plain));
         dims(knob(side[1], id(P::OscPhaseRand), plain, "RANDOM"));
 
@@ -636,6 +637,7 @@ public:
                                        : std::vector<int> { P::sub(P::SubOctave), P::sub(P::SubSemi), P::sub(P::SubPan) };
         const std::vector<int> slots = isNoise ? std::vector<int> { row::hero, 233, 340, 447 } : std::vector<int> { row::hero, 287, 447 };
         for (size_t i = 0; i < ids.size(); ++i) dims(knob({ x, slots[i], w, i == 0 ? row::heroH : 66 }, ids[i], i == 0 ? ch : plain, ids[i] == P::sub(P::SubSemi) ? "SEMI" : ""));
+        if (! isNoise) dims(make<Toggle>({ x, 388, w, 20 }, P::anew(kNumOsc), t.amber, "RESTART"));
         rule(row::rules[0]); rule(row::rules[4]);
         dims(fader(x - 4, isNoise ? P::noise(P::NoiLevel) : P::sub(P::SubLevel), "LEVEL", kPercent, 5));
         write("BUS", { x + 33, row::caption, 26, 13 });

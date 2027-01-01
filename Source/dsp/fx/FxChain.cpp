@@ -21,7 +21,11 @@ void FxChain::prepare(double s) { sr = s; for (auto& u : units) u->prepare(s); u
 void FxChain::reset() { for (size_t i = 0; i < units.size(); ++i) if (used[i]) units[i]->reset(); used.fill(false); fade.fill(0); dip = 1; started = false; }
 
 double FxChain::memory(const float* vals, const Transport& t) const {
-    double s = 0; for (int u = 0; u < P::kNumFx; ++u) if (vals[P::fx(u, P::FxOn)] >= 0.5f) s += units[(size_t) u]->memory(vals + P::fx(u, 0), t);
+    double s = 0;
+    for (int u = 0; u < P::kNumFx; ++u) if (vals[P::fx(u, P::FxOn)] >= 0.5f) {
+        s += units[(size_t) u]->memory(vals + P::fx(u, 0), t);
+        if (P::fxKind(u) == P::FxDist && vals[P::fx(u, P::DistKeep)] > 20.f) s += 0.4;       // its steep filter rings on
+    }
     return s;
 }
 
@@ -43,6 +47,7 @@ void FxChain::process(float* L, float* R, int n, const float* vals, const std::a
         float dL[kCtl], dR[kCtl];
         const bool blending = f < 1.f || target < 1.f;
         if (blending) { std::copy(L, L + n, dL); std::copy(R, R + n, dR); }
+        if (P::fxKind(u) == P::FxDist) units[(size_t) u]->setKeep(vals[P::fx(u, P::DistKeep)]);
         units[(size_t) u]->process(L, R, n, vals + P::fx(u, 0), t); used[(size_t) u] = true;
         if (blending) {
             const float inc = (target - f) / (float) n;

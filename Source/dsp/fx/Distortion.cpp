@@ -1,5 +1,7 @@
 // 14-mode distortion. Everything between the up- and downsampler (filters, shaper, dry path) runs at 4x / 2x / 1x so
 // that dry and wet stay phase aligned, and every shaper is evaluated as a segment mean (first-order antiderivative).
+// KEEP LOW: the whole signal drives the shaper, but of what the shaper changes only the part above the line is heard. So a low tone stays where it is, in level
+// and phase, whatever DRIVE, BIAS and OUT do, and the partials it makes up there still come out of it.
 #include "Shaper.h"
 
 namespace ichor {
@@ -16,7 +18,7 @@ public:
         for (auto* h : { &upA, &dnA }) h->design(std::min(20000.0 / (2 * sr), 0.24));
         for (auto* h : { &upB, &dnB }) h->design(std::min(22000.0 / (4 * sr), 0.24));
         clock.prepare(sr, 0.004);
-        engage.prepare(sr, 0.005); pre.prepare(sr, 0.006); post.prepare(sr, 0.006);
+        engage.prepare(sr, 0.005); pre.prepare(sr, 0.006); post.prepare(sr, 0.006); keeping.prepare(sr, 0.006);
         fadeStep = (float) (1.0 / (0.008 * sr)); fadeLead = (float) (0.010 / 0.008);
         for (auto& c : core) c.prepare(osr, os);
         reset();
@@ -24,6 +26,7 @@ public:
     void reset() override { mix.reset(); engage.reset(); clearWet(); active = false; quiet = modern; }
     void setSound(int version) override { modern = version >= 2; if (fresh) quiet = modern; }
     void startQuiet() override { quiet = true; }
+    void setKeep(float hz) override { keepHz = std::clamp(hz, 20.f, 400.f); }
 
     void process(float* L, float* R, int n, const float* p, const Transport&) override {
         if (n <= 0) return;
@@ -79,6 +82,10 @@ public:
         }
         if (postOn) filter(postS, wL, wR, N, from, to, moving, poR.a, post.v); else postS.reset();
 
+        const Ramp ke = keeping.next(keepHz > 20.f, n);
+        if (ke.a > 0.f || keeping.v > 0.f) keepLow(cL, cR, wL, wR, N, decay, n, ke);
+        else if (keepUsed) { for (auto& s : keepS) s.reset(); keepAt.reset(); keepUsed = false; }
+
         // The dry signal gets the same two-point mean the shapers have, so partial MIX does not comb.
         const float md = mx.d / (float) os;
         float pl = dp[0], pr = dp[1];
@@ -103,8 +110,11 @@ private:
     Halfband<4> upB, dnB;                               // 2 sr <-> 4 sr
     SmoothClock clock;
     Smooth mix, drive, bias, freq, morph, q, out;
-    Fade engage, pre, post;
-    Svf preS, postS;
+    Fade engage, pre, post, keeping;
+    Svf preS, postS, keepS[4];
+    Smooth keepAt;
+    float keepHz = 20;
+    bool keepUsed = false;
     ShaperCore core[2];
     int cur = 0;                                        // core[cur] plays, the other one fades in on a mode change
     bool fading = false, fresh = true, active = false;
@@ -118,6 +128,22 @@ private:
         drive.reset(); bias.reset(); freq.reset(); morph.reset(); q.reset(); out.reset(); pre.reset(); post.reset();
         for (auto& c : core) c.reset(c.mode);
         fading = false; fresh = true; dp[0] = dp[1] = 0;
+        for (auto& s : keepS) s.reset();
+        keepAt.reset(); keeping.reset(); keepUsed = false;
+    }
+    // wet = clean + what the shaper changed, without its lows. The high-pass is a Butterworth of the 8th order: an octave below the line the change is 48 dB down.
+    void keepLow(const float* cL, const float* cR, float* wL, float* wR, int N, float decay, int n, const Ramp& on) {
+        constexpr float damping[4] { 1.96157056f, 1.66293922f, 1.11114047f, 0.390180644f };
+        const Ramp f = keepAt.next(std::log2(keepHz), decay, n, 1e-4f);
+        const float gA = svfG(std::exp2(f.a), osr), gB = f.moving() ? svfG(std::exp2(keepAt.v), osr) : gA;
+        float eL[kMaxLen], eR[kMaxLen], hL[kMaxLen], hR[kMaxLen];
+        float pl = dp[0], pr = dp[1];
+        for (int i = 0; i < N; ++i) { eL[i] = wL[i] - 0.5f * (cL[i] + pl); eR[i] = wR[i] - 0.5f * (cR[i] + pr); pl = cL[i]; pr = cR[i]; }
+        std::copy_n(eL, N, hL); std::copy_n(eR, N, hR);
+        for (int s = 0; s < 4; ++s) { const float k = damping[s]; svfRun(keepS[s], hL, hR, N, { gA, k, 1, -k, -1 }, { gB, k, 1, -k, -1 }, f.moving()); }
+        const float step = on.d / (float) os;
+        for (int i = 0; i < N; ++i) { const float g = on.a + step * (float) (i + 1); wL[i] += g * (hL[i] - eL[i]); wR[i] += g * (hR[i] - eR[i]); }
+        keepUsed = true;
     }
     void up(const float* L, const float* R, float* oL, float* oR, int n) {
         if (os == 1) { std::copy_n(L, n, oL); std::copy_n(R, n, oR); return; }

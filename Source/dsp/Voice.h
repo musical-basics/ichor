@@ -20,7 +20,7 @@ class Voice {
 public:
     void prepare(double sampleRate);
     void start(const ModContext&, int note, float velocity, float glideFrom, bool glide, uint32_t seed, bool alternate, uint64_t age);
-    // Mono/legato note change on a sounding voice. retrigger restarts envelopes from their current level.
+    // Mono/legato note change on a sounding voice. retrigger restarts envelopes from their current level, and the wave of every source whose RESTART is on.
     void change(const ModContext&, int note, float velocity, bool glide, bool retrigger, uint32_t seed, bool alternate);
     void release() { gate = false; pedal = false; mods.noteOff(); }
     void fadeOut() { fading = true; gate = false; }
@@ -42,6 +42,12 @@ private:
     struct Slot { bool on = false, filterOn = false; };
     void runFilter(StereoFilter& f, bool want, bool& was, FilterParams fp, float* L, float* R, int n);
 
+    // RESTART: the wave begins again at its PHASE while the old one, still at its own pitch, goes away in a few milliseconds. Nothing of this runs while the switch is off.
+    struct Anew { float t = 1; bool wanted = false; uint32_t seed = 0; bool running() const { return t < 1; } };
+    void beginAnew(int source, const float* v);
+    void askAnew(const float* v, Rng& r);
+    void blendAnew(Anew& a, const float* oldL, const float* oldR, const float* oldMono, float* L, float* R, float* mono, int n) const;
+
     double sr = 44100;
     bool on = false;
     float vel = 1, fadeGain = 1, velGain = 1;
@@ -53,6 +59,10 @@ private:
     bool subOn = false, noiseOn = false, strikeOn = false, mainOn = false;
     alignas(64) std::array<std::array<float, kCtl>, kNumOsc> oscMono {};
     alignas(64) std::array<float, kCtl> subMono {}, noiseMono {};
+    std::array<Anew, kNumOsc + 1> again {};                      // A, B, C, sub
+    std::array<WavetableOsc, kNumOsc> oldOsc; SubOsc oldSub;     // what goes away
+    float lastHz = 0;
+    std::array<float, kNumOsc + 1> oldHz {};
 };
 
 } // namespace ichor

@@ -174,7 +174,7 @@ private:
     float spikes() const { return kTall * 0.5f - 2 - outline; }
 
     int partOf(int p, int& other) const {
-        other = -1;
+        other = -1; p = P::homeOf(p);
         if (p == kLoudness) return PartSkin;
         if (p < P::SubBase) return p / P::kOscCount;
         if (p < P::NoiseBase) return kSub;

@@ -34,7 +34,7 @@ std::vector<GroupSpec> specFor(int unit) {
     const GroupSpec mix { "", {}, { dial(FxMix) } };
     switch (fxKind(unit)) {
         case FxHyper:   return { { "HYPER", {}, { dial(HypRate), dial(HypDetune), dial(HypVoices) } }, { "DIMENSION", {}, { dial(HypDimSize, "SIZE", Show::Always, "DIM SIZE"), dial(HypDimMix, "AMOUNT", Show::Always, "DIM MIX") } }, mix };
-        case FxDist:    return { { "DRIVE", { pick(DistMode) }, { dial(DistDrive), dial(DistBias), dial(DistOut) } },
+        case FxDist:    return { { "DRIVE", { pick(DistMode) }, { dial(DistDrive), dial(DistBias), dial(DistKeep), dial(DistOut) } },
                                  { "FILTER", { pick(DistFilt, "Filter: ") }, { dial(DistFreq, "", Show::DistFilterOn), dial(DistMorph, "", Show::DistFilterOn), dial(DistQ, "", Show::DistFilterOn) } }, mix };
         case FxFlanger: return { { "MOTION", { flip(FlaSync, "SYNC") }, { rate(FlaRate, FlaSync, FlaDiv), dial(FlaDepth), dial(FlaStereo) } }, { "DELAY LINE", {}, { dial(FlaDelay), dial(FlaFeedback) } }, mix };
         case FxPhaser:  return { { "MOTION", { flip(PhaSync, "SYNC") }, { rate(PhaRate, PhaSync, PhaDiv), dial(PhaDepth), dial(PhaStereo) } }, { "SWEEP", {}, { dial(PhaFreq), dial(PhaFeedback), dial(PhaStages) } }, mix };
@@ -459,7 +459,7 @@ void FxOrderList::mouseDown(const juce::MouseEvent& e) {
         m.addItem("Move to start", i > 0, false, run([](IchorProcessor& p, int x) { p.moveFx(x, 0); }));
         m.addItem("Move to end", i < P::kNumFx - 1, false, run([](IchorProcessor& p, int x) { p.moveFx(x, P::kNumFx - 1); }));
         m.addSeparator();
-        m.addItem("Reset settings", run([](IchorProcessor& p, int x) { for (int k = 1; k < P::kFxCounts[x]; ++k) p.setParamPlain(P::fx(x, k), paramDef(P::fx(x, k)).def); }));
+        m.addItem("Reset settings", run([](IchorProcessor& p, int x) { for (int k = 1; k < P::kFxCounts[x] + (P::fxKind(x) == P::FxDist); ++k) p.setParamPlain(P::fx(x, k), paramDef(P::fx(x, k)).def); }));
         showMenuAt(m, *this, grid.cell(i).toNearestInt());
         return;
     }

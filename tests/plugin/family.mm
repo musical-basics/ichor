@@ -99,6 +99,10 @@ int order(const juce::File& unit, const juce::File& list) {
     const AudioComponentDescription d { four(0), four(5), four(10), 0, 0 }; AudioUnit au = nullptr; auto component = AudioComponentFindNext(nullptr, &d); UInt32 size = 0;
     if (component == nullptr || AudioComponentInstanceNew(component, &au) != noErr || AudioUnitGetPropertyInfo(au, kAudioUnitProperty_ParameterList, kAudioUnitScope_Global, 0, &size, nullptr) != noErr) { std::printf("FAIL: no Audio Unit\n"); return 1; }
     std::vector<AudioUnitParameterID> ids(size / sizeof(AudioUnitParameterID)); AudioUnitGetProperty(au, kAudioUnitProperty_ParameterList, kAudioUnitScope_Global, 0, ids.data(), &size);
+    if (list == juce::File()) {             // write the list down instead, from a release
+        for (const auto id : ids) { AudioUnitParameterInfo info {}; UInt32 n = sizeof info; AudioUnitGetProperty(au, kAudioUnitProperty_ParameterInfo, kAudioUnitScope_Global, id, &info, &n); std::printf("%u %s\n", (unsigned) id, juce::String::fromCFString(info.cfNameString).toRawUTF8()); }
+        AudioComponentInstanceDispose(au); return 0;
+    }
     juce::StringArray want; want.addLines(list.loadFileAsString()); want.removeEmptyStrings(); int moved = 0;
     for (int i = 0; i < want.size(); ++i) {
         AudioUnitParameterInfo info {}; UInt32 n = sizeof info; juce::String have = "nothing";
@@ -112,6 +116,7 @@ int order(const juce::File& unit, const juce::File& list) {
 int main(int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IOLBF, 0);                    // so that a crash does not take the last lines with it
     const juce::ScopedJuceInitialiser_GUI juceIsHere; forbidWindows(); juce::Array<juce::File> files;
+    if (argc == 3 && juce::String(argv[1]) == "--order") return order(juce::File(juce::String::fromUTF8(argv[2])), {});
     if (argc == 4 && juce::String(argv[1]) == "--order") return order(juce::File(juce::String::fromUTF8(argv[2])), juce::File(juce::String::fromUTF8(argv[3])));
     for (int i = 1; i < argc; ++i) files.add(juce::File(juce::String::fromUTF8(argv[i])));
     if (files.isEmpty()) { std::printf("plugin_family PLUGIN...\n"); return 2; }

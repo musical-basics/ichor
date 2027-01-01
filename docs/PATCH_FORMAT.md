@@ -54,6 +54,9 @@ mod = lfo2 -> osc1.fine : 0.03 bi aux=modwheel
   - While it rings: `decay` (RING, 1 = as long as measured), `damp`, `release` (DAMPER), `halo` (needs the sustain pedal), `knock`, `level`, `pan`, `width`.
   - It is under the amp envelope like every source: `env1.attack = 0`, sustain at 1, and `env1.release` long enough for the damper (0.4 s or more).
   - `aim`, and what `bite` does to the colour, belong to `Tine` and `Reed`; `stretch`, `damp` and `halo` to `String` and `Pluck`; `pos` does nothing for `Reed`.
+* `osc1.restart`, `osc2.restart`, `osc3.restart`, `sub.restart` (since 1.4.0, Off unless the text says otherwise): the wave begins at its PHASE again on every struck note. In Poly and after silence it always has; the switch is for Mono and Legato,
+  where a note that touches or overlaps the one before keeps the voice, and the wave ran on wherever it was. The old wave goes away in 4 ms, at its own pitch. A tied note in Legato is not struck. With RAND above 0 the free phases are those the note would have had after silence.
+* `fx.dist.keep`, `fx.dist2.keep` (since 1.4.0, in Hz, 20 = off): KEEP LOW, see [fx_drive.md](fx_drive.md). To let it follow the key, so that only the lowest partial is left alone: 392 and the two routes `mod = note -> fx.dist.keep : 1`, `mod = note -> fx.dist.keep : 0.157`; it then stands at one and a half times the note.
 * `oscN.owntable = Sump r2 | 64x460 | AAEC...` is a wavetable that belongs to this sound; the oscillator plays it while `oscN.own = On`
   (off: the table chosen in `oscN.table`; the own table stays in the file). It is one line, typically 60 to 80 KB for a growl in 64 frames, at most 175 KB.
   - `64x460`: frames (1 to 64) x harmonics per frame (1 to 1023). Harmonics above the last audible one of a frame are not stored.

@@ -719,6 +719,8 @@ public:
         dial(all, 3, true, P::OscPitch, kInk); dial(all, 4, true, P::OscPan, kSoft); dial(all, 5, true, P::OscLevel, kInk);
         dial(all, 0, false, P::OscUnison, kSoft); dial(voices, 1, false, P::OscDetune, kSoft); dial(voices, 2, false, P::OscBlend, kSoft); dial(voices, 3, false, P::OscWidth, kSoft);
         dial(all, 4, false, P::OscPhase, kSoft); dial(all, 5, false, P::OscPhaseRand, kSoft);
+        restart = &add<Toggle>({ 507, kLow - 21, 80, 20 }, c, P::anew(0), c.theme.accent, "RESTART");      // between PHASE and RAND, whose starting point it calls back
+        all.push_back(restart);
 
         keep(addPower(kFiltLeft, at(P::OscFiltOn)), P::OscFiltOn);
         filt.push_back(keep(add<Choice>({ kFiltLeft + 38, 0, kWide - kFiltLeft - 38, 36 }, c, at(P::OscFiltType), c.theme.accent), P::OscFiltType));
@@ -729,6 +731,7 @@ public:
     }
     void show(int o) {
         for (auto& [w, p] : bound) w->setParam(P::osc(o, p));
+        restart->setParam(P::anew(o));
         const auto tint = ctx.theme.osc[(size_t) o];
         step.setParam(P::osc(o, P::OscTable)); wave.setOsc(o); filter.setWhich(o, tint); pos->setTint(tint); cutoff->setTint(tint);
         gates.clear();
@@ -742,7 +745,7 @@ public:
 private:
     static constexpr int kTop = 290, kTopH = 113, kLow = 426, kLowH = 88;
     static int at(int p) { return P::osc(0, p); }
-    std::vector<std::pair<ParamWidget*, int>> bound; std::vector<ParamWidget*> sound, shape, unison; Dial* pos = nullptr; Dial* cutoff = nullptr; Dial* warp[2] {};
+    std::vector<std::pair<ParamWidget*, int>> bound; std::vector<ParamWidget*> sound, shape, unison; Dial* pos = nullptr; Dial* cutoff = nullptr; Dial* warp[2] {}; Toggle* restart = nullptr;
     Choice& table; Stepper& step; WavetableView& wave; FilterView& filter;
 };
 
@@ -794,6 +797,7 @@ public:
         auto s = side(0, "Sub", P::sub(P::SubOn), P::sub(P::SubShape), 1, P::sub(P::SubLevel), P::sub(P::SubRoute));
         s.push_back(&add<Numeral>(cell(0, 0), c, P::sub(P::SubOctave), "OCT", 44.f)); s.push_back(&add<Numeral>(cell(0, 1), c, P::sub(P::SubSemi), "SEMI", 44.f));
         s.push_back(&add<Dial>(cell(0, 2), c, P::sub(P::SubPan), kSoft));
+        s.push_back(&add<Toggle>(cell(0, 3).withSizeKeepingCentre(80, 22), c, P::anew(kNumOsc), c.theme.accent, "RESTART"));
         add<SubWave>({ second, 62, half - second, 214 }, c);
         gate({ { P::sub(P::SubOn) } }, s);
         auto n = side(half + 40, "Noise", P::noise(P::NoiOn), P::noise(P::NoiType), 2, P::noise(P::NoiLevel), P::noise(P::NoiRoute));
@@ -1235,6 +1239,7 @@ private:
     // Opens the page where a parameter lives.
     void edit(int p) {
         auto open = [this](PageId id, int sub) { go(id); pageList[(size_t) id]->sub(sub); };
+        p = P::homeOf(p);
         if (p == viz::kLoudness || (p >= P::FiltBase && p < P::EnvBase)) go(Filter);
         else if (p < P::SubBase) open(Osc, p / P::kOscCount);
         else if (p < P::FiltBase) open(Osc, kNumOsc);
