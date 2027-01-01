@@ -38,11 +38,11 @@ def differ(a, b):
     x, y = read(a), read(b); return {k: (x.get(k, "not set"), y.get(k, "not set")) for k in sorted({*x, *y}) if x.get(k) != y.get(k)}
 
 
-def play(text, notes, bpm, beats, take=0, loop=True, seconds=None, tag="p", extra=0.0, lead_in=1.0):
+def play(text, notes, bpm, beats, take=0, loop=True, seconds=None, tag="p", extra=0.0, lead_in=1.0, moves=()):
     """Notes [(key, start, length, velocity 0..1)] in quarters, `seconds` long (or `beats`). In a loop the second time round, so that it does not begin from silence.
-    take: the same at another place in the song (16 quarters later each), where the free phases are others"""
+    take: the same at another place in the song (16 quarters later each), where the free phases are others. moves: [(quarter, id, value)] in the round that is kept"""
     lead = lead_in + 16 * take; times = 3 if loop else 1; n = round((seconds or beats * 60 / bpm) * SR); work = WORK / "play"; work.mkdir(exist_ok=True); f = work / f"{tag}-{take}"
-    f.with_suffix(".ichor").write_text(text); f.with_suffix(".json").write_text(json.dumps(dict(bpm=bpm, unit="beats", tail=3, notes=[dict(note=int(k), start=float(lead + a + beats * r), length=float(l) + extra, vel=float(v)) for r in range(times) for k, a, l, v in notes])))
+    f.with_suffix(".ichor").write_text(text); f.with_suffix(".json").write_text(json.dumps(dict(bpm=bpm, unit="beats", tail=3, notes=[dict(note=int(k), start=float(lead + a + beats * r), length=float(l) + extra, vel=float(v)) for r in range(times) for k, a, l, v in notes], **(dict(moves=[dict(at=round(float(lead + (beats if loop else 0) + q), 5), id=i, value=round(float(v), 5)) for q, i, v in moves]) if moves else {}))))
     r = subprocess.run(["nice", "-n", "5", ICHOR, "--render", f.with_suffix(".ichor"), f.with_suffix(".wav"), "--phrase", f.with_suffix(".json")], capture_output=True, text=True)
     if r.returncode or "line " in r.stderr: raise SystemExit(r.stderr + r.stdout)
     x = sf.read(f.with_suffix(".wav"))[0]; at = round((lead + (beats if loop else 0)) * 60 / bpm * SR); x = x[at:at + n]
@@ -86,16 +86,16 @@ def chance(name, rows, digits=1):
             "by chance between two takes of one side": {s: r(np.mean([abs(p - q) for i, p in enumerate(v) for q in v[i + 1:]])) for s, v in rows.items()}}
 
 
-def deliver(out, files, pair, title, about):
+def deliver(out, files, pair, title, about, made_by="Plugins/Ichor, tools/synths/s17, Ichor 1.3.1 (release)", to="sound-design-lab, S17"):
     """c.wav, a.wav, b.wav and takes.json with this one pair"""
     out.mkdir(parents=True, exist_ok=True); n = {len(x) for x in files.values()}
     if len(n) != 1: raise SystemExit(f"not equally long: {n}")
     if len(pair["settings_that_differ"]) != 1: raise SystemExit(f"more than one thing differs: {list(pair['settings_that_differ'])}")
     for s, x in files.items(): sf.write(out / f"{s}.wav", x, SR, subtype="PCM_24")
-    y = {s: sf.read(out / f"{s}.wav")[0] for s in files}; sides = "cab"
+    y = {s: sf.read(out / f"{s}.wav")[0] for s in files}; sides = [s for s in "cab" if s in files]
     pair = {("from" if k == "from_" else k): v for k, v in pair.items()}; pair["sentences"] = {k.lower(): v for k, v in pair["sentences"].items()}
     pair["files"] = {s: dict(seconds=round(len(x) / SR, 2), lufs=round(loud(x), 2), true_peak_db=round(true_peak(x), 2), in_mono_lufs=round(loud(np.repeat(x.mean(1, keepdims=True), 2, 1)), 2), sha256=hashlib.sha256((out / f"{s}.wav").read_bytes()).hexdigest()) for s, x in ((s, y[s]) for s in sides)}
-    pair["differs"] = {p + q: dict(from_s=first_difference(y[p], y[q]), below_the_whole_db=below(y[p], y[q])) for p, q in ("ca", "cb", "ab")}
-    doc = dict(format="takes/1", made_by="Plugins/Ichor, tools/synths/s17, Ichor 1.3.1 (release)", **{"for": "sound-design-lab, S17"}, title=title, about=about, pairs=[pair]); (out / "takes.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    pair["differs"] = {p + q: dict(from_s=first_difference(y[p], y[q]), below_the_whole_db=below(y[p], y[q])) for p, q in ("ca", "cb", "ab") if p in files and q in files}
+    doc = dict(format="takes/1", made_by=made_by, **{"for": to}, title=title, about=about, pairs=[pair]); (out / "takes.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     for s in sides: print(s, pair["files"][s])
     print(pair["differs"])
