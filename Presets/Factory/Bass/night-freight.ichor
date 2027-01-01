@@ -1,0 +1,74 @@
+ichor 1
+name = Night Freight
+category = Bass
+sound = 2
+author = Ichor Factory
+desc = An 808 that stays: a long sine that drops onto its note, swells with a little drive and slides to the next one without a new stroke when the notes overlap. SLIDE sets how long the way takes, FALL the drop at the front, LENGTH how long it rings, DRIVE the grit. Wheel drives harder.
+
+osc1.table = Init Shapes
+osc1.pos = 0
+osc1.level = 0.9
+osc1.phase = 0
+osc1.rand = 0
+osc1.route = FX
+noise.on = On
+noise.type = Pink
+noise.level = 0
+noise.width = 0
+noise.tone = 0.35
+noise.route = FX
+
+env1.attack = 0.001
+env1.decay = 3.2
+env1.sustain = 0.2
+env1.dcurve = -0.1
+env1.release = 0.09
+env2.attack = 0
+env2.decay = 0.06
+env2.dcurve = -0.6
+env3.attack = 0
+env3.decay = 0.14
+env3.dcurve = -0.4
+env4.attack = 0
+env4.decay = 0.012
+
+mod = env2 -> osc1.pitch : 0.48 aux=macro1
+mod = env3 -> osc1.pitch : 0.05 aux=macro1
+mod = macro2 -> env1.decay : 0.25 bi
+mod = macro3 -> fx.dist.drive : 0.5
+mod = macro3 -> fx.dist.mix : 0.35
+mod = env4 -> noise.level : 0.12
+mod = macro4 -> global.glide : 0.34
+mod = modwheel -> fx.dist.drive : 0.3
+mod = velocity -> fx.dist.drive : 0.1
+
+macro1 = 0.5
+macro1.name = FALL
+macro2 = 0.5
+macro2.name = LENGTH
+macro3 = 0.5
+macro3.name = DRIVE
+macro4 = 0.5
+macro4.name = SLIDE
+
+global.mode = Legato
+global.glide = 0.005
+global.glidemode = Legato Only
+global.velsens = 0.4
+global.volume = -3.3
+
+fx.order = dist, eq, util
+fx.dist.on = On
+fx.dist.mode = Soft Clip
+fx.dist.drive = 0.36
+fx.dist.bias = 0.3
+fx.dist.mix = 0.6
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 24
+fx.eq.midfreq = 240
+fx.eq.midgain = 2
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 2600
+fx.util.on = On
+fx.util.width = 0

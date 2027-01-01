@@ -1,0 +1,11 @@
+# The 808s, and a dark figure, for the first trap beats
+
+Made for `Labs/TRAP.md` (trap-1). Ichor 1.3.1 (release). The sounds are not in git: `Labs/storage/sound-tests/trap-1/ichor/`.
+
+* **Short Fuse** and **Night Freight** are factory sounds (`Presets/Factory/Bass`): one hits and is gone, the other stays and slides when notes overlap. The third one is the plain sub of the dubstep drops, `../growl/pairs/sub.ichor`.
+* `figure.ichor` is Cold Stairwell, a short dark tone for two bars with much room.
+* `lines.py` reads the lines the Talos worker wrote (`trap-1/lines/*.json`) and writes every stem: dry, mono, no limiter, first sample = quarter 0, the low tone of a full stroke equally strong in all of them. `stems.json` says what was changed in each sound.
+
+**Measured:** in tune within 3 cents in the stems (0.3 on single notes from E1 to E2); every slide takes the time written for it; equal notes begin at the same point of the wave; true peaks below -6 dB. Nobody has listened yet.
+
+What Ichor lacks for an 808 stands in `docs/HANDOFF.md`, point 6 of what is missing.
