@@ -1,0 +1,86 @@
+ichor 1
+name = Loose Latch
+category = Synth
+sound = 2
+author = Ichor
+desc = A short, dry, hard stroke for a dark figure: a pulse struck by metal, clipped, shut again within a tenth of a second. No hall, no echo. DARK closes it, IRON sets the metal at the front, LENGTH how long it rings, WEIGHT the octave below.
+
+osc1.table = Analog Square
+osc1.pos = 0.35
+osc1.level = 0.75
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.02
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0
+osc2.octave = -1
+osc2.level = 0
+osc2.phase = 0
+osc2.rand = 0
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.semi = 6
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+noise.on = On
+noise.type = Pink
+noise.level = 0
+noise.tone = 0.45
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 520
+filter.res = 0.3
+filter.drive = 0.55
+filter.key = 0.6
+
+env1.attack = 0.0005
+env1.decay = 0.24
+env1.sustain = 0
+env1.dcurve = -0.3
+env1.release = 0.03
+env2.attack = 0
+env2.decay = 0.07
+env2.dcurve = -0.4
+env3.attack = 0
+env3.decay = 0.035
+env4.attack = 0
+env4.decay = 0.012
+
+mod = env2 -> filter.cutoff : 0.23
+mod = velocity -> filter.cutoff : 0.08
+mod = env3 -> osc1.warp1amt : 0.5 aux=macro2
+mod = env4 -> noise.level : 0.5 aux=macro2
+mod = macro1 -> filter.cutoff : -0.2 bi
+mod = macro3 -> env1.decay : 0.35 bi
+mod = macro4 -> osc2.level : 0.8
+
+macro1 = 0.5
+macro1.name = DARK
+macro2 = 0.6
+macro2.name = IRON
+macro3 = 0.5
+macro3.name = LENGTH
+macro4 = 0.3
+macro4.name = WEIGHT
+
+global.polyphony = 4
+global.velsens = 0.5
+global.volume = -6
+fx.order = dist, eq, util
+fx.dist.on = On
+fx.dist.mode = Hard Clip
+fx.dist.drive = 0.4
+fx.dist.mix = 0.7
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 140
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 4200
+fx.util.on = On
+fx.util.width = 0
