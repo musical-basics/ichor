@@ -1,0 +1,85 @@
+ichor 1
+name = Cold Stairwell
+category = Synth
+sound = 2
+author = Ichor Factory
+desc = A short dark tone for a figure with much room around it: a hollow square and a dull bell a fifth and two octaves above, closed again after a moment, sagging a little in pitch, in a small cold room with one echo that is darker than the tone. DARK closes it, SAG sets the fall of pitch, LENGTH, ROOM.
+
+osc1.table = Analog Square
+osc1.pos = 0.25
+osc1.level = 0.7
+osc1.rand = 0
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.6
+osc2.fine = -7
+osc2.level = 0.4
+osc2.rand = 0
+osc2.phase = 90
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 2
+osc3.semi = 7
+osc3.level = 0
+osc3.rand = 0
+
+filter.on = On
+filter.type = Ladder 24
+filter.cutoff = 620
+filter.res = 0.28
+filter.drive = 0.3
+filter.key = 0.5
+
+env1.attack = 0.002
+env1.decay = 0.42
+env1.sustain = 0
+env1.release = 0.08
+env2.attack = 0
+env2.decay = 0.16
+env3.attack = 0
+env3.decay = 0.09
+
+mod = env2 -> filter.cutoff : 0.2
+mod = velocity -> filter.cutoff : 0.1
+mod = env3 -> osc3.level : 0.22
+mod = env1 -> global.pitch : 0.004 aux=macro2
+mod = macro1 -> filter.cutoff : -0.2 bi
+mod = macro3 -> env1.decay : 0.2 bi
+mod = macro4 -> fx.reverb.mix : 0.35
+mod = macro4 -> fx.delay.mix : 0.2
+
+macro1 = 0.5
+macro1.name = DARK
+macro2 = 0.6
+macro2.name = SAG
+macro3 = 0.5
+macro3.name = LENGTH
+macro4 = 0.4
+macro4.name = ROOM
+
+global.polyphony = 6
+global.volume = 6
+fx.order = dist, eq, delay, reverb
+fx.dist.on = On
+fx.dist.mode = Tape
+fx.dist.drive = 0.3
+fx.eq.on = On
+fx.eq.lowtype = High Pass
+fx.eq.lowfreq = 150
+fx.eq.hightype = Low Pass
+fx.eq.highfreq = 3600
+fx.delay.on = On
+fx.delay.mix = 0
+fx.delay.divl = 1/8.
+fx.delay.divr = 1/8.
+fx.delay.feedback = 0.25
+fx.delay.lowcut = 300
+fx.delay.highcut = 1400
+fx.reverb.on = On
+fx.reverb.type = Room
+fx.reverb.mix = 0
+fx.reverb.size = 0.5
+fx.reverb.decay = 1.1
+fx.reverb.lowcut = 250
+fx.reverb.damp = 3500

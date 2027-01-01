@@ -1,0 +1,38 @@
+ichor 1
+name = Plain Sub
+category = Bass
+sound = 2
+author = Ichor Factory
+desc = A sine and nothing else, for under every beat. The wave starts anew on every struck note, so each stroke is the same and a kick on it always meets the same point. GRIT makes partials out of the tone for small speakers and leaves the tone itself as it is, in every key. TAIL lets it ring out after the key. The wheel is GRIT too.
+
+osc1.on = Off
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0.8
+sub.route = FX
+sub.restart = On
+env1.attack = 0.004
+env1.release = 0.03
+
+mod = macro1 -> fx.dist.mix : 1
+mod = modwheel -> fx.dist.mix : 1
+mod = macro2 -> env1.release : 0.25
+mod = note -> fx.dist.keep : 1
+mod = note -> fx.dist.keep : 0.157
+
+macro1 = 0
+macro1.name = GRIT
+macro2 = 0
+macro2.name = TAIL
+
+global.mode = Mono
+global.velsens = 0.2
+global.volume = 0
+fx.order = dist
+fx.dist.on = On
+fx.dist.mode = Tube
+fx.dist.drive = 0.6
+fx.dist.out = -3
+fx.dist.mix = 0
+fx.dist.keep = 392

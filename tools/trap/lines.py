@@ -8,8 +8,8 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parent / "synths" / "s17"))
 from common import *
 from scipy.signal import sosfiltfilt
-ROOT = HERE.parents[3]; TRAP = ROOT / "Labs/storage/sound-tests/trap-1"; OUT = TRAP / "ichor"; BASS = HERE.parents[1] / "Presets/Factory/Bass"
-LONG, SHORT, SUB, FIGURE = (p.read_text() for p in (BASS / "night-freight.ichor", BASS / "short-fuse.ichor", HERE.parent / "growl/pairs/sub.ichor", HERE / "figure.ichor"))
+ROOT = HERE.parents[3]; TRAP = ROOT / "Labs/storage/sound-tests/trap-1"; OUT = TRAP / "ichor"; BASS = HERE.parents[1] / "Presets/Factory/Bass"; REST = HERE.parents[1] / "Presets/NotReleased/Bass"
+LONG, SHORT, SUB, FIGURE = (p.read_text() for p in (REST / "night-freight.ichor", REST / "short-fuse.ichor", HERE.parent / "growl/pairs/sub.ichor", HERE / "figure.ichor"))
 
 # The front belongs to the kick that Talos puts on every stroke: no fall of pitch, no noise, a start of 5 ms. A release of 30 ms lets the voice end in the gap before the next stroke, so that every stroke begins at the same point of the wave.
 NO_FRONT = dict(macro1=0, noise__on="Off", env1__attack=0.005)

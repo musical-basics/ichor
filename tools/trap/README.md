@@ -2,7 +2,7 @@
 
 Made for `Labs/TRAP.md` (trap-1). Ichor 1.3.1 (release). The sounds are not in git: `Labs/storage/sound-tests/trap-1/ichor/`.
 
-* **Short Fuse** and **Night Freight** are factory sounds (`Presets/Factory/Bass`): one hits and is gone, the other stays and slides when notes overlap. The third one is the plain sub of the dubstep drops, `../growl/pairs/sub.ichor`.
+* **Short Fuse** and **Night Freight** lost to the plain sub in L47 and are not in the release (`Presets/NotReleased/Bass`): one hits and is gone, the other stays and slides when notes overlap. The third one is the plain sub of the dubstep drops, `../growl/pairs/sub.ichor`.
 * `figure.ichor` is Cold Stairwell, a short dark tone for two bars with much room.
 * `lines.py` reads the lines the Talos worker wrote (`trap-1/lines/*.json`) and writes every stem: dry, mono, no limiter, first sample = quarter 0, the low tone of a full stroke equally strong in all of them. `stems.json` says what was changed in each sound.
 
@@ -13,5 +13,11 @@ Made for `Labs/TRAP.md` (trap-1). Ichor 1.3.1 (release). The sounds are not in g
 * `lines4.py` is for trap-4, which asks what makes Trapdoor bolder: `floor.ichor` (Under The Latch, the figure an octave lower, torn), `hot-sub.ichor` (Hot Floor, the plain sub untouched and a torn copy of it above 110 Hz) and two answers by Yard Dog. Hot Floor does by hand what point 6c of the handoff asks of a drive: the low tone stays as it is, whatever GRIT says.
 
 **Measured:** in tune within 3 cents in the stems (0.3 on single notes from E1 to E2); every slide takes the time written for it; equal notes begin at the same point of the wave; true peaks below -6 dB. Nobody has listened yet.
+
+* `lines5.py` is for trap-5: the sub of the small piece of trap-2 on other notes, and a melody in the sound of its figure.
+
+**In the factory list since 1.4.0:** Cold Stairwell (`figure.ichor`, 10 dB louder there), Loose Latch (`latch.ichor`, 8 dB louder), Under The Latch (`floor.ichor`, as here), Hot Floor (`hot-sub.ichor`; there every source has RESTART on, and the lines of trap-4 come out the same to the bit) and Plain Sub (`../growl/pairs/sub.ichor`, with RESTART on and a macro GRIT that rests at 0; notes that stand apart come out the same to the bit). The files here stay as they are, because the stems are made of them. Not taken, so only here: Black Crane, Keyhole, Cellar Light.
+
+With RESTART the notes of a sub no longer have to be cut for the wave to begin at the same point (`apart()` in `lines.py` does that for 1.3.1).
 
 What Ichor lacks for an 808 stands in `docs/HANDOFF.md`, point 6 of what is missing.

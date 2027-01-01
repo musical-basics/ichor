@@ -29,7 +29,7 @@ Everything is measured in the song of L37 (`Songs` at `9e02853`, v0.2 with the s
 **How the chords rise.** The *gain* goes up by the same step every beat (a fourteenth of the full strength; -23, -17, -13 … 0 dB). Then they can be heard from the second bar on (-31 dB there, the pluck -21) and arrive exactly at the strength of L37.4 B. Vessel draws its fader by the cube, so a straight line
 in the automation from 0 to the top keeps them 18 dB down in the middle and brings them in only in the last bar. `rise()` in `song_v03.py` writes the points. With both, the robot stands as clear as with the pluck alone (0.81 and 0.82; without either 0.88).
 
-## In the factory list, for the version after 1.3.1
+## In the factory list since 1.4.0
 
 The same sounds, scaled by their output level only, at the level of the older ones of their kind.
 
@@ -38,7 +38,7 @@ The same sounds, scaled by their output level only, at the level of the older on
 | `pad-warm` | Pad, Banked Coals | +1.0 dB; -19.2 LUFS (older pads: -19.1 in the middle) |
 | `lead-soaring` | Lead, Kite String | +0.5 dB; -17.9 (-17.9) |
 | `pulse-pluck` | Synth, Struck Flint | +2.0 dB; -22.7. Short plucks measure less for the same peak: the older ones -20.4 to -22.7 |
-| `pulse-gate` | Pad, Shutter Light | +2.5 dB; -20.0, as the softest older pads, because its accents stand out. CHOP is mended there: below 100 % it made the sound up to 11 dB louder |
+| `pulse-gate` | Pad, Shutter Light; not taken, so not in the release: `Presets/NotReleased/Pad` | +2.5 dB; -20.0, as the softest older pads, because its accents stand out. CHOP is mended there: below 100 % it made the sound up to 11 dB louder |
 
 ## Who leads in a drop (`demos/synths-2`)
 
@@ -60,7 +60,7 @@ The Listening Room now has a slider that plays two sides at once, each with its 
 | 2, fast, with a last chord | "20 % A + 80 % C" |
 | 3, slower, with strings | "10 % A + 90 % C" |
 
-**One lead made of it: `lead-soaring-bite.ichor`**, in the factory list Lead, **Fighting Kite** (0.5 dB louder there, as with Kite String). The saw of C with the sync of A under it, macro 5 BITE is the share and stands at 0.15, between the two answers.
+**One lead made of it: `lead-soaring-bite.ichor`**, **Fighting Kite** (0.5 dB louder there, as with Kite String); nobody has judged it as one sound, so it is not in the release: `Presets/NotReleased/Lead`. The saw of C with the sync of A under it, macro 5 BITE is the share and stands at 0.15, between the two answers.
 
 * **How the player mixes** (`Wiki/Listen/mix.js`): 20 % means the file of A times 0.2 plus the file of C times 0.8, amplitudes that add up to 1. What differs loses a little energy that way; the player gives it back moment by moment, to the whole mix. BITE follows the same law, and a curve
   on the volume does what the player's correction does. At 15 % of the slider the sync stands 15.0 to 15.1 dB below the saw in the three places of L40, in the sound 15.2 to 15.4 dB.

@@ -36,7 +36,7 @@ LP-BP-HP: 0 % low-pass, 50 % band-pass, 100 % high-pass. Q: 0.5 to 10. OUT only 
 KEEP LOW (`fx.dist.keep`, `fx.dist2.keep`, since 1.4.0; 20 Hz is off): what lies below the line stays as it is, in level and in phase, whatever DRIVE, BIAS, MODE and OUT do. Unlike KEEP LOW of the Grinder
 below, the low tone still drives the shaper; only what the shaper changes below the line is thrown away. So a plain sine under the line gets its new partials, and they alone are heard above it; OUT sets how loud they are.
 Measured with sines of 41 to 65 Hz and the line at 150 Hz, all modes, DRIVE 0 to 1: level within 0.01 dB, phase within 0.1 degrees. Put the line between the lowest partial and the second one (an octave below it 48 dB of the
-change are gone, at two thirds of it 28); it can follow the key ([PATCH_FORMAT.md](PATCH_FORMAT.md)), as in Plain Sub. In Rectify and the folds the tone comes back that they would take away. It costs about as much again as the distortion itself.
+change are gone, at two thirds of it 28); it can follow the key ([PATCH_FORMAT.md](PATCH_FORMAT.md)), as in Plain Sub. In Rectify and the folds the tone comes back that they would take away. It costs 0.4 to 0.6 % of a core on top of the 0.2 to 0.4 % of the distortion.
 
 Mode changes fade over about 18 ms. Audio-rate mode modulation will not work; stepped mode LFOs will.
 
