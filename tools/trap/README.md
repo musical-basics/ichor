@@ -7,6 +7,7 @@ Made for `Labs/TRAP.md` (trap-1). Ichor 1.3.1 (release). The sounds are not in g
 * `lines.py` reads the lines the Talos worker wrote (`trap-1/lines/*.json`) and writes every stem: dry, mono, no limiter, first sample = quarter 0, the low tone of a full stroke equally strong in all of them. `stems.json` says what was changed in each sound.
 
 * `lines2.py` does the same for trap-2, where the plain sub carries everything (in L47 Lionel took it over both 808s; one answer, no rule yet): three subs, a low tone under the beginning (`low.ichor`, Cellar Light: one G2 that stands still and opens slowly), and two figures: Cold Stairwell for the long piece, with the octave below in its second half, and a new one on `latch.ichor` (Loose Latch: short, dry, hard), which falls, and climbs when it is turned round.
+* `lines3.py` is for trap-3, where the notes of the figures are the question: the figure of beat B with seven notes more and a busier one, the figure of Trapdoor with six notes more, and a second voice that only answers (`answer.ichor`, Keyhole). What a figure had stays where it was and as loud as it was. The program stops if a note stands in the clap or in a silence, or a new one beside the grid of a roll of the hats.
 
 **Measured:** in tune within 3 cents in the stems (0.3 on single notes from E1 to E2); every slide takes the time written for it; equal notes begin at the same point of the wave; true peaks below -6 dB. Nobody has listened yet.
 
