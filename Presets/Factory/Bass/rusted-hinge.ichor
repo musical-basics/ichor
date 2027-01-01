@@ -1,0 +1,190 @@
+ichor 1
+name = Rusted Hinge
+category = Bass
+sound = 2
+author = Ichor Factory
+desc = A growl that says one word on every hit: the mouth springs open, sinks and opens once more if the note is long enough. A square torn by FM and noise, steel combs in tune with the key, two clips with a tight band between them. CHATTER, SHUT, TEAR, FALL and METAL are gestures for single hits.
+
+osc1.table = Analog Square
+osc1.pos = 0.3
+osc1.level = 1
+osc1.phase = 0
+osc1.rand = 0
+osc1.warp1 = FM C
+osc1.warp1amt = 0.1
+osc1.warp2 = FM Noise
+osc1.warp2amt = 0.4721
+osc1.filter = On
+osc1.ftype = Talkbox
+osc1.cutoff = 700
+osc1.res = 0.7963
+osc1.drive = 0.5
+osc1.var = 0.1
+osc2.on = On
+osc2.table = Analog Square
+osc2.pos = 0.3
+osc2.level = 0.2
+osc2.phase = 0
+osc2.rand = 0
+osc2.warp1 = FM C
+osc2.warp1amt = 0.1
+osc2.filter = On
+osc2.ftype = BP 24
+osc2.cutoff = 140
+osc2.res = 0.55
+osc2.drive = 0.4
+osc2.route = Direct Out
+osc3.on = On
+osc3.table = Init Shapes
+osc3.pos = 0
+osc3.octave = 1
+osc3.level = 0
+osc3.phase = 0
+osc3.rand = 0
+noise.on = On
+noise.type = White
+noise.level = 0
+noise.tone = 0.52
+filter.on = On
+filter.type = Comb +
+filter.cutoff = 523.25
+filter.key = 1
+filter.res = 0.7
+filter.drive = 0.3
+filter.var = 0.1
+
+env1.attack = 0.002
+env1.release = 0.02
+env2.attack = 0
+env2.decay = 0.04
+env3.attack = 0.001
+env3.decay = 0.1
+env3.sustain = 1
+env3.release = 0.02
+env4.attack = 0
+env4.decay = 0.16
+env4.dcurve = -0.4
+
+# the word: open within a 16th, sink, open again wider, close
+lfo1.div = 1/4
+lfo1.mode = Trigger
+lfo1.smooth = 0.05
+lfo1.shape = 0,0,0; 0.14,0.85,0.3; 0.24,0.8,0; 0.52,0.18,0; 0.6,0.25,0; 0.78,1,0.2; 0.86,0.9,0; 1,0,0
+# the chatter
+lfo2.div = 1/16T
+lfo2.mode = Trigger
+lfo2.smooth = 0.02
+lfo2.shape = 0,1,0; 0.45,0.9,0; 0.55,0,0; 1,0,0
+# the combs step through fifths and octaves, slowly
+lfo3.div = 1/2
+lfo3.mode = Trigger
+lfo3.smooth = 0.04
+lfo3.shape = 0,0,0; 0.33,0,0; 0.33,0.2917,0; 0.5,0.2917,0; 0.5,0.5,0; 0.75,0.5,0; 0.75,0.2083,0; 1,0.2083,0
+
+mod = env3 -> global.volume : 0.56
+mod = lfo1 -> osc1.var : 0.5731 aux=macro1
+mod = lfo1 -> fx.filter.cutoff : 0.2366 aux=macro1
+mod = lfo1 -> osc1.warp1amt : 0.1161 aux=macro1
+mod = lfo1 -> osc2.cutoff : 0.07 aux=macro1
+mod = lfo3 -> filter.cutoff : 0.2
+mod = env2 -> noise.level : 0.6
+mod = lfo2 -> osc1.var : 0.55 aux=macro2
+mod = lfo2 -> fx.filter.cutoff : 0.17 aux=macro2
+mod = lfo2 -> osc2.level : 0.5 aux=macro2
+mod = lfo2 -> osc1.warp1amt : 0.2 aux=macro2
+mod = macro3 -> lfo2.div : 0.25
+mod = macro4 -> fx.filter.cutoff : -0.1
+mod = macro4 -> fx.filter2.cutoff : -0.25
+mod = macro4 -> noise.level : 0.1
+mod = macro5 -> osc1.warp2amt : 0.35
+mod = macro5 -> fx.filter.cutoff : 0.13
+mod = macro5 -> fx.crush.rate : -0.15
+mod = macro5 -> fx.eq.highgain : 0.15
+mod = env4 -> global.pitch : 0.125 aux=macro6
+mod = macro7 -> fx.shift.mix : 0.7
+mod = note -> fx.flanger.delay : -0.3405
+mod = macro8 -> sub.level : 0.8
+mod = modwheel -> fx.filter.cutoff : 0.12
+
+macro1 = 1
+macro1.name = WORD
+macro2 = 0.2528
+macro2.name = CHATTER
+macro3 = 0
+macro3.name = SPEED
+macro4 = 0
+macro4.name = SHUT
+macro5 = 0.15
+macro5.name = TEAR
+macro6 = 0
+macro6.name = FALL
+macro7 = 0
+macro7.name = METAL
+macro8 = 0
+macro8.name = SUB
+
+sub.on = On
+sub.shape = Sine
+sub.octave = 0
+sub.level = 0
+sub.route = Direct Out
+
+global.mode = Mono
+global.glide = 0
+global.velsens = 0.2
+global.volume = -44
+
+fx.order = shift, dist, flanger, filter, dist2, comp, eq, filter2, crush, hyper, util
+fx.shift.on = On
+fx.shift.mode = Ring Mod
+fx.shift.freq = 261.6
+fx.shift.mix = 0
+fx.dist.on = On
+fx.dist.mode = Fuzz
+fx.dist.drive = 0.8002
+fx.flanger.on = On
+fx.flanger.mix = 0.8
+fx.flanger.depth = 0
+fx.flanger.delay = 0.0001
+fx.flanger.feedback = -0.9
+fx.flanger.stereo = 0
+fx.filter.on = On
+fx.filter.type = BP 24
+fx.filter.cutoff = 300
+fx.filter.res = 0.7469
+fx.dist2.on = On
+fx.dist2.mode = Zero-Square
+fx.dist2.drive = 0.9374
+fx.dist2.filter = Post
+fx.dist2.freq = 95
+fx.dist2.morph = 1
+fx.comp.on = On
+fx.comp.mix = 0.5102
+fx.comp.multiband = On
+fx.comp.low = 0.04
+fx.comp.mid = 0.14
+fx.comp.high = 0.3247
+fx.eq.on = On
+fx.eq.lowtype = Peak
+fx.eq.lowfreq = 172
+fx.eq.lowgain = 24
+fx.eq.lowq = 0.3
+fx.eq.highgain = 4.775
+fx.eq.highq = 0.3
+fx.filter2.on = On
+fx.filter2.type = LP 12
+fx.filter2.cutoff = 15000
+fx.filter2.res = 0
+fx.filter2.drive = 0.6
+fx.crush.on = On
+fx.crush.mix = 0.8
+fx.crush.bits = 7.648
+fx.crush.rate = 9438
+fx.hyper.on = On
+fx.hyper.mix = 0.08759
+fx.hyper.detune = 0.1
+fx.hyper.voices = 4
+fx.util.on = On
+fx.util.width = 1
+fx.util.bassmono = 500
+fx.util.gain = -5
