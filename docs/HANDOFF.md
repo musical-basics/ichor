@@ -37,9 +37,11 @@ For whoever builds on. Contributor contract: [WORKERS.md](WORKERS.md); overview:
 ## Qualities and tangents (`tools/tangent`, since 1 January)
 
 "4 dB less shine, everything else the same": a sound is played with the notes of its song, every smooth knob and every amount of the matrix is turned a little, the table of what each of them moves is made, and several small turns are calculated that bring only the wish.
-What it is, the numbers of ten sounds and what does not work: `Labs/Sound-Design-Lab/docs/TANGENTS.md`; Ichor's part: `tools/tangent/README.md`. Seven pairs made with it are in round S25 of the sound design lab; their folders in `Labs/storage/sound-tests/s25` stay as they are (`"given"` in
-`tools/tangent/pairs.json`). Finished and not asked yet, for a second round: `10-banked-coals-movement`, `15-banked-coals-middle`, `16-loose-latch-edge`, `12-golden-hour-tail`; found and not built: the roughness of Yard Dog (6), the width of Struck Flint (17), the air of Bed of Air (19).
-Open: whether fewer knobs would do as well; a second passage in the table, so that a growl keeps its change where the song moves it otherwise; an answer to what makes new routes, which no table can find.
+What it is, the numbers of ten sounds and what does not work: `Labs/Sound-Design-Lab/docs/TANGENTS.md`; Ichor's part: `tools/tangent/README.md`. Seven pairs made with it were round S25, answered on 2 January; their folders in `Labs/storage/sound-tests/s25` stay
+as they are (`"given"` in `tools/tangent/pairs.json`). **Five variants Lionel took or wants for another part of a piece** lie in `Presets/NotReleased`, each with where it came from and what it is meant for: `Presets/README.md`.
+**In the drawer for a second round, with ONE question for each pair** (Lionel skips second questions): `10-banked-coals-movement`, `15-banked-coals-middle`, `16-loose-latch-edge`, `12-golden-hour-tail`. Found and not built: the roughness of Yard Dog (6), the width of Struck Flint (17), the air of Bed of Air (19).
+**Two states of one sound with a move between them:** planned, not built. One macro can carry it for tones in the plugin as it is; growls need something new. Plan, numbers and effort: "Two states of one sound" in TANGENTS.md.
+The trap songs play Hot Floor with its torn part 5 dB lower (`fx.util.gain = -5`) than the factory sound has it. That is the sound Lionel knows.
 
 ## What the check of 1.4.0 found, for the version after it
 
