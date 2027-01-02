@@ -8,6 +8,7 @@ import numpy as np
 import vessel
 RENDER = os.environ.get("ICHOR", "/private/tmp/claude-501/s/303675470610/scratchpad/claude/ichor/r140/new.arm64")          # ichor_render of release 1.4.0
 RATE = 48000
+EDITION = 2                        # one more whenever the same sound has other knobs: tables that were kept are then made anew
 NEVER = re.compile(r"^(global\.|arp\.|voice\.|amt\d)|\.(octave|semi|semis|fine|coarse|cents|transpose|phase|rand|key|keytrack)$|pitch|glide|bend|poly|tune")          # what changes the tune, the loudness or the way of playing
 
 
@@ -45,12 +46,15 @@ class Passage:
         return dict(bpm=self.bpm, unit="beats", tail=round(max(0, (end + by - last) * q) + tail, 4), notes=notes, moves=moves), round((by + self.from_) * q * RATE)
 
 
+ROUTE = re.compile(r"^(mod(\d*) = .*? : )(-?[\d.eE+-]+)(.*)$")
+
+
 def routes(text):
-    """The lines of the matrix with an amount: [(number of the line, what stands before the amount, the amount, what stands behind it)]"""
-    out = []
+    """The lines of the matrix with an amount: [(number of the line, what stands before the amount, the amount, what stands behind it, its place in the matrix)]. "mod = " takes the next free place, "mod3 = " the third"""
+    out, taken = [], set()
     for i, r in enumerate(text.splitlines()):
-        m = re.match(r"^(mod = .*? : )(-?[\d.eE+-]+)(.*)$", r)
-        if m: out.append((i, m[1], float(m[2]), m[3]))
+        m = ROUTE.match(r)
+        if m: place = int(m[2]) if m[2] else next(k for k in range(1, 99) if k not in taken); taken.add(place); out.append((i, m[1], float(m[3]), m[4], place))
     return out
 
 
@@ -66,8 +70,8 @@ class Ichor:
     def __init__(self, text, passage, tail=0.8):
         self.text, self.passage, self.tail = text, passage, tail; self.dir = tempfile.TemporaryDirectory(prefix="tangent-", dir=os.environ.get("TANGENT_WORK")); (Path(self.dir.name) / "sound.ichor").write_text(text)
         self.open, self.starts = {}, {}; self.table = {}; self._program(0)
-        self.slots = {f"route{n}": f"amt{i + 1}" for i, (n, _, _, _) in enumerate(routes(text))}          # the lines of the matrix fill its places in their order
-        for n, _, amount, _ in routes(text):
+        self.slots = {f"route{n}": f"amt{place}" for n, *_, place in routes(text)}
+        for n, _, amount, *_ in routes(text):
             if abs(self.table[self.slots[f"route{n}"]]["at"] - (amount + 1) / 2) > 1e-4: raise RuntimeError(f"line {n}: the matrix is counted in another way")
 
     def _program(self, take):
@@ -91,7 +95,7 @@ class Ichor:
     @staticmethod
     def plain(id, pos):
         """The value of an automated knob at a position; the macros and the few others used in the songs go from 0 to 1 as they are"""
-        if id.startswith("macro"): return pos
+        if id.startswith("macro") or id == "wheel": return pos
         if id == "fx.util.gain": return Ichor.value_of(id, pos)
         raise SystemExit(f"{id} is automated, and this program does not know its values")
 
@@ -112,9 +116,9 @@ class Ichor:
     def knobs(self):
         """What may be turned: smooth, not automated, not part of the tune"""
         out = [Knob(i, k["name"], k["at"], 0.0, 1.0, k["value"]) for i, k in self.table.items() if not k["stepped"] and not NEVER.search(i) and i not in self.passage.moves]
-        for n, head, amount, rest in routes(self.text):
+        for n, head, amount, rest, _ in routes(self.text):
             if re.search(r"-> (global\.(volume|pitch|fine|pan)|\S*(pitch|fine|semi|octave))", head): continue
-            out.append(Knob(f"route{n}", head[6:-3] + rest.replace(" aux=", " by "), amount, -1.0 if amount < 0 else 0.0, 0.0 if amount < 0 else 1.0, f"{amount:+.3g}"))
+            out.append(Knob(f"route{n}", head.split(" = ", 1)[1][:-3] + rest.replace(" aux=", " by "), amount, -1.0 if amount < 0 else 0.0, 0.0 if amount < 0 else 1.0, f"{amount:+.3g}"))
         return out
 
     def line(self, id, pos):
@@ -125,7 +129,7 @@ class Ichor:
         rows = self.text.splitlines(); new = []
         for id, pos in to.items():
             if id.startswith("route"):
-                n = int(id[5:]); m = re.match(r"^(mod = .*? : )(-?[\d.eE+-]+)(.*)$", rows[n]); rows[n] = f"{m[1]}{pos:.5g}{m[3]}"; continue
+                n = int(id[5:]); m = ROUTE.match(rows[n]); rows[n] = f"{m[1]}{pos:.5g}{m[4]}"; continue
             row = self.line(id, pos); at = [i for i, r in enumerate(rows) if r.startswith(id + " =")]
             if at: rows[at[-1]] = row
             else: new.append(row)

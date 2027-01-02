@@ -28,7 +28,7 @@ def open_sound(name):
 def table(name, crew=None, sound=None):
     """The table, from WORK if nothing has changed since"""
     if crew is None: crew, sound = open_sound(name)
-    p = sounds.passage(name); key = hashlib.sha256(repr((sounds.text(name), p.notes, sorted(p.moves.items()), p.bpm, p.from_, p.to, Q.EDITION, T.EDITION, ichor.RENDER, sound.ids)).encode()).hexdigest()[:16]; f = WORK / f"{name}-{key}.pickle"
+    p = sounds.passage(name); key = hashlib.sha256(repr((sounds.text(name), p.notes, sorted(p.moves.items()), p.bpm, p.from_, p.to, Q.EDITION, T.EDITION, ichor.RENDER, ichor.EDITION, sound.ids)).encode()).hexdigest()[:16]; f = WORK / f"{name}-{key}.pickle"
     if f.exists(): t = pickle.loads(f.read_bytes()); t.sound = sound; return crew, sound, t
     at = time.time(); t = sound.table(sound.text); t.seconds = time.time() - at; t.sound = None; f.write_bytes(pickle.dumps(t)); t.sound = sound; return crew, sound, t
 

@@ -36,6 +36,10 @@ class Playing(unittest.TestCase):
     def test_what_may_be_turned(self):
         k = {x.id for x in self.one.knobs()}; self.assertNotIn("macro1", k); self.assertIn("macro2", k); self.assertIn("filter.cutoff", k); self.assertTrue(any(i.startswith("route") for i in k))
         for i in k: self.assertFalse(i.startswith(("global.", "amt", "arp.")) or i.endswith((".octave", ".semi", ".fine")), i)
+    def test_places_of_the_matrix(self):
+        """Lines with a number and lines without"""
+        self.assertEqual([r[4] for r in ichor.routes("mod2 = lfo1 -> a : 0.1\nmod = lfo2 -> b : -0.2 bi\nmod = env1 -> c : 0.3\nmod7 = env2 -> d : 1e-01 aux=macro1")], [2, 1, 3, 7])
+        import re; n = iter(range(5, 40)); two = ichor.make(re.sub("^mod = ", lambda m: f"mod{next(n)} = ", self.text, flags=re.M), self.passage); a = {k.name: k.at for k in self.one.knobs() if k.id.startswith("route")}; self.assertEqual({k.name: k.at for k in two.knobs() if k.id.startswith("route")}, a); two.close()
     def test_played_and_written_are_the_same(self):
         """Turned for a moment and written into the sound: the same to the last bits, for knobs and for the matrix"""
         ks = {x.id: x for x in self.one.knobs()}; r = next(i for i in ks if i.startswith("route")); to = {"filter.cutoff": ks["filter.cutoff"].at * 0.9, r: ks[r].at * 0.8}; text = self.one.with_knobs(to); self.assertEqual(text.count("mod = "), self.text.count("mod = ")); two = ichor.make(text, self.passage); a, b = self.one.render(to).astype(float), two.render().astype(float); two.close()
